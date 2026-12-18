@@ -82,7 +82,7 @@ export function Features() {
             <p className="text-[16px] leading-relaxed text-muted">{t.landing.featuresText}</p>
           </Reveal>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {items.map((it, i) => (
             <FeatureCard key={i} index={i} icon={it.icon} title={it.d[0]} text={it.d[1]} />
           ))}

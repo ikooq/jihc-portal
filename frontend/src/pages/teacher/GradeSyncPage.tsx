@@ -80,7 +80,7 @@ export default function GradeSyncPage() {
         <Stepper step={s.step} onJump={s.setStep} canJump={canJump} />
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4 md:px-6">
             <div>

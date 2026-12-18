@@ -86,8 +86,8 @@ export const studentsByGroup: Record<string, Student[]> = Object.fromEntries(
       fullName: gi === 0 ? name : rotateName(name, gi),
       groupId: g.id,
       email: `student${gi}${i + 1}@demo.jihc.kz`,
-      average: 62 + ((i * 37 + gi * 11) % 36),
-      attendanceRate: 78 + ((i * 13 + gi * 7) % 22),
+      average: Math.min(100, [66, 60, 70, 63][gi % 4] + ((i * 37 + gi * 11) % 34)),
+      attendanceRate: Math.min(100, [86, 78, 90, 72][gi % 4] + ((i * 13 + gi * 7) % 14)),
     })),
   ]),
 )
@@ -101,14 +101,8 @@ function rotateName(name: string, shift: number) {
 
 /* ---------------- Schedule ---------------- */
 
-export const bells = [
-  { pair: 1, start: '08:30', end: '09:50' },
-  { pair: 2, start: '10:00', end: '11:20' },
-  { pair: 3, start: '11:50', end: '13:10' },
-  { pair: 4, start: '13:20', end: '14:40' },
-  { pair: 5, start: '14:50', end: '16:10' },
-  { pair: 6, start: '16:20', end: '17:40' },
-]
+export { bells } from '@/utils/bells'
+import { bells } from '@/utils/bells'
 
 type Tpl = [pair: number, subjectId: string, type: LessonType, room: string]
 

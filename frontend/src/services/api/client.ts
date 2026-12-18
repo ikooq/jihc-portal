@@ -60,6 +60,12 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
 
   const data = await res.json().catch(() => null)
   if (!res.ok) {
+    // Expired or revoked token: drop the session and return to the login page.
+    if (res.status === 401 && !path.startsWith('/auth/')) {
+      localStorage.removeItem(STORAGE_KEYS.session)
+      sessionStorage.removeItem(STORAGE_KEYS.session)
+      if (!location.pathname.startsWith('/login')) location.assign('/login')
+    }
     const body = data as ApiErrorBody | null
     throw new ApiError(
       res.status,

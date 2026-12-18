@@ -275,3 +275,20 @@ export interface Paginated<T> {
   page: number
   pageSize: number
 }
+
+/* ---------------- Teacher journal ---------------- */
+
+export interface JournalData {
+  groupId: string
+  subjectId: string
+  dates: string[]
+  rows: { studentId: string; fullName: string; grades: (number | null)[]; average: number }[]
+}
+
+export interface AttendanceMarkRequest {
+  groupId: string
+  subjectId: string
+  date: string
+  pair: number
+  marks: { studentId: string; status: AttendanceStatus; note?: string }[]
+}

@@ -41,7 +41,7 @@ export function StepParams({ s }: { s: GradeSyncState }) {
   })
 
   return (
-    <form onSubmit={submit} className="grid gap-5 md:grid-cols-2">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-5 md:grid-cols-2">
       <Field label="Группа" htmlFor="gs-group" error={errors.groupId?.message}>
         <Select
           id="gs-group"

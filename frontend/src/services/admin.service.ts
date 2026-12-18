@@ -1,4 +1,4 @@
-import type { AdminOverview, AdminUserRow, Role } from '@/types'
+import type { AdminOverview, AdminUserRow, Group, Role, Subject } from '@/types'
 import { api } from './api/client'
 import { USE_MOCKS } from './config'
 import { groups, studentsByGroup, subjects } from '@/mocks/data'
@@ -9,6 +9,8 @@ export interface AdminService {
   getUsers(q: { role?: Role | 'all'; search?: string }): Promise<AdminUserRow[]>
   getActivity(): Promise<{ day: string; students: number; teachers: number }[]>
   getPerformanceByGroup(): Promise<{ group: string; average: number; attendance: number }[]>
+  getGroups(): Promise<Group[]>
+  getSubjects(): Promise<Subject[]>
 }
 
 const httpAdmin: AdminService = {
@@ -16,6 +18,8 @@ const httpAdmin: AdminService = {
   getUsers: (q) => api.get('/admin/users', { role: q.role, search: q.search }),
   getActivity: () => api.get('/admin/analytics/activity'),
   getPerformanceByGroup: () => api.get('/admin/analytics/groups'),
+  getGroups: () => api.get('/groups'),
+  getSubjects: () => api.get('/subjects'),
 }
 
 const teachers: AdminUserRow[] = [
@@ -73,6 +77,14 @@ const mockAdmin: AdminService = {
       const att = list.reduce((a, s) => a + (s.attendanceRate ?? 0), 0) / list.length
       return { group: g.name, average: Math.round(avg), attendance: Math.round(att) }
     })
+  },
+  async getGroups() {
+    await sleep(300)
+    return groups
+  },
+  async getSubjects() {
+    await sleep(250)
+    return subjects
   },
 }
 

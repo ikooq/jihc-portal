@@ -26,7 +26,7 @@ export function StepReview({ s }: { s: GradeSyncState }) {
 
   return (
     <div>
-      <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div className="space-y-4">
           <dl className="divide-y divide-line-soft rounded-[16px] border border-line-soft">
             {facts.map(([k, v]) => (

@@ -1,0 +1,167 @@
+# JIHC Portal — API requirements for the backend
+
+This document is from the frontend (agent 2) to the backend (agent 1).
+It lists every endpoint the UI calls today and the data shapes it expects.
+The source of truth for the shapes is [`src/types/index.ts`](src/types/index.ts).
+Each service in [`src/services/`](src/services) has an `http*` implementation
+(real API) and a `mock*` implementation. The UI only talks to services, never to mocks.
+
+## 1. General conventions
+
+| Item | Expectation |
+| --- | --- |
+| Base URL | `VITE_API_BASE_URL`, e.g. `http://localhost:8000/api/v1` |
+| Switch to the real API | `VITE_USE_MOCKS=false` |
+| Format | JSON, `Content-Type: application/json`, UTF-8 (Kazakh letters must survive) |
+| Dates | `date` = `YYYY-MM-DD`, time = `HH:mm`, timestamps = ISO 8601 with timezone (`2026-12-18T10:35:00+05:00`) |
+| Auth | `Authorization: Bearer <accessToken>` on every request except `/auth/*` |
+| Identifiers | strings (UUID or slug, the frontend does not care) |
+| Scores | raw score + `maxValue`; averages on a 0–100 scale |
+| CORS | allow the Vite dev origin `http://localhost:5173` |
+
+### Error format
+
+Every non-2xx response must have this body (`ApiErrorBody`):
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Human-readable message (ru/kz/en by Accept-Language)",
+    "details": { "email": ["Неверный формат"] }
+  }
+}
+```
+
+Codes the UI handles specially: `UNAUTHORIZED` (401 → back to /login),
+`FORBIDDEN` (403), `NOT_FOUND` (404), `VALIDATION_ERROR` (422, `details` per field),
+`INVALID_CREDENTIALS` (401 on login), `RATE_LIMITED` (429).
+
+### Roles and access
+
+Roles: `student`, `teacher`, `admin`. **The frontend hides pages by role, but this is
+only cosmetic: the backend must enforce access on every endpoint.**
+`/me/*` always returns data of the authenticated user only.
+
+## 2. Auth
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| POST | `/auth/login` | `LoginRequest { email, password, remember }` | `Session` |
+| POST | `/auth/demo` | `{ role: "student" \| "teacher" \| "admin" }` | `Session` with `isDemo: true` |
+| POST | `/auth/logout` | – | 204 |
+| POST | `/auth/password/forgot` | `{ email }` | 204 (always, do not reveal whether the email exists) |
+
+`Session = { accessToken, refreshToken?, expiresAt, user: User, isDemo }`.
+
+`/auth/demo` must log into **fixed demo accounts on test data only**.
+It must never grant access to real records and can be disabled in production.
+
+> Planned but not used yet: `POST /auth/refresh { refreshToken } → Session`.
+
+## 3. Schedule
+
+| Method | Path | Query | Response |
+| --- | --- | --- | --- |
+| GET | `/me/schedule` | `from`, `to` (dates, inclusive) | `Lesson[]` |
+
+For a student this is the group schedule; for a teacher it is the lessons they teach.
+`Lesson.substitution` is filled when the teacher, subject or room was changed
+(`note` is shown as-is). `cancelled: true` for cancelled lessons.
+The bell times are currently a constant in [`src/utils/bells.ts`](src/utils/bells.ts);
+`GET /schedule/bells` would be welcome later.
+
+## 4. Grades and attendance (student)
+
+| Method | Path | Query | Response |
+| --- | --- | --- | --- |
+| GET | `/semesters` | – | `Semester[]` (`current: true` for one) |
+| GET | `/me/grades` | `semesterId` | `SubjectGrades[]` (entries sorted by date asc) |
+| GET | `/me/grades/trend` | `semesterId` | `GradeTrendPoint[]` (`label`, `average`) |
+| GET | `/me/attendance` | `from?`, `to?` | `AttendanceRecord[]` (newest first) |
+| GET | `/me/attendance/summary` | `from?`, `to?` | `AttendanceSummary` |
+
+Without `from`/`to`, return the whole current academic year.
+`rate` = (present + late) / total × 100.
+
+## 5. Teacher
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| GET | `/teacher/groups` | – | `Group[]` the teacher works with |
+| GET | `/teacher/subjects` | – | `Subject[]` (`groupIds` = groups where the teacher teaches it) |
+| GET | `/groups/:id/students` | – | `Student[]` sorted by last name |
+| GET | `/teacher/journal` | `groupId`, `subjectId` | `JournalData` (`grades[i]` matches `dates[i]`, `null` = no grade) |
+| POST | `/teacher/attendance` | `AttendanceMarkRequest` | 204 |
+
+## 6. Announcements, events, notifications
+
+Announcements and notifications are separate on purpose:
+announcements are a college feed, notifications are personal events (new grade, absence, sync result).
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| GET | `/announcements` | `category?` (`important\|news\|group\|academic\|event`, omit = all), `search?` | `Announcement[]`, pinned first, then newest |
+| GET | `/announcements/:id` | – | `Announcement` |
+| POST | `/announcements` | `{ title, body, category, audience, pinned }` | `Announcement` (teacher/admin only) |
+| GET | `/events` | – | `CollegeEvent[]` upcoming |
+| GET | `/me/notifications` | – | `AppNotification[]` |
+| POST | `/me/notifications/read-all` | – | 204 |
+
+Students only see announcements whose audience includes them. `imageUrl` is optional;
+without it the UI draws a brand illustration. `excerpt` is used in cards.
+
+## 7. Grade Sync (EduPage / SmartNation)
+
+**Current status: demo only.** There are no official APIs yet, so:
+- the frontend never sends grades to real systems;
+- the frontend never asks for or stores logins/passwords of third-party platforms;
+- every record carries `demo: true`, and the UI shows a "Demo" badge.
+
+The backend should keep the same contract, so switching to real integrations later
+needs no frontend changes. The process is asynchronous (a job):
+
+| Method | Path | Body | Response |
+| --- | --- | --- | --- |
+| GET | `/integrations/status` | – | `IntegrationStatus[]` (`mode: "demo" \| "live"`) |
+| POST | `/integrations/grade-sync` | `GradeSyncRequest { params, rows, platforms }` | `{ jobId }` (202) |
+| GET | `/integrations/grade-sync/:jobId` | – | `SyncJob` |
+| GET | `/integrations/grade-sync/history` | – | `GradeSyncRecord[]` newest first |
+
+```ts
+SyncJob = {
+  id: string
+  status: 'running' | 'completed' | 'partial' | 'failed'
+  platforms: {
+    platform: 'edupage' | 'smartnation'
+    state: 'queued' | 'sending' | 'success' | 'error'
+    progress: number        // 0..100
+    result?: PlatformSyncResult
+  }[]
+}
+```
+
+- The UI polls `GET /integrations/grade-sync/:jobId` every ~500 ms until `status !== 'running'`.
+- Platforms are independent: one may fail while the other succeeds (`status: 'partial'`).
+- **Retry:** the UI sends a new `POST /integrations/grade-sync` with `platforms` containing
+  only the failed platform. The backend must not resend to platforms that already succeeded.
+- Rows with `score: null` are not sent. Validate `0 ≤ score ≤ params.maxScore` on the server too.
+- Error text in `PlatformSyncResult.message` is shown to the teacher as-is.
+
+## 8. Administration
+
+| Method | Path | Query | Response |
+| --- | --- | --- | --- |
+| GET | `/admin/overview` | – | `AdminOverview` |
+| GET | `/admin/users` | `role?` (`student\|teacher\|admin\|all`), `search?` | `AdminUserRow[]` |
+| GET | `/admin/analytics/activity` | – | `{ day, students, teachers }[]` (last 7 days) |
+| GET | `/admin/analytics/groups` | – | `{ group, average, attendance }[]` |
+| GET | `/groups` | – | `Group[]` |
+| GET | `/subjects` | – | `Subject[]` |
+
+All admin endpoints are `admin` only. When lists grow, `/admin/users` can switch to
+`Paginated<AdminUserRow>` with `page`, `pageSize`. Tell the frontend and it will adapt.
+
+## 9. Out of scope (do not build for this frontend)
+
+Meal coupons, QR coupons, electronic queue, calling groups to lunch, clubs.

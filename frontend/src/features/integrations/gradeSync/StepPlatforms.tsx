@@ -29,7 +29,7 @@ export function StepPlatforms({ s }: { s: GradeSyncState }) {
 
   return (
     <div>
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {(['edupage', 'smartnation'] as Platform[]).map((p) => {
           const on = s.platforms.includes(p)
           return (

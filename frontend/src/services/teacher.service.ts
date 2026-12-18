@@ -1,19 +1,23 @@
-import type { Group, Student, Subject } from '@/types'
+import type { AttendanceMarkRequest, Group, JournalData, Student, Subject } from '@/types'
 import { api } from './api/client'
 import { USE_MOCKS } from './config'
 import { groups, studentsByGroup, subjects } from '@/mocks/data'
-import { sleep } from '@/utils'
+import { addDays, round1, sleep, toISODate } from '@/utils'
 
 export interface TeacherService {
   getMyGroups(): Promise<Group[]>
   getMySubjects(): Promise<Subject[]>
   getGroupStudents(groupId: string): Promise<Student[]>
+  getJournal(groupId: string, subjectId: string): Promise<JournalData>
+  saveAttendance(req: AttendanceMarkRequest): Promise<void>
 }
 
 const httpTeacher: TeacherService = {
   getMyGroups: () => api.get('/teacher/groups'),
   getMySubjects: () => api.get('/teacher/subjects'),
   getGroupStudents: (groupId) => api.get(`/groups/${groupId}/students`),
+  getJournal: (groupId, subjectId) => api.get('/teacher/journal', { groupId, subjectId }),
+  saveAttendance: (req) => api.post('/teacher/attendance', req),
 }
 
 const mockTeacher: TeacherService = {
@@ -28,6 +32,30 @@ const mockTeacher: TeacherService = {
   async getGroupStudents(groupId) {
     await sleep(350)
     return studentsByGroup[groupId] ?? []
+  },
+  async getJournal(groupId, subjectId) {
+    await sleep(450)
+    const dates: string[] = []
+    let d = new Date()
+    while (dates.length < 12) {
+      d = addDays(d, -1)
+      const wd = d.getDay()
+      if (wd === 1 || wd === 3 || wd === 5) dates.unshift(toISODate(d))
+    }
+    const seed = (groupId + subjectId).length
+    const rows = (studentsByGroup[groupId] ?? []).map((s, si) => {
+      const grades = dates.map((_, di) => {
+        const r = (si * 31 + di * 17 + seed * 7) % 100
+        if (r < 28) return null // no grade on that lesson
+        return Math.min(100, Math.max(45, (s.average ?? 75) + ((r % 21) - 10)))
+      })
+      const vals = grades.filter((g): g is number => g !== null)
+      return { studentId: s.id, fullName: s.fullName, grades, average: vals.length ? round1(vals.reduce((a, b) => a + b, 0) / vals.length) : 0 }
+    })
+    return { groupId, subjectId, dates, rows }
+  },
+  async saveAttendance() {
+    await sleep(600)
   },
 }
 
