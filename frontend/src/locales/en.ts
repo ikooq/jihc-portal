@@ -92,7 +92,6 @@ const en: Dictionary = {
     footerProject: 'Work in progress. Integrations run in demo mode.',
     language: 'Language',
     heroEyebrow: 'One digital platform for the college',
-    heroWords: ['Schedule', 'Grades', 'Attendance'],
     heroAside: 'From timetable to results.',
     facts: {
       languages: ['3', 'interface languages: Kazakh, Russian, English'],

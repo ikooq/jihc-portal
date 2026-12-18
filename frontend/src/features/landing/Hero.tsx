@@ -90,18 +90,7 @@ export function Hero() {
           className="relative -mx-5 h-[400px] sm:h-[520px] lg:mx-0 lg:h-[620px]"
         >
 {/* side annotation, Swiss-style */}
-          <motion.ul
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="absolute top-[12%] left-0 z-10 hidden border-l border-line pl-4 text-[13px] leading-[1.6] text-muted xl:block"
-          >
-            {t.landing.heroWords.map((w) => (
-              <li key={w}>{w}</li>
-            ))}
-            <li aria-hidden className="mt-3 h-px w-16 bg-line" />
-          </motion.ul>
-          <GlassFan className="origin-center scale-[0.66] sm:scale-90 lg:scale-105" />
+          <GlassFan className="origin-center scale-[0.5] sm:scale-90 lg:scale-[1.15]" />
         </motion.div>
 
         <motion.p
