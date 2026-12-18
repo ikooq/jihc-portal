@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { JIHC_MARK_PATHS } from '@/components/shared/brandMark'
 
 /**
@@ -63,9 +63,43 @@ const STEPS = [
 const CORE = 1
 const CORE_AT = [51.17, 52.87] as const
 
+/**
+ * The centre dot's way in: it enters from above and winds in along a
+ * spiral, one and a quarter turns, tightening into the centre.
+ */
+const SPIRAL = (() => {
+  const n = 120
+  const pts: [number, number][] = []
+  for (let i = 0; i <= n; i++) {
+    const t = i / n
+    const r = 115 * Math.pow(1 - t, 1.6)
+    const a = ((-90 + t * 450) * Math.PI) / 180
+    pts.push([CORE_AT[0] + r * Math.cos(a), CORE_AT[1] + r * Math.sin(a)])
+  }
+  const len = [0]
+  for (let i = 1; i <= n; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+  const total = len[n]
+  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ')
+  /** point and travelled share of the path at progress p (0..1) */
+  const at = (p: number) => {
+    const f = Math.min(Math.max(p, 0), 1) * n
+    const i = Math.min(Math.floor(f), n - 1)
+    const k = f - i
+    return {
+      x: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k,
+      y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k,
+      done: (len[i] + (len[i + 1] - len[i]) * k) / total,
+    }
+  }
+  return { d, at, total }
+})()
+/** fast in, long soft landing */
+const SPIRAL_EASE = [0.33, 0, 0.12, 1] as const
+const TAIL = 0.22 // share of the path the trail covers
+
 /** timeline, seconds */
-const CORE_IN = 0.65
-const START = 0.5 // first orbit begins as the core settles
+const CORE_IN = 1.05
+const START = 0.85 // first orbit begins as the core settles
 const ORBIT = 0.42 // one orbit draws
 const DOT = 0.32 // one dot glides out
 const NEXT = 0.42 // from one orbit's start to the next one's
@@ -74,6 +108,41 @@ const T = { word: BUILT + 0.05, leave: BUILT + 1.45 }
 
 /** dev-only slow motion for reviewing the choreography: /?introSlow=10 */
 const S = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('introSlow')) || 1 : 1
+
+function CoreArrival() {
+  const p = useMotionValue(0)
+  useEffect(() => {
+    const run = animate(p, 1, { duration: CORE_IN * S, ease: SPIRAL_EASE })
+    return () => run.stop()
+  }, [p])
+  const x = useTransform(p, (v) => SPIRAL.at(v).x - CORE_AT[0])
+  const y = useTransform(p, (v) => SPIRAL.at(v).y - CORE_AT[1])
+  // the dot is small and light far out, full size once home
+  const scale = useTransform(p, [0, 0.7, 1], [0.45, 0.8, 1])
+  const opacity = useTransform(p, [0, 0.08], [0, 1])
+  // trail: a short stretch of the path just behind the dot, shrinking to nothing on arrival
+  const trail = (v: number) => {
+    const end = SPIRAL.at(v).done
+    const len = Math.min(TAIL, end) * (1 - Math.pow(Math.max(v - 0.75, 0) / 0.25, 1.5))
+    return { end, len }
+  }
+  const dash = useTransform(p, (v) => `${trail(v).len * SPIRAL.total} ${SPIRAL.total * 2}`)
+  const offset = useTransform(p, (v) => -(trail(v).end - trail(v).len) * SPIRAL.total)
+  return (
+    <>
+      <motion.path
+        d={SPIRAL.d}
+        fill="none"
+        stroke="#0077FF"
+        strokeOpacity={0.28}
+        strokeWidth={6}
+        strokeLinecap="round"
+        style={{ strokeDasharray: dash, strokeDashoffset: offset, opacity }}
+      />
+      <motion.path d={JIHC_MARK_PATHS[CORE]} style={{ x, y, scale, opacity, transformBox: 'fill-box', transformOrigin: 'center' }} />
+    </>
+  )
+}
 
 export function useIntro() {
   const reduce = useReducedMotion()
@@ -160,28 +229,14 @@ export function Intro({ visible, onDone }: { visible: boolean; onDone: () => voi
                 initial={{ rotate: -50, scale: 0.92 }}
                 animate={{ rotate: 0, scale: 1 }}
                 transition={{
-                  duration: (BUILT + 0.3) * S,
-                  delay: 0.25 * S,
+                  duration: (BUILT - CORE_IN * 0.75 + 0.4) * S,
+                  delay: CORE_IN * 0.75 * S,
                   ease: EASE,
                 }}
               >
                 <g fill="#0077FF">
-                  {/* 1. the centre dot comes down from above and settles */}
-                  <motion.path
-                    d={JIHC_MARK_PATHS[CORE]}
-                    style={{
-                      transformBox: 'fill-box',
-                      transformOrigin: 'center',
-                    }}
-                    initial={{ y: -150, opacity: 0, scaleY: 1.9, scaleX: 0.7 }}
-                    animate={{ y: 0, opacity: 1, scaleY: 1, scaleX: 1 }}
-                    transition={{
-                      y: { duration: CORE_IN * S, ease: EASE },
-                      scaleY: { duration: CORE_IN * 0.8 * S, ease: EASE },
-                      scaleX: { duration: CORE_IN * 0.8 * S, ease: EASE },
-                      opacity: { duration: 0.25 * S },
-                    }}
-                  />
+                  {/* 1. the centre dot winds in from above along a spiral, a soft trail behind it */}
+                  <CoreArrival />
 
                   {STEPS.map((s, k) => {
                     const at = START + k * NEXT
