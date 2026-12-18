@@ -90,7 +90,7 @@ export function Hero() {
           className="relative -mx-5 h-[400px] sm:h-[520px] lg:mx-0 lg:h-[620px]"
         >
 {/* side annotation, Swiss-style */}
-          <GlassFan className="origin-center scale-[0.5] sm:scale-90 lg:scale-[1.15]" />
+          <GlassFan className="origin-center scale-[0.72] sm:scale-95 lg:scale-[1.12]" />
         </motion.div>
 
         <motion.p
