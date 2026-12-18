@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { JIHC_MARK_PATHS } from '@/components/shared/brandMark'
 import { cn } from '@/utils'
@@ -10,9 +10,7 @@ import { cn } from '@/utils'
  *   → middle orbit → its dot → outer orbit → its dot.
  * Each orbit draws along its own measured circle; each dot leaves the tip of
  * the orbit it belongs to and glides to its place. One smooth curve, no bounce.
- * Then "JIHC Portal" is typed out letter by letter, and to finish, the mark
- * flies to its own place in the site header while the white veil lifts: the
- * logo you just watched being built is the one the page starts with.
+ * Then "JIHC Portal" is typed out letter by letter, and everything lifts away.
  * Click, Esc or any key skips it. Reduced motion never shows it.
  */
 
@@ -108,8 +106,6 @@ const DOT = 0.32 // one dot glides out
 const NEXT = 0.42 // from one orbit's start to the next one's
 const BUILT = START + NEXT * 2 + ORBIT + DOT // the mark is complete
 const T = { word: BUILT + 0.05, leave: BUILT + 1.6 }
-/** the final flight into the header */
-const FLY = 0.8
 
 const WORD = 'JIHC Portal'
 const TAGLINE = 'Jambyl Innovation High College'
@@ -173,14 +169,12 @@ export function useIntro() {
 }
 
 export function Intro({ visible, onDone }: { visible: boolean; onDone: () => void }) {
-  const [phase, setPhase] = useState(0) // 0 mark, 1 wordmark, 2 fly to the header, 3 done
-  const markRef = useRef<HTMLDivElement>(null)
-  const [flight, setFlight] = useState<{ x: number; y: number; scale: number } | null>(null)
+  const [phase, setPhase] = useState(0) // 0 mark, 1 wordmark, 2 leave
 
   useEffect(() => {
     if (!visible) return
     const timers = [setTimeout(() => setPhase(1), T.word * 1000 * S), setTimeout(() => setPhase(2), T.leave * 1000 * S)]
-    const skip = () => setPhase(3)
+    const skip = () => setPhase(2)
     window.addEventListener('keydown', skip)
     document.documentElement.style.overflow = 'hidden'
     return () => {
@@ -191,47 +185,22 @@ export function Intro({ visible, onDone }: { visible: boolean; onDone: () => voi
   }, [visible])
 
   useEffect(() => {
-    if (phase === 2) {
-      // measure where the header's logo sits and send the mark there
-      const target = document.querySelector('header a[aria-label="JIHC Portal"] svg')
-      const from = markRef.current?.getBoundingClientRect()
-      const to = target?.getBoundingClientRect()
-      if (!from || !to || !to.width) return setPhase(3)
-      setFlight({
-        x: to.left + to.width / 2 - (from.left + from.width / 2),
-        y: to.top + to.height / 2 - (from.top + from.height / 2),
-        scale: to.width / from.width,
-      })
-      const t = setTimeout(() => setPhase(3), FLY * 1000 * S)
-      return () => clearTimeout(t)
-    }
-    if (phase === 3) onDone()
+    if (phase === 2) onDone()
   }, [phase, onDone])
 
   return (
     <AnimatePresence>
-      {visible && phase < 3 && (
+      {visible && phase < 2 && (
         <motion.div
           key="intro"
           aria-hidden
-          onClick={() => setPhase(3)}
-          className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center"
+          onClick={() => setPhase(2)}
+          className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-white"
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 * S }}
+          transition={{ duration: 0.6 * S, delay: 0.15 * S, ease: EASE }}
         >
-          {/* the white veil lifts while the mark flies, so the page shows up around it */}
-          <motion.div
-            className="absolute inset-0 bg-white"
-            animate={{ opacity: flight ? 0 : 1 }}
-            transition={{ duration: FLY * 0.8 * S, delay: FLY * 0.15 * S, ease: EASE }}
-          />
-          <div className="relative flex items-center">
-            <motion.div
-              ref={markRef}
-              className="shrink-0"
-              animate={flight ? { x: flight.x, y: flight.y, scale: flight.scale } : { x: 0, y: 0, scale: 1 }}
-              transition={{ duration: FLY * S, ease: [0.65, 0, 0.35, 1] }}
-            >
+          <motion.div className="relative flex items-center" exit={{ y: -16, opacity: 0 }} transition={{ duration: 0.45 * S, ease: EASE }}>
+            <div className="shrink-0">
               <svg viewBox="-2 -2 104 104" className="block size-[84px] overflow-visible md:size-[120px]">
                 <defs>
                   {STEPS.map((s, k) => (
@@ -310,14 +279,14 @@ export function Intro({ visible, onDone }: { visible: boolean; onDone: () => voi
                   </g>
                 </motion.g>
               </svg>
-            </motion.div>
+            </div>
 
             {/* wordmark: typed out letter by letter, then the college's name word by word */}
             <motion.div
               className="overflow-hidden"
               initial={{ width: 0 }}
-              animate={{ width: phase >= 1 ? 'auto' : 0, opacity: flight ? 0 : 1 }}
-              transition={{ width: { duration: 0.7 * S, ease: EASE }, opacity: { duration: 0.25 * S } }}
+              animate={{ width: phase >= 1 ? 'auto' : 0 }}
+              transition={{ duration: 0.7 * S, ease: EASE }}
             >
               <div className="pl-4 whitespace-nowrap md:pl-6">
                 <p aria-label={WORD} className="text-[36px] leading-none font-semibold tracking-[-0.045em] text-ink md:text-[60px]">
@@ -348,7 +317,7 @@ export function Intro({ visible, onDone }: { visible: boolean; onDone: () => voi
                 </p>
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
