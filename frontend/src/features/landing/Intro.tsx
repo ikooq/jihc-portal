@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { JIHC_MARK_PATHS } from '@/components/shared/brandMark'
+import { cn } from '@/utils'
 
 /**
  * Opening logo animation, played once per browser session on the landing page.
@@ -9,7 +10,9 @@ import { JIHC_MARK_PATHS } from '@/components/shared/brandMark'
  *   → middle orbit → its dot → outer orbit → its dot.
  * Each orbit draws along its own measured circle; each dot leaves the tip of
  * the orbit it belongs to and glides to its place. One smooth curve, no bounce.
- * Then "JIHC Portal" slides out from under a mask and everything lifts away.
+ * Then "JIHC Portal" is typed out letter by letter, and to finish, the mark
+ * flies to its own place in the site header while the white veil lifts: the
+ * logo you just watched being built is the one the page starts with.
  * Click, Esc or any key skips it. Reduced motion never shows it.
  */
 
@@ -104,7 +107,12 @@ const ORBIT = 0.42 // one orbit draws
 const DOT = 0.32 // one dot glides out
 const NEXT = 0.42 // from one orbit's start to the next one's
 const BUILT = START + NEXT * 2 + ORBIT + DOT // the mark is complete
-const T = { word: BUILT + 0.05, leave: BUILT + 1.45 }
+const T = { word: BUILT + 0.05, leave: BUILT + 1.6 }
+/** the final flight into the header */
+const FLY = 0.8
+
+const WORD = 'JIHC Portal'
+const TAGLINE = 'Jambyl Innovation High College'
 
 /** dev-only slow motion for reviewing the choreography: /?introSlow=10 */
 const S = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('introSlow')) || 1 : 1
@@ -165,12 +173,14 @@ export function useIntro() {
 }
 
 export function Intro({ visible, onDone }: { visible: boolean; onDone: () => void }) {
-  const [phase, setPhase] = useState(0) // 0 mark, 1 wordmark, 2 leave
+  const [phase, setPhase] = useState(0) // 0 mark, 1 wordmark, 2 fly to the header, 3 done
+  const markRef = useRef<HTMLDivElement>(null)
+  const [flight, setFlight] = useState<{ x: number; y: number; scale: number } | null>(null)
 
   useEffect(() => {
     if (!visible) return
     const timers = [setTimeout(() => setPhase(1), T.word * 1000 * S), setTimeout(() => setPhase(2), T.leave * 1000 * S)]
-    const skip = () => setPhase(2)
+    const skip = () => setPhase(3)
     window.addEventListener('keydown', skip)
     document.documentElement.style.overflow = 'hidden'
     return () => {
@@ -181,139 +191,164 @@ export function Intro({ visible, onDone }: { visible: boolean; onDone: () => voi
   }, [visible])
 
   useEffect(() => {
-    if (phase === 2) onDone()
+    if (phase === 2) {
+      // measure where the header's logo sits and send the mark there
+      const target = document.querySelector('header a[aria-label="JIHC Portal"] svg')
+      const from = markRef.current?.getBoundingClientRect()
+      const to = target?.getBoundingClientRect()
+      if (!from || !to || !to.width) return setPhase(3)
+      setFlight({
+        x: to.left + to.width / 2 - (from.left + from.width / 2),
+        y: to.top + to.height / 2 - (from.top + from.height / 2),
+        scale: to.width / from.width,
+      })
+      const t = setTimeout(() => setPhase(3), FLY * 1000 * S)
+      return () => clearTimeout(t)
+    }
+    if (phase === 3) onDone()
   }, [phase, onDone])
 
   return (
     <AnimatePresence>
-      {visible && phase < 2 && (
+      {visible && phase < 3 && (
         <motion.div
           key="intro"
           aria-hidden
-          onClick={() => setPhase(2)}
-          className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-white"
+          onClick={() => setPhase(3)}
+          className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center"
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.6 * S, delay: 0.15 * S, ease: EASE }}
+          transition={{ duration: 0.2 * S }}
         >
-          <motion.div className="relative flex items-center" exit={{ y: -16, opacity: 0 }} transition={{ duration: 0.45 * S, ease: EASE }}>
-            <svg viewBox="-2 -2 104 104" className="size-[84px] shrink-0 overflow-visible md:size-[120px]">
-              <defs>
-                {STEPS.map((s, k) => (
-                  <mask key={s.orbit} id={`intro-orbit-${s.orbit}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140">
-                    <motion.circle
-                      cx={s.cx}
-                      cy={s.cy}
-                      r={s.r}
-                      fill="none"
-                      stroke="#fff"
-                      strokeWidth={s.width}
-                      transform={`rotate(${s.from - 7} ${s.cx} ${s.cy})`}
-                      initial={{ pathLength: 0 }}
-                      animate={{ pathLength: (s.sweep + 14) / 360 }}
-                      transition={{
-                        duration: ORBIT * S,
-                        delay: (START + k * NEXT) * S,
-                        ease: DRAW_EASE,
-                      }}
-                    />
-                  </mask>
-                ))}
-              </defs>
+          {/* the white veil lifts while the mark flies, so the page shows up around it */}
+          <motion.div
+            className="absolute inset-0 bg-white"
+            animate={{ opacity: flight ? 0 : 1 }}
+            transition={{ duration: FLY * 0.8 * S, delay: FLY * 0.15 * S, ease: EASE }}
+          />
+          <div className="relative flex items-center">
+            <motion.div
+              ref={markRef}
+              className="shrink-0"
+              animate={flight ? { x: flight.x, y: flight.y, scale: flight.scale } : { x: 0, y: 0, scale: 1 }}
+              transition={{ duration: FLY * S, ease: [0.65, 0, 0.35, 1] }}
+            >
+              <svg viewBox="-2 -2 104 104" className="block size-[84px] overflow-visible md:size-[120px]">
+                <defs>
+                  {STEPS.map((s, k) => (
+                    <mask key={s.orbit} id={`intro-orbit-${s.orbit}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="140" height="140">
+                      <motion.circle
+                        cx={s.cx}
+                        cy={s.cy}
+                        r={s.r}
+                        fill="none"
+                        stroke="#fff"
+                        strokeWidth={s.width}
+                        transform={`rotate(${s.from - 7} ${s.cx} ${s.cy})`}
+                        initial={{ pathLength: 0 }}
+                        animate={{ pathLength: (s.sweep + 14) / 360 }}
+                        transition={{
+                          duration: ORBIT * S,
+                          delay: (START + k * NEXT) * S,
+                          ease: DRAW_EASE,
+                        }}
+                      />
+                    </mask>
+                  ))}
+                </defs>
 
-              {/* the whole mark turns a quarter into place while it is built: it feels like it is spinning up */}
-              <motion.g
-                style={{
-                  transformBox: 'view-box',
-                  transformOrigin: `${CORE_AT[0]}px ${CORE_AT[1]}px`,
-                }}
-                initial={{ rotate: -50, scale: 0.92 }}
-                animate={{ rotate: 0, scale: 1 }}
-                transition={{
-                  duration: (BUILT - CORE_IN * 0.75 + 0.4) * S,
-                  delay: CORE_IN * 0.75 * S,
-                  ease: EASE,
-                }}
-              >
-                <g fill="#0077FF">
-                  {/* 1. the centre dot winds in from above along a spiral, a soft trail behind it */}
-                  <CoreArrival />
+                {/* the whole mark turns a quarter into place while it is built: it feels like it is spinning up */}
+                <motion.g
+                  style={{
+                    transformBox: 'view-box',
+                    transformOrigin: `${CORE_AT[0]}px ${CORE_AT[1]}px`,
+                  }}
+                  initial={{ rotate: -50, scale: 0.92 }}
+                  animate={{ rotate: 0, scale: 1 }}
+                  transition={{
+                    duration: (BUILT - CORE_IN * 0.75 + 0.4) * S,
+                    delay: CORE_IN * 0.75 * S,
+                    ease: EASE,
+                  }}
+                >
+                  <g fill="#0077FF">
+                    {/* 1. the centre dot winds in from above along a spiral, a soft trail behind it */}
+                    <CoreArrival />
 
-                  {STEPS.map((s, k) => {
-                    const at = START + k * NEXT
-                    // how far past the orbit's end its dot sits
-                    const gap = (((s.dotAt - (s.from + s.sweep)) % 360) + 360) % 360
-                    return (
-                      <g key={s.orbit}>
-                        {/* 2. the orbit draws along its own circle */}
-                        <path d={JIHC_MARK_PATHS[s.orbit]} mask={`url(#intro-orbit-${s.orbit})`} />
-                        {/* 3. its dot leaves the orbit's tip and glides into place */}
-                        <motion.g
-                          style={{
-                            transformBox: 'view-box',
-                            transformOrigin: `${s.cx}px ${s.cy}px`,
-                          }}
-                          initial={{ rotate: -gap, opacity: 0 }}
-                          animate={{ rotate: 0, opacity: 1 }}
-                          transition={{
-                            rotate: {
-                              duration: DOT * S,
-                              delay: (at + ORBIT - 0.12) * S,
-                              ease: EASE,
-                            },
-                            opacity: {
-                              duration: 0.18 * S,
-                              delay: (at + ORBIT - 0.12) * S,
-                            },
-                          }}
-                        >
-                          <path d={JIHC_MARK_PATHS[s.dot]} />
-                        </motion.g>
-                      </g>
-                    )
-                  })}
-                </g>
-              </motion.g>
-            </svg>
+                    {STEPS.map((s, k) => {
+                      const at = START + k * NEXT
+                      // how far past the orbit's end its dot sits
+                      const gap = (((s.dotAt - (s.from + s.sweep)) % 360) + 360) % 360
+                      return (
+                        <g key={s.orbit}>
+                          {/* 2. the orbit draws along its own circle */}
+                          <path d={JIHC_MARK_PATHS[s.orbit]} mask={`url(#intro-orbit-${s.orbit})`} />
+                          {/* 3. its dot leaves the orbit's tip and glides into place */}
+                          <motion.g
+                            style={{
+                              transformBox: 'view-box',
+                              transformOrigin: `${s.cx}px ${s.cy}px`,
+                            }}
+                            initial={{ rotate: -gap, opacity: 0 }}
+                            animate={{ rotate: 0, opacity: 1 }}
+                            transition={{
+                              rotate: {
+                                duration: DOT * S,
+                                delay: (at + ORBIT - 0.12) * S,
+                                ease: EASE,
+                              },
+                              opacity: {
+                                duration: 0.18 * S,
+                                delay: (at + ORBIT - 0.12) * S,
+                              },
+                            }}
+                          >
+                            <path d={JIHC_MARK_PATHS[s.dot]} />
+                          </motion.g>
+                        </g>
+                      )
+                    })}
+                  </g>
+                </motion.g>
+              </svg>
+            </motion.div>
 
-            {/* wordmark opens beside the finished mark */}
+            {/* wordmark: typed out letter by letter, then the college's name word by word */}
             <motion.div
               className="overflow-hidden"
               initial={{ width: 0 }}
-              animate={{ width: phase >= 1 ? 'auto' : 0 }}
-              transition={{ duration: 0.85 * S, ease: EASE }}
+              animate={{ width: phase >= 1 ? 'auto' : 0, opacity: flight ? 0 : 1 }}
+              transition={{ width: { duration: 0.7 * S, ease: EASE }, opacity: { duration: 0.25 * S } }}
             >
               <div className="pl-4 whitespace-nowrap md:pl-6">
-                <div className="overflow-hidden pb-[0.06em]">
-                  <motion.p
-                    className="text-[36px] leading-none font-semibold tracking-[-0.045em] text-ink md:text-[60px]"
-                    initial={{ y: '105%' }}
-                    animate={phase >= 1 ? { y: '0%' } : {}}
-                    transition={{
-                      duration: 0.85 * S,
-                      delay: 0.12 * S,
-                      ease: EASE,
-                    }}
-                  >
-                    JIHC <span className="font-medium text-muted">Portal</span>
-                  </motion.p>
-                </div>
-                <div className="mt-2 overflow-hidden">
-                  <motion.p
-                    className="text-[12px] font-medium text-muted md:text-[14.5px]"
-                    initial={{ y: '110%' }}
-                    animate={phase >= 1 ? { y: '0%' } : {}}
-                    transition={{
-                      duration: 0.8 * S,
-                      delay: 0.26 * S,
-                      ease: EASE,
-                    }}
-                  >
-                    Jambyl Innovation High College
-                  </motion.p>
-                </div>
+                <p aria-label={WORD} className="text-[36px] leading-none font-semibold tracking-[-0.045em] text-ink md:text-[60px]">
+                  {WORD.split('').map((ch, i) => (
+                    <motion.span
+                      key={i}
+                      className={cn('inline-block', i > 4 && 'font-medium text-muted')}
+                      initial={{ opacity: 0, y: '0.35em' }}
+                      animate={phase >= 1 ? { opacity: 1, y: '0em' } : {}}
+                      transition={{ duration: 0.45 * S, delay: (0.12 + i * 0.045) * S, ease: EASE }}
+                    >
+                      {ch === ' ' ? '\u00a0' : ch}
+                    </motion.span>
+                  ))}
+                </p>
+                <p className="mt-2 text-[12px] font-medium text-muted md:text-[14.5px]">
+                  {TAGLINE.split(' ').map((w, i) => (
+                    <motion.span
+                      key={i}
+                      className="mr-[0.28em] inline-block"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={phase >= 1 ? { opacity: 1, y: 0 } : {}}
+                      transition={{ duration: 0.5 * S, delay: (0.55 + i * 0.08) * S, ease: EASE }}
+                    >
+                      {w}
+                    </motion.span>
+                  ))}
+                </p>
               </div>
             </motion.div>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
