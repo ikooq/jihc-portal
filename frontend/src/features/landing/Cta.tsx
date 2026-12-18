@@ -11,7 +11,6 @@ export function Cta() {
       <div className="grid-bg grid-fade absolute inset-0 opacity-70" aria-hidden />
       <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 px-5 py-20 md:px-8 md:py-24 lg:grid-cols-[1.1fr_1fr_220px]">
         <Reveal>
-          <p className="mb-5 text-[12px] font-semibold tracking-[0.14em] text-muted uppercase">{t.landing.ctaEyebrow}</p>
           <h2 className="text-[clamp(34px,4.6vw,56px)] leading-[1.02] font-semibold tracking-[-0.04em] text-ink">
             {t.landing.ctaTitle} <span className="text-gradient block pb-[0.08em]">{t.landing.ctaTitleAccent}</span>
           </h2>

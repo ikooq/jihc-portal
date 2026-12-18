@@ -7,14 +7,14 @@ import { useI18n } from '@/locales'
 import { cn } from '@/utils'
 
 export function SectionHeading({
-  eyebrow,
   title,
   accent,
   text,
   align = 'left',
   size = 'md',
 }: {
-  eyebrow: string
+  /** kept for call sites; not rendered (no labels over headings) */
+  eyebrow?: string
   title: string
   accent: string
   text?: string
@@ -23,7 +23,6 @@ export function SectionHeading({
 }) {
   return (
     <Reveal className={cn('max-w-[680px]', align === 'center' && 'mx-auto text-center')}>
-      <p className="mb-4 text-[12px] font-semibold tracking-[0.14em] text-muted uppercase">{eyebrow}</p>
       <h2
         className={cn(
           'leading-[1.06] font-semibold tracking-[-0.035em] text-ink',
@@ -56,7 +55,6 @@ function FeatureCard({ icon, title, text, index, wide }: { icon: ReactNode; titl
       <div className="relative mb-8 flex size-12 items-center justify-center rounded-[14px] bg-gradient-to-br from-ice to-light text-primary ring-1 ring-white transition-transform duration-300 group-hover:scale-105 [&_svg]:size-[22px]">
         {icon}
       </div>
-      <p className="tabular mb-2 text-[12px] font-semibold text-faint">0{index + 1}</p>
       <h3 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">{title}</h3>
       <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{text}</p>
     </motion.article>

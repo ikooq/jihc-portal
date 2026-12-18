@@ -2,6 +2,8 @@ import type { AppDictionary } from './app.types'
 
 const appKz: AppDictionary = {
   ui: {
+    daySpan: 'Бүгін сабақтар {from}-ден {to}-ге дейін.',
+    dayFree: 'Бүгін сабақ жоқ.',
     date: 'Күні',
     subject: 'Пән',
     teacher: 'Оқытушы',

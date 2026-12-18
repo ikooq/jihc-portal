@@ -7,7 +7,6 @@ import { contentService } from '@/services/content.service'
 import { Chip, WelcomeBanner } from '@/features/dashboard/WelcomeBanner'
 import { NextLessonCard, TodaySchedule } from '@/features/dashboard/LessonWidgets'
 import { AnnouncementsWidget, AttendanceCard, AverageCard, EventsWidget, RecentGrades } from '@/features/dashboard/StudentWidgets'
-import { focusLesson } from '@/features/schedule/lessonStatus'
 import { Stagger, StaggerItem } from '@/components/shared/Reveal'
 import { useI18n } from '@/locales'
 import { addDays, fmt, toISODate } from '@/utils'
@@ -29,7 +28,6 @@ export default function StudentDashboard() {
   const events = useAsync(() => contentService.getEvents(), [])
 
   const todayLessons = schedule.data?.filter((l) => l.date === today)
-  const focus = schedule.data ? focusLesson(schedule.data) : null
 
   return (
     <Stagger className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
@@ -50,12 +48,7 @@ export default function StudentDashboard() {
             </>
           }
         >
-          {focus && (
-            <>
-              {focus.running ? t.dashboard.nowLesson : t.dashboard.nextLesson}:{' '}
-              <span className="font-semibold text-ink">{focus.lesson.subject}</span>, {focus.lesson.start} · {t.common.room} {focus.lesson.room}
-            </>
-          )}
+          {todayLessons && (todayLessons.length ? fmt(t.ui.daySpan, { from: todayLessons[0].start, to: todayLessons[todayLessons.length - 1].end }) : t.ui.dayFree)}
         </WelcomeBanner>
       </StaggerItem>
 

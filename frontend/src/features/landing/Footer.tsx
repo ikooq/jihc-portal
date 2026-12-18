@@ -21,7 +21,7 @@ export function Footer() {
           </div>
           <div className="flex flex-wrap gap-12">
             <nav aria-label="Footer">
-              <p className="mb-4 text-[12px] font-semibold tracking-[0.08em] text-faint uppercase">JIHC Portal</p>
+              <p className="mb-4 text-[14px] font-semibold text-ink">JIHC Portal</p>
               <ul className="space-y-2.5">
                 {links.map((l) => (
                   <li key={l.href}>
@@ -38,7 +38,7 @@ export function Footer() {
               </ul>
             </nav>
             <div>
-              <p className="mb-4 text-[12px] font-semibold tracking-[0.08em] text-faint uppercase">{t.landing.language}</p>
+              <p className="mb-4 text-[14px] font-semibold text-ink">{t.landing.language}</p>
               <LanguageSwitcher />
             </div>
           </div>

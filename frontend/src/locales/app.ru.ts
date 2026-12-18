@@ -4,6 +4,8 @@
  */
 const appRu = {
   ui: {
+    daySpan: 'Сегодня занятия с {from} до {to}.',
+    dayFree: 'Сегодня занятий нет.',
     date: 'Дата',
     subject: 'Дисциплина',
     teacher: 'Преподаватель',

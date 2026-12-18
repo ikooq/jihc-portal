@@ -9,7 +9,6 @@ import { Chip, WelcomeBanner } from '@/features/dashboard/WelcomeBanner'
 import { NextLessonCard, TodaySchedule } from '@/features/dashboard/LessonWidgets'
 import { AnnouncementsWidget } from '@/features/dashboard/StudentWidgets'
 import { IntegrationCenter, MyGroups, MySubjects, QuickActions } from '@/features/dashboard/TeacherWidgets'
-import { focusLesson } from '@/features/schedule/lessonStatus'
 import { Stagger, StaggerItem } from '@/components/shared/Reveal'
 import { useI18n } from '@/locales'
 import { addDays, fmt, toISODate } from '@/utils'
@@ -28,7 +27,6 @@ export default function TeacherDashboard() {
   const news = useAsync(() => contentService.getAnnouncements({ category: 'all' }), [])
 
   const todayLessons = schedule.data?.filter((l) => l.date === today)
-  const focus = schedule.data ? focusLesson(schedule.data) : null
   const students = groups.data?.reduce((a, g) => a + g.studentsCount, 0)
 
   return (
@@ -52,13 +50,7 @@ export default function TeacherDashboard() {
             </>
           }
         >
-          {focus && (
-            <>
-              {focus.running ? t.dashboard.nowLesson : t.dashboard.nextLesson}:{' '}
-              <span className="font-semibold text-ink">{focus.lesson.subject}</span>, {focus.lesson.groupName} · {focus.lesson.start} ·{' '}
-              {t.common.room} {focus.lesson.room}
-            </>
-          )}
+          {todayLessons && (todayLessons.length ? fmt(t.ui.daySpan, { from: todayLessons[0].start, to: todayLessons[todayLessons.length - 1].end }) : t.ui.dayFree)}
         </WelcomeBanner>
       </StaggerItem>
 

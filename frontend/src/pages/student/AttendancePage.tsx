@@ -66,7 +66,7 @@ export default function AttendancePage() {
 
   const issues = list.filter((r) => r.status !== 'present').filter((r) => filter === 'all' || r.status === filter)
   const dayRecords = selected ? byDate.get(selected) ?? [] : []
-  const tone = summary.rate >= 90 ? 'success' : summary.rate >= 75 ? 'warning' : 'error'
+  const tone = summary.rate >= 80 ? 'primary' : summary.rate >= 70 ? 'warning' : 'error'
 
   return (
     <div className="space-y-5">

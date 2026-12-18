@@ -77,7 +77,7 @@ export function AverageCard({ grades, trend, loading }: { grades?: SubjectGrades
 export function AttendanceCard({ summary, loading }: { summary?: AttendanceSummary; loading: boolean }) {
   const { t } = useI18n()
   const rate = summary?.rate ?? 0
-  const tone = rate >= 90 ? 'success' : rate >= 75 ? 'warning' : 'error'
+  const tone = rate >= 80 ? 'primary' : rate >= 70 ? 'warning' : 'error'
   return (
     <Card className="flex h-full flex-col">
       <CardHeader icon={<CalendarCheck2 />} title={t.common.attendance} subtitle={t.attendance.days30} to="/app/attendance" toLabel="" />

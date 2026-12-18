@@ -2,6 +2,8 @@ import type { AppDictionary } from './app.types'
 
 const appEn: AppDictionary = {
   ui: {
+    daySpan: 'Classes today run from {from} to {to}.',
+    dayFree: 'No classes today.',
     date: 'Date',
     subject: 'Subject',
     teacher: 'Teacher',

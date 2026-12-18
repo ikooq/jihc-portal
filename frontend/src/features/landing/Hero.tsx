@@ -17,15 +17,6 @@ export function Hero() {
 
       <div className="relative mx-auto grid max-w-[1240px] items-center gap-6 px-5 pb-16 md:px-8 lg:min-h-[calc(100svh-var(--header-h))] lg:grid-cols-[1.05fr_1fr] lg:pb-10">
         <div className="relative z-10 pt-8 lg:pt-0">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease }}
-            className="mb-6 text-[12px] font-semibold tracking-[0.14em] text-muted uppercase"
-          >
-            {t.landing.heroEyebrow}
-          </motion.p>
-
 
           <h1 className="text-[clamp(44px,7.2vw,88px)] leading-[0.98] font-semibold tracking-[-0.045em] text-ink">
             <motion.span
@@ -73,12 +64,8 @@ export function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.55 }}
-            className="mt-8 flex items-center gap-2 text-[13px] font-medium text-muted"
+            className="mt-8 text-[14px] text-muted"
           >
-            <span className="relative flex size-2">
-              <span className="absolute inset-0 animate-ping rounded-full bg-bright/60" />
-              <span className="relative size-2 rounded-full bg-bright" />
-            </span>
             {t.landing.heroNote}
           </motion.p>
         </div>
