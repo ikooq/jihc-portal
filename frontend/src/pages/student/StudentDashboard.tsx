@@ -10,7 +10,7 @@ import { AnnouncementsWidget, AttendanceCard, AverageCard, EventsWidget, RecentG
 import { focusLesson } from '@/features/schedule/lessonStatus'
 import { Stagger, StaggerItem } from '@/components/shared/Reveal'
 import { useI18n } from '@/locales'
-import { addDays, toISODate } from '@/utils'
+import { addDays, fmt, toISODate } from '@/utils'
 
 export default function StudentDashboard() {
   const { user } = useAuth()
@@ -41,7 +41,7 @@ export default function StudentDashboard() {
               <Chip icon={<Users />}>
                 {t.common.group} {user?.groupName}
               </Chip>
-              <Chip icon={<GraduationCap />}>3 курс</Chip>
+              <Chip icon={<GraduationCap />}>{fmt(t.ui.course, { n: 3 })}</Chip>
               {todayLessons && (
                 <Chip icon={<CalendarClock />}>
                   {todayLessons.length} {t.dashboard.pairsToday}

@@ -1,14 +1,13 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react'
 import { cn } from '@/utils'
+import { LogoMark3D } from './LogoMark3D'
 
 /**
  * Brand 3D composition built from real CSS 3D layers (no WebGL):
- * floating glass plates, an extruded "J", a glossy sphere and a ring.
+ * floating glass plates, an extruded JIHC symbol, a glossy sphere and a ring.
  * Cheap to render, crisp at every DPI, and reacts to the cursor.
  */
-
-const J_PATH = 'M112 34v92c0 31-25 56-56 56S0 157 0 126'
 
 function Layer({
   z,
@@ -62,44 +61,6 @@ function Plate({ className, tint = 'white', children }: { className?: string; ti
         style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0))' }}
       />
       {children}
-    </div>
-  )
-}
-
-function ExtrudedJ({ size = 1 }: { size?: number }) {
-  const depth = 14
-  return (
-    <div className="relative" style={{ width: 150 * size, height: 210 * size, transformStyle: 'preserve-3d' }}>
-      {Array.from({ length: depth }, (_, i) => {
-        const front = i === depth - 1
-        return (
-          <svg
-            key={i}
-            viewBox="-14 20 142 176"
-            className="absolute inset-0 h-full w-full overflow-visible"
-            style={{ transform: `translateZ(${i * 2.2}px)` }}
-            aria-hidden
-          >
-            <defs>
-              <linearGradient id={`jf-${i}`} x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor={front ? '#FFFFFF' : '#9CC2FF'} />
-                <stop offset="1" stopColor={front ? '#CFE2FF' : '#2F66E8'} />
-              </linearGradient>
-            </defs>
-            <path
-              d={J_PATH}
-              fill="none"
-              stroke={front ? `url(#jf-${i})` : i < 3 ? '#1747D1' : `url(#jf-${i})`}
-              strokeWidth={28}
-              strokeLinecap="round"
-              opacity={front ? 1 : 0.9}
-            />
-            {front && (
-              <path d={J_PATH} fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={3} strokeLinecap="round" transform="translate(-6,-4)" opacity={0.65} />
-            )}
-          </svg>
-        )
-      })}
     </div>
   )
 }
@@ -183,8 +144,8 @@ export function GlassScene({ variant = 'hero', className }: { variant?: 'hero' |
               <div className="absolute inset-0 opacity-25 grid-bg" style={{ backgroundSize: `${22 * s}px ${22 * s}px`, filter: 'invert(1)' }} />
             </Plate>
           </Layer>
-          <Layer z={110 * s} float={3} style={{ left: 215 * s, top: 145 * s }}>
-            <ExtrudedJ size={s} />
+          <Layer z={90 * s} float={3} style={{ left: 205 * s, top: 165 * s }}>
+            <LogoMark3D size={160 * s} depth={s < 0.7 ? 7 : 12} step={1.5 * s} surface="dark" />
           </Layer>
 
           {/* glossy sphere */}

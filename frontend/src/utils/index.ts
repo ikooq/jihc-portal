@@ -99,3 +99,8 @@ export function initials(first: string, last: string) {
 export function round1(n: number) {
   return Math.round(n * 10) / 10
 }
+
+/** Fills {placeholders} in a dictionary string: fmt('Шаг {n} из {total}', { n: 1, total: 5 }) */
+export function fmt(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))
+}

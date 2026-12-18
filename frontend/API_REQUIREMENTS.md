@@ -15,6 +15,7 @@ Each service in [`src/services/`](src/services) has an `http*` implementation
 | Format | JSON, `Content-Type: application/json`, UTF-8 (Kazakh letters must survive) |
 | Dates | `date` = `YYYY-MM-DD`, time = `HH:mm`, timestamps = ISO 8601 with timezone (`2026-12-18T10:35:00+05:00`) |
 | Auth | `Authorization: Bearer <accessToken>` on every request except `/auth/*` |
+| Language | every request sends `Accept-Language: kk`, `ru` or `en`; return error messages and `PlatformSyncResult.message` in that language |
 | Identifiers | strings (UUID or slug, the frontend does not care) |
 | Scores | raw score + `maxValue`; averages on a 0–100 scale |
 | CORS | allow the Vite dev origin `http://localhost:5173` |
@@ -77,7 +78,7 @@ The bell times are currently a constant in [`src/utils/bells.ts`](src/utils/bell
 | --- | --- | --- | --- |
 | GET | `/semesters` | – | `Semester[]` (`current: true` for one) |
 | GET | `/me/grades` | `semesterId` | `SubjectGrades[]` (entries sorted by date asc) |
-| GET | `/me/grades/trend` | `semesterId` | `GradeTrendPoint[]` (`label`, `average`) |
+| GET | `/me/grades/trend` | `semesterId` | `GradeTrendPoint[]`, one point per semester week in order (the UI labels them itself; `label` is kept for compatibility) |
 | GET | `/me/attendance` | `from?`, `to?` | `AttendanceRecord[]` (newest first) |
 | GET | `/me/attendance/summary` | `from?`, `to?` | `AttendanceSummary` |
 
@@ -154,7 +155,7 @@ SyncJob = {
 | --- | --- | --- | --- |
 | GET | `/admin/overview` | – | `AdminOverview` |
 | GET | `/admin/users` | `role?` (`student\|teacher\|admin\|all`), `search?` | `AdminUserRow[]` |
-| GET | `/admin/analytics/activity` | – | `{ day, students, teachers }[]` (last 7 days) |
+| GET | `/admin/analytics/activity` | – | `{ date, students, teachers }[]` for the current week (`date` = `YYYY-MM-DD`; the UI prints the weekday in the user's language) |
 | GET | `/admin/analytics/groups` | – | `{ group, average, attendance }[]` |
 | GET | `/groups` | – | `Group[]` |
 | GET | `/subjects` | – | `Subject[]` |

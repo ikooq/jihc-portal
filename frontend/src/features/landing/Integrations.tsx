@@ -14,13 +14,14 @@ const rows = [
 ] as const
 
 function PortalCard() {
+  const { t } = useI18n()
   return (
     <div className="relative w-full max-w-[340px] shrink-0 md:w-[300px] rounded-[20px] border border-white bg-white/90 p-5 shadow-lift backdrop-blur">
       <div className="mb-4 flex items-center gap-2.5">
         <LogoMark size={28} />
         <div>
           <p className="text-[14px] font-semibold">JIHC Portal</p>
-          <p className="text-[12px] text-muted">Веб-программирование · П-22-1</p>
+          <p className="text-[12px] text-muted">{t.showcase.web} · П-22-1</p>
         </div>
       </div>
       <div className="overflow-hidden rounded-[12px] border border-line-soft">
@@ -39,13 +40,14 @@ function PortalCard() {
         ))}
       </div>
       <div className="mt-4 flex h-10 items-center justify-center gap-2 rounded-[11px] bg-accent text-[13px] font-medium text-white shadow-glow">
-        <Send className="size-4" /> Отправить оценки
+        <Send className="size-4" /> {t.showcase.sendGrades}
       </div>
     </div>
   )
 }
 
 function PlatformCard({ name, delay }: { name: string; delay: number }) {
+  const { t } = useI18n()
   return (
     <motion.div
       initial={{ opacity: 0, y: 12 }}
@@ -63,7 +65,7 @@ function PlatformCard({ name, delay }: { name: string; delay: number }) {
           <DemoBadge />
         </div>
         <p className="mt-0.5 flex items-center gap-1 text-[12.5px] font-medium text-success">
-          <CheckCircle2 className="size-3.5" /> 4 / 4 принято
+          <CheckCircle2 className="size-3.5" /> {t.showcase.accepted}
         </p>
       </div>
     </motion.div>

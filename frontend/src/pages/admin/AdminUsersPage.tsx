@@ -12,15 +12,11 @@ import { EmptyState, SkeletonRows } from '@/components/ui/Feedback'
 import { Avatar } from '@/components/shared/Avatar'
 import { useToast } from '@/components/ui/Toast'
 import { useI18n } from '@/locales'
-import { relativeTime } from '@/utils'
+import { fmt, relativeTime } from '@/utils'
 
 type RoleFilter = Role | 'all'
 const PAGE = 12
-const statusBadge = {
-  active: <Badge tone="success" dot>Активен</Badge>,
-  invited: <Badge tone="primary" dot>Приглашён</Badge>,
-  blocked: <Badge tone="error" dot>Заблокирован</Badge>,
-}
+const statusTone = { active: 'success', invited: 'primary', blocked: 'error' } as const
 
 export default function AdminUsersPage() {
   const { t, locale } = useI18n()
@@ -47,20 +43,20 @@ export default function AdminUsersPage() {
           value={role}
           onChange={setRole}
           items={[
-            { value: 'all', label: 'Все' },
-            { value: 'student', label: 'Студенты' },
-            { value: 'teacher', label: 'Преподаватели' },
+            { value: 'all', label: t.common.all },
+            { value: 'student', label: t.ui.students },
+            { value: 'teacher', label: t.ui.teachers },
           ]}
         />
         <div className="flex gap-2">
           <div className="flex-1 lg:w-72">
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Имя или email" icon={<Search />} />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.admin.userSearch} icon={<Search />} />
           </div>
           <Button
             icon={<UserPlus className="size-4" />}
-            onClick={() => toast({ kind: 'info', title: 'Приглашение пользователей', text: 'Операция будет доступна после подключения backend API.' })}
+            onClick={() => toast({ kind: 'info', title: t.admin.inviteTitle, text: t.admin.inviteText })}
           >
-            <span className="hidden sm:inline">Пригласить</span>
+            <span className="hidden sm:inline">{t.admin.invite}</span>
           </Button>
         </div>
       </div>
@@ -69,17 +65,17 @@ export default function AdminUsersPage() {
         {loading ? (
           <SkeletonRows rows={8} className="p-5" />
         ) : slice.length === 0 ? (
-          <EmptyState title="Пользователи не найдены" />
+          <EmptyState title={t.admin.noUsers} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-[14px]">
               <thead>
                 <tr className="border-b border-line text-left text-[12px] font-semibold tracking-wide text-faint uppercase">
-                  <th className="px-5 py-3">Пользователь</th>
-                  <th className="px-3 py-3">Роль</th>
-                  <th className="px-3 py-3">Группа</th>
-                  <th className="px-3 py-3">Статус</th>
-                  <th className="px-5 py-3 text-right">Последний вход</th>
+                  <th className="px-5 py-3">{t.admin.user}</th>
+                  <th className="px-3 py-3">{t.ui.role}</th>
+                  <th className="px-3 py-3">{t.common.group}</th>
+                  <th className="px-3 py-3">{t.ui.status}</th>
+                  <th className="px-5 py-3 text-right">{t.admin.lastSeen}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line-soft">
@@ -96,7 +92,9 @@ export default function AdminUsersPage() {
                     </td>
                     <td className="px-3 py-3 text-muted">{t.auth.roles[u.role][0]}</td>
                     <td className="px-3 py-3">{u.group ?? '—'}</td>
-                    <td className="px-3 py-3">{statusBadge[u.status]}</td>
+                    <td className="px-3 py-3"><Badge tone={statusTone[u.status]} dot>
+                        {t.admin.userStatus[u.status]}
+                      </Badge></td>
                     <td className="px-5 py-3 text-right text-[13px] text-muted">{u.lastSeen ? relativeTime(u.lastSeen, locale) : '—'}</td>
                   </tr>
                 ))}
@@ -106,13 +104,13 @@ export default function AdminUsersPage() {
         )}
         <div className="flex items-center justify-between border-t border-line-soft px-5 py-3 text-[13px] text-muted">
           <span>
-            {data.length ? `${page * PAGE + 1}–${Math.min(data.length, (page + 1) * PAGE)} из ${data.length}` : '0'}
+            {data.length ? fmt(t.admin.range, { from: page * PAGE + 1, to: Math.min(data.length, (page + 1) * PAGE), total: data.length }) : '0'}
           </span>
           <div className="flex gap-1">
-            <IconButton label="Назад" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="disabled:opacity-40">
+            <IconButton label={t.ui.prev} disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="disabled:opacity-40">
               <ChevronLeft className="size-4" />
             </IconButton>
-            <IconButton label="Вперёд" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)} className="disabled:opacity-40">
+            <IconButton label={t.ui.forward} disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)} className="disabled:opacity-40">
               <ChevronRight className="size-4" />
             </IconButton>
           </div>

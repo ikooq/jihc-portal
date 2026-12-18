@@ -8,22 +8,27 @@ import { Field, Input, Select } from '@/components/ui/Input'
 import { workTypeLabel } from '@/locales/enums'
 import { useI18n } from '@/locales'
 import type { GradeSyncState } from './useGradeSync'
+import type { Dictionary } from '@/locales/ru'
+import { useMemo } from 'react'
+import { fmt } from '@/utils'
 
 const workTypes: WorkType[] = ['lab', 'quiz', 'current', 'homework', 'project', 'midterm', 'exam']
 
-const schema = z.object({
-  groupId: z.string().min(1, 'Выберите группу'),
-  subjectId: z.string().min(1, 'Выберите дисциплину'),
-  date: z.string().min(10, 'Укажите дату'),
-  workType: z.enum(['current', 'quiz', 'lab', 'project', 'midterm', 'exam', 'homework']),
-  maxScore: z.coerce.number().int('Целое число').min(1, 'Минимум 1').max(100, 'Максимум 100'),
-  title: z.string().max(80).optional(),
-})
-type FormIn = z.input<typeof schema>
-type FormOut = z.output<typeof schema>
+const makeSchema = (t: Dictionary) =>
+  z.object({
+    groupId: z.string().min(1, t.sync.pickGroup),
+    subjectId: z.string().min(1, t.sync.pickSubject),
+    date: z.string().min(10, t.sync.pickDate),
+    workType: z.enum(['current', 'quiz', 'lab', 'project', 'midterm', 'exam', 'homework']),
+    maxScore: z.coerce.number().int(t.sync.integer).min(1, t.sync.min1).max(100, t.sync.max100),
+    title: z.string().max(80).optional(),
+  })
+type FormIn = z.input<ReturnType<typeof makeSchema>>
+type FormOut = z.output<ReturnType<typeof makeSchema>>
 
 export function StepParams({ s }: { s: GradeSyncState }) {
-  const { locale } = useI18n()
+  const { t, locale } = useI18n()
+  const schema = useMemo(() => makeSchema(t), [t])
   const {
     register,
     handleSubmit,
@@ -42,7 +47,7 @@ export function StepParams({ s }: { s: GradeSyncState }) {
 
   return (
     <form onSubmit={submit} className="grid grid-cols-1 gap-5 md:grid-cols-2">
-      <Field label="Группа" htmlFor="gs-group" error={errors.groupId?.message}>
+      <Field label={t.common.group} htmlFor="gs-group" error={errors.groupId?.message}>
         <Select
           id="gs-group"
           aria-invalid={!!errors.groupId}
@@ -53,17 +58,17 @@ export function StepParams({ s }: { s: GradeSyncState }) {
             },
           })}
         >
-          <option value="">Выберите группу</option>
+          <option value="">{t.sync.pickGroup}</option>
           {s.groups.map((g) => (
             <option key={g.id} value={g.id}>
-              {g.name} · {g.studentsCount} студентов
+              {fmt(t.sync.groupOption, { name: g.name, n: g.studentsCount })}
             </option>
           ))}
         </Select>
       </Field>
-      <Field label="Дисциплина" htmlFor="gs-subject" error={errors.subjectId?.message}>
+      <Field label={t.ui.subject} htmlFor="gs-subject" error={errors.subjectId?.message}>
         <Select id="gs-subject" aria-invalid={!!errors.subjectId} {...register('subjectId')} disabled={!groupId}>
-          <option value="">{groupId ? 'Выберите дисциплину' : 'Сначала выберите группу'}</option>
+          <option value="">{groupId ? t.sync.pickSubject : t.sync.pickGroupFirst}</option>
           {subjects.map((x) => (
             <option key={x.id} value={x.id}>
               {x.name}
@@ -71,10 +76,10 @@ export function StepParams({ s }: { s: GradeSyncState }) {
           ))}
         </Select>
       </Field>
-      <Field label="Дата" htmlFor="gs-date" error={errors.date?.message}>
+      <Field label={t.ui.date} htmlFor="gs-date" error={errors.date?.message}>
         <Input id="gs-date" type="date" {...register('date')} />
       </Field>
-      <Field label="Тип работы" htmlFor="gs-type">
+      <Field label={t.ui.workType} htmlFor="gs-type">
         <Select id="gs-type" {...register('workType')}>
           {workTypes.map((w) => (
             <option key={w} value={w}>
@@ -83,15 +88,15 @@ export function StepParams({ s }: { s: GradeSyncState }) {
           ))}
         </Select>
       </Field>
-      <Field label="Максимальный балл" htmlFor="gs-max" error={errors.maxScore?.message} hint="Шкала 1–100">
+      <Field label={t.ui.maxScore} htmlFor="gs-max" error={errors.maxScore?.message} hint={t.sync.scaleHint}>
         <Input id="gs-max" type="number" inputMode="numeric" min={1} max={100} aria-invalid={!!errors.maxScore} {...register('maxScore')} />
       </Field>
-      <Field label="Название работы" htmlFor="gs-title" hint="Необязательно, например «Лабораторная №7»">
-        <Input id="gs-title" placeholder="Лабораторная работа №7" {...register('title')} />
+      <Field label={t.sync.workTitle} htmlFor="gs-title" hint={t.sync.workTitleHint}>
+        <Input id="gs-title" placeholder={t.sync.workTitlePh} {...register('title')} />
       </Field>
       <div className="flex justify-end md:col-span-2">
         <Button type="submit" iconRight={<ArrowRight className="size-4" />}>
-          К вводу оценок
+          {t.sync.toGrades}
         </Button>
       </div>
     </form>

@@ -12,7 +12,7 @@ import { Avatar } from '@/components/shared/Avatar'
 import { useToast } from '@/components/ui/Toast'
 import { useI18n } from '@/locales'
 import { attendanceLabel } from '@/locales/enums'
-import { cn, toISODate } from '@/utils'
+import { cn, fmt, toISODate } from '@/utils'
 import { clockNow } from '@/utils/clock'
 
 const statuses: AttendanceStatus[] = ['present', 'absent', 'late', 'excused']
@@ -22,10 +22,9 @@ const active: Record<AttendanceStatus, string> = {
   late: 'bg-warning text-white',
   excused: 'bg-primary text-white',
 }
-const short: Record<AttendanceStatus, string> = { present: 'П', absent: 'Н', late: 'О', excused: 'У' }
 
 export default function TeacherAttendancePage() {
-  const { locale } = useI18n()
+  const { t, locale } = useI18n()
   const toast = useToast()
   const groups = useAsync(() => teacherService.getMyGroups(), [])
   const subjects = useAsync(() => teacherService.getMySubjects(), [])
@@ -55,13 +54,13 @@ export default function TeacherAttendancePage() {
       marks: Object.entries(marks).map(([studentId, status]) => ({ studentId, status })),
     })
     setSaving(false)
-    toast({ kind: 'success', title: 'Посещаемость сохранена', text: `Отмечено ${Object.keys(marks).length} студентов (демо).` })
+    toast({ kind: 'success', title: t.markAttendance.saved, text: fmt(t.markAttendance.savedText, { n: Object.keys(marks).length }) })
   }
 
   return (
     <div className="space-y-5">
       <Card className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label="Группа" htmlFor="ta-group">
+        <Field label={t.common.group} htmlFor="ta-group">
           <Select id="ta-group" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
             {groups.data?.map((g) => (
               <option key={g.id} value={g.id}>
@@ -70,7 +69,7 @@ export default function TeacherAttendancePage() {
             ))}
           </Select>
         </Field>
-        <Field label="Дисциплина" htmlFor="ta-subj">
+        <Field label={t.ui.subject} htmlFor="ta-subj">
           <Select id="ta-subj" value={subject} onChange={(e) => setSubjectId(e.target.value)}>
             {available.map((s) => (
               <option key={s.id} value={s.id}>
@@ -79,14 +78,14 @@ export default function TeacherAttendancePage() {
             ))}
           </Select>
         </Field>
-        <Field label="Дата" htmlFor="ta-date">
+        <Field label={t.ui.date} htmlFor="ta-date">
           <Input id="ta-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         </Field>
-        <Field label="Пара" htmlFor="ta-pair">
+        <Field label={t.markAttendance.pairLabel} htmlFor="ta-pair">
           <Select id="ta-pair" value={pair} onChange={(e) => setPair(Number(e.target.value))}>
             {bells.map((b) => (
               <option key={b.pair} value={b.pair}>
-                {b.pair} пара · {b.start}–{b.end}
+                {fmt(t.markAttendance.pairOption, { n: b.pair, time: `${b.start}–${b.end}` })}
               </option>
             ))}
           </Select>
@@ -110,10 +109,10 @@ export default function TeacherAttendancePage() {
               icon={<CheckCheck className="size-4" />}
               onClick={() => setMarks((m) => Object.fromEntries(Object.keys(m).map((k) => [k, 'present'])))}
             >
-              Все присутствуют
+              {t.markAttendance.allPresent}
             </Button>
             <Button size="sm" loading={saving} icon={<Save className="size-4" />} onClick={save}>
-              Сохранить
+              {t.common.save}
             </Button>
           </div>
         </div>
@@ -143,7 +142,7 @@ export default function TeacherAttendancePage() {
                         )}
                         title={attendanceLabel[locale][st]}
                       >
-                        <span className="sm:hidden">{short[st]}</span>
+                        <span className="sm:hidden">{t.markAttendance.short[st]}</span>
                         <span className="hidden sm:inline">{attendanceLabel[locale][st]}</span>
                       </button>
                     )

@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/Feedback'
 import { Stagger, StaggerItem } from '@/components/shared/Reveal'
 import { Chip, WelcomeBanner } from '@/features/dashboard/WelcomeBanner'
 import { AnnouncementsWidget } from '@/features/dashboard/StudentWidgets'
+import { useI18n } from '@/locales'
 import { ActivityChart, GroupPerformanceChart } from '@/features/admin/charts'
 
 function Kpi({ icon, label, value, loading }: { icon: ReactNode; label: string; value?: number; loading: boolean }) {
@@ -23,6 +24,7 @@ function Kpi({ icon, label, value, loading }: { icon: ReactNode; label: string; 
 }
 
 export default function AdminDashboard() {
+  const { t } = useI18n()
   const { user } = useAuth()
   const overview = useAsync(() => adminService.getOverview(), [])
   const activity = useAsync(() => adminService.getActivity(), [])
@@ -37,22 +39,22 @@ export default function AdminDashboard() {
           name={user?.firstName ?? ''}
           chips={
             <>
-              <Chip icon={<Activity />}>Обзор системы</Chip>
-              <Chip icon={<BarChart3 />}>Демонстрационные данные</Chip>
+              <Chip icon={<Activity />}>{t.admin.overviewChip}</Chip>
+              <Chip icon={<BarChart3 />}>{t.admin.demoDataChip}</Chip>
             </>
           }
         >
-          Состояние портала, пользователи и учебные показатели колледжа.
+          {t.admin.overviewText}
         </WelcomeBanner>
       </StaggerItem>
 
       {[
-        [<GraduationCap key="s" />, 'Студенты', o?.students],
-        [<Presentation key="t" />, 'Преподаватели', o?.teachers],
-        [<Users key="g" />, 'Группы', o?.groups],
-        [<Layers key="d" />, 'Дисциплины', o?.subjects],
-        [<Activity key="a" />, 'Активны сегодня', o?.activeToday],
-        [<RefreshCcw key="r" />, 'Синхронизаций за неделю', o?.syncsThisWeek],
+        [<GraduationCap key="s" />, t.ui.students, o?.students],
+        [<Presentation key="t" />, t.ui.teachers, o?.teachers],
+        [<Users key="g" />, t.ui.groups, o?.groups],
+        [<Layers key="d" />, t.ui.subjects, o?.subjects],
+        [<Activity key="a" />, t.admin.activeToday, o?.activeToday],
+        [<RefreshCcw key="r" />, t.admin.syncsWeek, o?.syncsThisWeek],
       ].map(([icon, label, value]) => (
         <StaggerItem key={label as string} className="lg:col-span-2">
           <Kpi icon={icon} label={label as string} value={value as number | undefined} loading={overview.loading} />
@@ -61,7 +63,7 @@ export default function AdminDashboard() {
 
       <StaggerItem className="col-span-2 lg:col-span-7">
         <Card className="h-full">
-          <CardHeader icon={<Activity />} title="Активность за неделю" subtitle="Уникальные входы в портал" action={<DemoBadge />} />
+          <CardHeader icon={<Activity />} title={t.admin.activityWeek} subtitle={t.admin.uniqueLogins} action={<DemoBadge />} />
           <div className="h-[280px] px-3 pb-4">{activity.data && <ActivityChart data={activity.data} />}</div>
         </Card>
       </StaggerItem>
@@ -72,7 +74,7 @@ export default function AdminDashboard() {
 
       <StaggerItem className="col-span-2 lg:col-span-12">
         <Card>
-          <CardHeader icon={<BarChart3 />} title="Успеваемость и посещаемость по группам" to="/app/admin/analytics" toLabel="Аналитика" />
+          <CardHeader icon={<BarChart3 />} title={t.admin.perfByGroup} to="/app/admin/analytics" toLabel={t.admin.analytics} />
           <div className="h-[300px] px-3 pb-4">{perf.data && <GroupPerformanceChart data={perf.data} />}</div>
         </Card>
       </StaggerItem>

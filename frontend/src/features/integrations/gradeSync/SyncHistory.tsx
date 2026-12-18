@@ -5,16 +5,16 @@ import { EmptyState } from '@/components/ui/Feedback'
 import { platformLabel } from '@/services/integrations.service'
 import { useI18n } from '@/locales'
 import { workTypeLabel } from '@/locales/enums'
-import { cn, relativeTime } from '@/utils'
+import { cn, fmt, relativeTime } from '@/utils'
 
 export function SyncHistory({ items, limit = 6 }: { items: GradeSyncRecord[]; limit?: number }) {
-  const { locale } = useI18n()
+  const { t, locale } = useI18n()
   return (
     <Card>
-      <CardHeader icon={<History />} title="История отправок" subtitle="Демонстрационные синхронизации" />
+      <CardHeader icon={<History />} title={t.sync.historyTitle} subtitle={t.sync.historySub} />
       <div className="px-3 pb-3">
         {items.length === 0 ? (
-          <EmptyState title="Отправок пока не было" text="После первой синхронизации здесь появится журнал операций." />
+          <EmptyState title={t.sync.historyEmpty} text={t.sync.historyEmptyText} />
         ) : (
           <ul className="space-y-1">
             {items.slice(0, limit).map((h) => (
@@ -26,7 +26,7 @@ export function SyncHistory({ items, limit = 6 }: { items: GradeSyncRecord[]; li
                   <span className="shrink-0 text-[11.5px] text-faint">{relativeTime(h.createdAt, locale)}</span>
                 </div>
                 <p className="mt-0.5 text-[12px] text-muted">
-                  {workTypeLabel[locale][h.workType]} · {h.studentsCount} оценок
+                  {fmt(t.sync.historyMeta, { type: workTypeLabel[locale][h.workType], n: h.studentsCount })}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {h.results.map((r) => (

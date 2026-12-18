@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { ArrowRight, PlayCircle } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/Button'
-import { GlassScene } from '@/components/shared/GlassScene'
+import { GlassFan } from '@/components/shared/GlassFan'
 import { useI18n } from '@/locales'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -17,15 +17,15 @@ export function Hero() {
 
       <div className="relative mx-auto grid max-w-[1240px] items-center gap-6 px-5 pb-16 md:px-8 lg:min-h-[calc(100svh-var(--header-h))] lg:grid-cols-[1.05fr_1fr] lg:pb-10">
         <div className="relative z-10 pt-8 lg:pt-0">
-          <motion.div
+          <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease }}
-            className="glass mb-7 inline-flex items-center gap-2 rounded-full py-1.5 pr-3.5 pl-1.5 text-[13px] font-medium text-deep shadow-xs"
+            className="mb-6 text-[12px] font-semibold tracking-[0.14em] text-muted uppercase"
           >
-            <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white">JIHC</span>
-            {t.landing.badge}
-          </motion.div>
+            {t.landing.heroEyebrow}
+          </motion.p>
+
 
           <h1 className="text-[clamp(44px,7.2vw,88px)] leading-[0.98] font-semibold tracking-[-0.045em] text-ink">
             <motion.span
@@ -89,8 +89,29 @@ export function Hero() {
           transition={{ duration: 1.1, delay: 0.1, ease }}
           className="relative -mx-5 h-[400px] sm:h-[520px] lg:mx-0 lg:h-[620px]"
         >
-          <GlassScene className="origin-center scale-[0.72] sm:scale-90 lg:scale-110" />
+{/* side annotation, Swiss-style */}
+          <motion.ul
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.5 }}
+            className="absolute top-[12%] left-0 z-10 hidden border-l border-line pl-4 text-[13px] leading-[1.6] text-muted xl:block"
+          >
+            {t.landing.heroWords.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+            <li aria-hidden className="mt-3 h-px w-16 bg-line" />
+          </motion.ul>
+          <GlassFan className="origin-center scale-[0.66] sm:scale-90 lg:scale-105" />
         </motion.div>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.8 }}
+          className="absolute right-8 bottom-10 hidden max-w-[130px] border-l border-line pl-4 text-[13px] leading-snug text-muted lg:block"
+        >
+          {t.landing.heroAside}
+        </motion.p>
       </div>
     </section>
   )

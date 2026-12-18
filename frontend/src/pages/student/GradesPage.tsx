@@ -11,7 +11,7 @@ import { Bar, ErrorState, Skeleton } from '@/components/ui/Feedback'
 import { ScorePill } from '@/features/dashboard/StudentWidgets'
 import { useI18n } from '@/locales'
 import { workTypeLabel } from '@/locales/enums'
-import { formatDate, round1, scoreTone, toFivePoint } from '@/utils'
+import { fmt, formatDate, round1, scoreTone, toFivePoint } from '@/utils'
 
 function Stat({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: React.ReactNode; sub?: string }) {
   return (
@@ -45,9 +45,9 @@ export default function GradesPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[14.5px] text-muted">Оценки по дисциплинам и датам. Нажмите на оценку, чтобы увидеть детали работы.</p>
+        <p className="text-[14.5px] text-muted">{t.grades.intro}</p>
         <div className="w-full sm:w-64">
-          <Select value={sem} onChange={(e) => setSem(e.target.value)} aria-label="Семестр">
+          <Select value={sem} onChange={(e) => setSem(e.target.value)} aria-label={t.grades.semester}>
             {semesters.data?.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.title}
@@ -58,22 +58,22 @@ export default function GradesPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat icon={<TrendingUp />} label={t.common.average} value={grades.loading ? <Skeleton className="h-8 w-20" /> : avg} sub={list.length ? `≈ ${toFivePoint(avg)} по 5-балльной шкале` : undefined} />
-        <Stat icon={<BookOpenCheck />} label="Оценок" value={grades.loading ? <Skeleton className="h-8 w-14" /> : count} sub={`${list.length} дисциплин`} />
-        <Stat icon={<Award />} label="Лучший результат" value={best ? best.average : '–'} sub={best?.subject} />
-        <Stat icon={<CalendarDays />} label="Последняя оценка" value={latest ? latest.value : '–'} sub={latest ? `${latest.subject} · ${formatDate(latest.date, locale, { day: 'numeric', month: 'short' })}` : undefined} />
+        <Stat icon={<TrendingUp />} label={t.common.average} value={grades.loading ? <Skeleton className="h-8 w-20" /> : avg} sub={list.length ? fmt(t.ui.fivePoint, { n: toFivePoint(avg) }) : undefined} />
+        <Stat icon={<BookOpenCheck />} label={t.grades.count} value={grades.loading ? <Skeleton className="h-8 w-14" /> : count} sub={fmt(t.grades.subjectsCount, { n: list.length })} />
+        <Stat icon={<Award />} label={t.grades.best} value={best ? best.average : '–'} sub={best?.subject} />
+        <Stat icon={<CalendarDays />} label={t.grades.latest} value={latest ? latest.value : '–'} sub={latest ? `${latest.subject} · ${formatDate(latest.date, locale, { day: 'numeric', month: 'short' })}` : undefined} />
       </div>
 
       <Card>
-        <CardHeader icon={<TrendingUp />} title="Динамика успеваемости" subtitle="Средний балл по неделям семестра" />
+        <CardHeader icon={<TrendingUp />} title={t.grades.trendTitle} subtitle={t.grades.trendSub} />
         <div className="h-[260px] px-2 pb-4">
           {trend.data && (
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trend.data} margin={{ top: 10, right: 20, bottom: 0, left: -10 }}>
                 <CartesianGrid stroke="#EDF1F7" vertical={false} />
-                <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#7B8494' }} />
+                <XAxis dataKey="label" tickFormatter={(_, i) => fmt(t.grades.week, { n: i + 1 })} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#7B8494' }} />
                 <YAxis domain={[60, 100]} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#7B8494' }} />
-                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #E2E8F0', fontSize: 13 }} formatter={(v) => [v as number, t.common.average]} />
+                <Tooltip labelFormatter={(l) => fmt(t.grades.week, { n: (trend.data?.findIndex((p) => p.label === l) ?? 0) + 1 })} contentStyle={{ borderRadius: 12, border: '1px solid #E2E8F0', fontSize: 13 }} formatter={(v) => [v as number, t.common.average]} />
                 <Line
                   type="monotone"
                   dataKey="average"
@@ -90,7 +90,7 @@ export default function GradesPage() {
       </Card>
 
       <Card className="overflow-hidden">
-        <CardHeader icon={<BookOpenCheck />} title="Журнал оценок" subtitle="Наведите или нажмите на оценку" />
+        <CardHeader icon={<BookOpenCheck />} title={t.grades.journalTitle} subtitle={t.grades.journalSub} />
         {grades.error ? (
           <ErrorState message={t.common.error} onRetry={grades.reload} />
         ) : grades.loading ? (
@@ -136,15 +136,15 @@ export default function GradesPage() {
             <div className="flex items-center gap-4 rounded-[16px] bg-bg p-4">
               <ScorePill value={detail.g.value} max={detail.g.maxValue} className="h-14 min-w-16 rounded-[14px] text-[24px]" />
               <div>
-                <p className="text-[13px] text-muted">из {detail.g.maxValue} баллов</p>
-                <p className="text-[15px] font-semibold">≈ {toFivePoint((detail.g.value / detail.g.maxValue) * 100)} по 5-балльной шкале</p>
+                <p className="text-[13px] text-muted">{fmt(t.grades.outOf, { n: detail.g.maxValue })}</p>
+                <p className="text-[15px] font-semibold">{fmt(t.ui.fivePoint, { n: toFivePoint((detail.g.value / detail.g.maxValue) * 100) })}</p>
               </div>
             </div>
             <dl className="space-y-2.5 text-[14px]">
               {[
-                [<CalendarDays key="i" className="size-4" />, 'Дата', formatDate(detail.g.date, locale, { day: 'numeric', month: 'long', year: 'numeric' })],
-                [<BookOpenCheck key="i" className="size-4" />, 'Тип работы', workTypeLabel[locale][detail.g.workType]],
-                [<UserRound key="i" className="size-4" />, 'Преподаватель', detail.g.teacher],
+                [<CalendarDays key="i" className="size-4" />, t.ui.date, formatDate(detail.g.date, locale, { day: 'numeric', month: 'long', year: 'numeric' })],
+                [<BookOpenCheck key="i" className="size-4" />, t.ui.workType, workTypeLabel[locale][detail.g.workType]],
+                [<UserRound key="i" className="size-4" />, t.ui.teacher, detail.g.teacher],
               ].map(([icon, k, v]) => (
                 <div key={k as string} className="flex items-center justify-between gap-4">
                   <dt className="flex items-center gap-2 text-muted">

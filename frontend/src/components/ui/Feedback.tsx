@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { AlertTriangle, Inbox, RotateCcw } from 'lucide-react'
 import { cn } from '@/utils'
 import { Button } from './Button'
+import { useI18n } from '@/locales'
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('skeleton rounded-[10px]', className)} aria-hidden />
@@ -48,7 +49,8 @@ export function EmptyState({
   )
 }
 
-export function ErrorState({ message, onRetry, retryLabel = 'Повторить' }: { message: string; onRetry?: () => void; retryLabel?: string }) {
+export function ErrorState({ message, onRetry, retryLabel }: { message: string; onRetry?: () => void; retryLabel?: string }) {
+  const { t } = useI18n()
   return (
     <EmptyState
       icon={<AlertTriangle className="text-error" />}
@@ -56,7 +58,7 @@ export function ErrorState({ message, onRetry, retryLabel = 'Повторить'
       action={
         onRetry && (
           <Button variant="outline" size="sm" icon={<RotateCcw className="size-4" />} onClick={onRetry}>
-            {retryLabel}
+            {retryLabel ?? t.common.retry}
           </Button>
         )
       }

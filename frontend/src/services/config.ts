@@ -13,3 +13,10 @@ export const STORAGE_KEYS = {
   gradeSyncDraft: 'jihc.gradeSync.draft',
   gradeSyncHistory: 'jihc.gradeSync.history',
 } as const
+
+/** Interface language, sent to the backend as Accept-Language (kz → kk). */
+export function currentLocale(): 'kz' | 'ru' | 'en' {
+  const l = localStorage.getItem(STORAGE_KEYS.locale)
+  return l === 'kz' || l === 'en' ? l : 'ru'
+}
+export const acceptLanguage = () => ({ kz: 'kk', ru: 'ru', en: 'en' })[currentLocale()]

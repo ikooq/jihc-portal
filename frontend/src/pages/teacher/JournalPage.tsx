@@ -18,7 +18,7 @@ const cellTone = {
 }
 
 export default function JournalPage() {
-  const { locale } = useI18n()
+  const { t, locale } = useI18n()
   const [params] = useSearchParams()
   const groups = useAsync(() => teacherService.getMyGroups(), [])
   const subjects = useAsync(() => teacherService.getMySubjects(), [])
@@ -46,31 +46,31 @@ export default function JournalPage() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[200px_260px_minmax(0,1fr)_auto] md:items-end">
-        <Select value={groupId} onChange={(e) => setGroupId(e.target.value)} aria-label="Группа">
+        <Select value={groupId} onChange={(e) => setGroupId(e.target.value)} aria-label={t.common.group}>
           {groups.data?.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
             </option>
           ))}
         </Select>
-        <Select value={subject} onChange={(e) => setSubjectId(e.target.value)} aria-label="Дисциплина">
+        <Select value={subject} onChange={(e) => setSubjectId(e.target.value)} aria-label={t.ui.subject}>
           {available.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
             </option>
           ))}
         </Select>
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Найти студента" icon={<Search />} />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.journal.searchStudent} icon={<Search />} />
         <ButtonLink to="/app/teacher/grade-sync" icon={<Send className="size-4" />}>
-          Выставить оценки
+          {t.journal.putGrades}
         </ButtonLink>
       </div>
 
       <div className="grid grid-cols-3 gap-3 md:max-w-xl">
         {[
-          ['Студентов', rows.length],
-          ['Средний балл', groupAvg],
-          ['Ниже 60', risk],
+          [t.journal.studentsCount, rows.length],
+          [t.common.average, groupAvg],
+          [t.journal.below60, risk],
         ].map(([k, v], i) => (
           <Card key={k as string} className="p-4">
             <p className="text-[12.5px] text-muted">{k}</p>
@@ -87,13 +87,13 @@ export default function JournalPage() {
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <EmptyState title="Студенты не найдены" />
+          <EmptyState title={t.journal.noStudents} />
         ) : (
           <div className="scrollbar-thin max-h-[calc(100svh-320px)] min-h-[360px] overflow-auto">
             <table className="w-full border-separate border-spacing-0 text-[13.5px]">
               <thead>
                 <tr className="text-[12px] font-semibold text-faint">
-                  <th className="sticky top-0 left-0 z-30 min-w-[160px] sm:min-w-[220px] border-b border-line bg-surface px-4 py-3 text-left">ФИО студента</th>
+                  <th className="sticky top-0 left-0 z-30 min-w-[160px] sm:min-w-[220px] border-b border-line bg-surface px-4 py-3 text-left">{t.journal.fullName}</th>
                   {journal.data?.dates.map((d) => (
                     <th key={d} className="tabular sticky top-0 z-20 min-w-[52px] border-b border-line bg-surface px-1 py-3 text-center font-medium">
                       {formatDate(d, locale, { day: '2-digit', month: '2-digit' })}
@@ -101,7 +101,7 @@ export default function JournalPage() {
                   ))}
                   <th className="sticky top-0 right-0 z-30 min-w-[84px] sm:min-w-[120px] border-b border-l border-line bg-surface px-4 py-3 text-right">
                     <button onClick={() => setSortByAvg((v) => !v)} className={cn('inline-flex items-center gap-1 hover:text-ink', sortByAvg && 'text-primary')}>
-                      Средний <ArrowDownUp className="size-3.5" />
+                      {t.journal.avgShort} <ArrowDownUp className="size-3.5" />
                     </button>
                   </th>
                 </tr>

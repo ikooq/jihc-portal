@@ -1,4 +1,5 @@
 import type { Dictionary } from './ru'
+import appKz from './app.kz'
 
 const kz: Dictionary = {
   common: {
@@ -90,6 +91,23 @@ const kz: Dictionary = {
     footerText: 'Jambyl Innovation High College бірыңғай цифрлық платформасы.',
     footerProject: 'Жоба әзірленуде. Интеграциялар демонстрациялық режимде жұмыс істейді.',
     language: 'Тіл',
+    heroEyebrow: 'Колледждің бірыңғай цифрлық платформасы',
+    heroWords: ['Кесте', 'Бағалар', 'Қатысу'],
+    heroAside: 'Кестеден — нәтижеге дейін.',
+    facts: {
+      languages: ['3', 'интерфейс тілі: қазақ, орыс, ағылшын'],
+      roles: ['3', 'рөл: студент, оқытушы, әкімшілік'],
+      systems: ['2', 'Grade Sync жүйесі — EduPage және SmartNation (демо)'],
+      entry: ['1', 'бүкіл оқу күніне бір кіру'],
+    },
+    featuresMore: 'Демода көру',
+    mobileChips: { next: ['Келесі сабақ', 'басталуына дейінгі таймермен'], sync: ['Синхрондау', 'бағалар EduPage және SmartNation-ға'] },
+    mobileAside: 'Сол портал. Қалтаңызда.',
+    ctaEyebrow: 'Бастауға дайынсыз ба?',
+    ctaTitle: 'Оқу күні —',
+    ctaTitleAccent: 'бір порталда',
+    ctaText: 'Колледждің есептік жазбасымен кіріңіз немесе кез келген рөлде демоны ашыңыз.',
+    ctaAside: 'Студенттерге — оңай. Оқытушыларға — жылдам.',
   },
   auth: {
     title: 'JIHC Portal-ға кіру',
@@ -150,6 +168,7 @@ const kz: Dictionary = {
     lastSync: 'Соңғы синхрондау',
     never: 'әлі болған жоқ',
   },
+  ...appKz,
 }
 
 export default kz

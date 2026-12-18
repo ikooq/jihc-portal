@@ -12,7 +12,7 @@ import { IntegrationCenter, MyGroups, MySubjects, QuickActions } from '@/feature
 import { focusLesson } from '@/features/schedule/lessonStatus'
 import { Stagger, StaggerItem } from '@/components/shared/Reveal'
 import { useI18n } from '@/locales'
-import { addDays, toISODate } from '@/utils'
+import { addDays, fmt, toISODate } from '@/utils'
 import { clockNow } from '@/utils/clock'
 
 export default function TeacherDashboard() {
@@ -40,10 +40,10 @@ export default function TeacherDashboard() {
             <>
               {groups.data && (
                 <Chip icon={<Users />}>
-                  {groups.data.length} группы · {students} {t.dashboard.students}
+                  {fmt(t.teacherDash.groupsChip, { n: groups.data.length, s: students ?? 0 })}
                 </Chip>
               )}
-              {subjects.data && <Chip icon={<Layers />}>{subjects.data.length} дисциплины</Chip>}
+              {subjects.data && <Chip icon={<Layers />}>{fmt(t.teacherDash.subjectsChip, { n: subjects.data.length })}</Chip>}
               {todayLessons && (
                 <Chip icon={<CalendarClock />}>
                   {todayLessons.length} {t.dashboard.pairsToday}

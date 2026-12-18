@@ -1,3 +1,6 @@
+import appRu from './app.ru'
+import type { Widen } from './app.types'
+
 const ru = {
   common: {
     demo: 'Демо',
@@ -88,6 +91,23 @@ const ru = {
     footerText: 'Единая цифровая платформа Jambyl Innovation High College.',
     footerProject: 'Проект в разработке. Интеграции работают в демонстрационном режиме.',
     language: 'Язык',
+    heroEyebrow: 'Единая цифровая платформа колледжа',
+    heroWords: ['Расписание', 'Оценки', 'Посещаемость'],
+    heroAside: 'От расписания — к результату.',
+    facts: {
+      languages: ['3', 'языка интерфейса: казахский, русский, английский'],
+      roles: ['3', 'роли: студент, преподаватель, администрация'],
+      systems: ['2', 'системы для Grade Sync — EduPage и SmartNation (демо)'],
+      entry: ['1', 'вход для всего учебного дня'],
+    },
+    featuresMore: 'Посмотреть в демо',
+    mobileChips: { next: ['Следующая пара', 'с таймером до начала'], sync: ['Синхронизация', 'оценки в EduPage и SmartNation'] },
+    mobileAside: 'Тот же портал. В кармане.',
+    ctaEyebrow: 'Готовы начать?',
+    ctaTitle: 'Учебный день —',
+    ctaTitleAccent: 'в одном портале',
+    ctaText: 'Войдите с учётной записью колледжа или откройте демо под любой ролью.',
+    ctaAside: 'Проще для студентов. Быстрее для преподавателей.',
   },
   auth: {
     title: 'Вход в JIHC Portal',
@@ -148,14 +168,9 @@ const ru = {
     lastSync: 'Последняя синхронизация',
     never: 'ещё не было',
   },
+  ...appRu,
 }
 
 export default ru
-
-type Widen<T> = T extends string
-  ? string
-  : T extends readonly string[]
-    ? string[]
-    : { [K in keyof T]: Widen<T[K]> }
 
 export type Dictionary = Widen<typeof ru>

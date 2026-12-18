@@ -1,17 +1,11 @@
 import { Check } from 'lucide-react'
 import { motion } from 'motion/react'
 import { cn } from '@/utils'
+import { useI18n } from '@/locales'
 import { STEPS, type Step } from './useGradeSync'
 
-export const stepLabels: Record<Step, string> = {
-  params: 'Параметры',
-  grades: 'Оценки',
-  platforms: 'Платформы',
-  review: 'Проверка',
-  sync: 'Отправка',
-}
-
 export function Stepper({ step, onJump, canJump }: { step: Step; onJump: (s: Step) => void; canJump: (s: Step) => boolean }) {
+  const { t } = useI18n()
   const current = STEPS.indexOf(step)
   return (
     <ol className="no-scrollbar flex items-center gap-1 overflow-x-auto">
@@ -45,7 +39,7 @@ export function Stepper({ step, onJump, canJump }: { step: Step; onJump: (s: Ste
                   />
                 )}
               </span>
-              {stepLabels[s]}
+              {t.sync.steps[s]}
             </button>
             {i < STEPS.length - 1 && <span className={cn('h-px w-5 shrink-0', i < current ? 'bg-success/40' : 'bg-line')} />}
           </li>

@@ -5,10 +5,12 @@ import { Badge } from '@/components/ui/Badge'
 import { Checkbox } from '@/components/ui/Input'
 import { SkeletonRows } from '@/components/ui/Feedback'
 import { Avatar } from '@/components/shared/Avatar'
-import { cn } from '@/utils'
+import { cn, fmt } from '@/utils'
+import { useI18n } from '@/locales'
 import { rowIssue, type GradeSyncState } from './useGradeSync'
 
 export function StepGrades({ s }: { s: GradeSyncState }) {
+  const { t } = useI18n()
   const refs = useRef<(HTMLInputElement | null)[]>([])
   const [onlyEmpty, setOnlyEmpty] = useState(false)
   const [bulk, setBulk] = useState('')
@@ -44,9 +46,9 @@ export function StepGrades({ s }: { s: GradeSyncState }) {
             <input
               value={bulk}
               onChange={(e) => setBulk(e.target.value.replace(/[^\d]/g, '').slice(0, 3))}
-              placeholder="Балл"
+              placeholder={t.sync.score}
               inputMode="numeric"
-              aria-label="Балл для массового заполнения"
+              aria-label={t.sync.bulkScore}
               className="tabular h-8 w-16 rounded-[8px] px-2 text-center text-[14px] outline-none focus:bg-ice"
             />
             <Button
@@ -57,28 +59,28 @@ export function StepGrades({ s }: { s: GradeSyncState }) {
               disabled={bulk === '' || Number(bulk) > max}
               onClick={() => s.setRows((rs) => rs.map((r) => (r.score === null ? { ...r, score: Number(bulk) } : r)))}
             >
-              Заполнить пустые
+              {t.sync.fillEmpty}
             </Button>
           </div>
           <Button size="sm" variant="ghost" icon={<Eraser className="size-4" />} onClick={() => s.setRows((rs) => rs.map((r) => ({ ...r, score: null, comment: '' })))}>
-            Очистить
+            {t.sync.clear}
           </Button>
-          <Checkbox checked={onlyEmpty} onChange={setOnlyEmpty} label={<span className="text-[13px]">Только незаполненные</span>} className="ml-1 items-center" />
+          <Checkbox checked={onlyEmpty} onChange={setOnlyEmpty} label={<span className="text-[13px]">{t.sync.onlyEmpty}</span>} className="ml-1 items-center" />
         </div>
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-1 text-[12.5px] text-muted">
           <Keyboard className="size-4 text-faint" />
-          <kbd className="rounded border border-line bg-surface px-1.5 text-[11px]">Enter</kbd> — следующий студент,
-          <kbd className="rounded border border-line bg-surface px-1.5 text-[11px]">Shift+Enter</kbd> — предыдущий
+          <kbd className="rounded border border-line bg-surface px-1.5 text-[11px]">Enter</kbd> {t.sync.keysNext}
+          <kbd className="rounded border border-line bg-surface px-1.5 text-[11px]">Shift+Enter</kbd> {t.sync.keysPrev}
         </p>
       </div>
 
       {/* header */}
       <div className="hidden grid-cols-[44px_minmax(0,1.4fr)_120px_minmax(0,1fr)_110px] gap-3 border-b border-line px-3 pb-2.5 text-[12px] font-semibold tracking-wide text-faint uppercase md:grid">
         <span>№</span>
-        <span>ФИО студента</span>
-        <span>Оценка / {max}</span>
-        <span>Комментарий</span>
-        <span className="text-right">Статус</span>
+        <span>{t.journal.fullName}</span>
+        <span>{fmt(t.sync.gradeOf, { n: max })}</span>
+        <span>{t.ui.comment}</span>
+        <span className="text-right">{t.ui.status}</span>
       </div>
 
       {s.loadingStudents ? (
@@ -112,7 +114,7 @@ export function StepGrades({ s }: { s: GradeSyncState }) {
                   onKeyDown={onKey(i)}
                   onFocus={(e) => e.target.select()}
                   inputMode="numeric"
-                  aria-label={`Оценка: ${r.fullName}`}
+                  aria-label={`${t.ui.grade}: ${r.fullName}`}
                   aria-invalid={issue === 'invalid'}
                   placeholder="—"
                   className={cn(
@@ -125,21 +127,21 @@ export function StepGrades({ s }: { s: GradeSyncState }) {
                 <input
                   value={r.comment}
                   onChange={(e) => s.updateRow(i, { comment: e.target.value })}
-                  placeholder="Комментарий"
-                  aria-label={`Комментарий: ${r.fullName}`}
+                  placeholder={t.ui.comment}
+                  aria-label={`${t.ui.comment}: ${r.fullName}`}
                   className="col-span-2 col-start-2 h-10 w-full rounded-[10px] border border-transparent bg-bg px-3 text-[13.5px] outline-none placeholder:text-faint hover:border-line focus:border-bright focus:bg-surface md:col-span-1 md:col-start-auto"
                 />
                 <span className="hidden justify-end md:flex">
                   {issue === null ? (
                     <Badge tone="success" dot>
-                      Готово
+                      {t.sync.ready}
                     </Badge>
                   ) : issue === 'invalid' ? (
                     <Badge tone="error" dot>
                       0–{max}
                     </Badge>
                   ) : (
-                    <Badge tone="neutral">Пусто</Badge>
+                    <Badge tone="neutral">{t.sync.empty}</Badge>
                   )}
                 </span>
               </li>
@@ -150,12 +152,12 @@ export function StepGrades({ s }: { s: GradeSyncState }) {
 
       <div className="mt-5 flex flex-col-reverse gap-3 border-t border-line-soft pt-5 sm:flex-row sm:items-center sm:justify-between">
         <Button variant="outline" icon={<ArrowLeft className="size-4" />} onClick={() => s.setStep('params')}>
-          Параметры
+          {t.sync.steps.params}
         </Button>
         <div className="flex items-center gap-3">
-          {s.stats.invalid > 0 && <span className="text-[13px] font-medium text-error">Исправьте {s.stats.invalid} оценк(и)</span>}
+          {s.stats.invalid > 0 && <span className="text-[13px] font-medium text-error">{fmt(t.sync.fixCount, { n: s.stats.invalid })}</span>}
           <Button disabled={!canContinue} iconRight={<ArrowRight className="size-4" />} onClick={() => s.setStep('platforms')}>
-            Выбрать платформы
+            {t.sync.toPlatforms}
           </Button>
         </div>
       </div>

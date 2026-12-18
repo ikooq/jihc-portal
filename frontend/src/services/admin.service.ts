@@ -2,12 +2,12 @@ import type { AdminOverview, AdminUserRow, Group, Role, Subject } from '@/types'
 import { api } from './api/client'
 import { USE_MOCKS } from './config'
 import { groups, studentsByGroup, subjects } from '@/mocks/data'
-import { sleep } from '@/utils'
+import { addDays, sleep, startOfWeek, toISODate } from '@/utils'
 
 export interface AdminService {
   getOverview(): Promise<AdminOverview>
   getUsers(q: { role?: Role | 'all'; search?: string }): Promise<AdminUserRow[]>
-  getActivity(): Promise<{ day: string; students: number; teachers: number }[]>
+  getActivity(): Promise<{ date: string; students: number; teachers: number }[]>
   getPerformanceByGroup(): Promise<{ group: string; average: number; attendance: number }[]>
   getGroups(): Promise<Group[]>
   getSubjects(): Promise<Subject[]>
@@ -66,8 +66,8 @@ const mockAdmin: AdminService = {
   },
   async getActivity() {
     await sleep(300)
-    const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
-    return days.map((day, i) => ({ day, students: [71, 78, 74, 80, 69, 32][i], teachers: [8, 8, 7, 8, 8, 3][i] }))
+    const monday = startOfWeek(new Date())
+    return [71, 78, 74, 80, 69, 32].map((students, i) => ({ date: toISODate(addDays(monday, i)), students, teachers: [8, 8, 7, 8, 8, 3][i] }))
   },
   async getPerformanceByGroup() {
     await sleep(300)

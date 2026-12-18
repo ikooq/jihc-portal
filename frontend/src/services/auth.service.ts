@@ -1,6 +1,6 @@
 import type { LoginRequest, Role, Session } from '@/types'
 import { api, ApiError } from './api/client'
-import { USE_MOCKS } from './config'
+import { USE_MOCKS, currentLocale } from './config'
 import { demoUsers } from '@/mocks/data'
 import { sleep } from '@/utils'
 
@@ -33,7 +33,7 @@ const mockAuth: AuthService = {
     await sleep(700)
     const match = Object.values(demoUsers).find((u) => u.email.toLowerCase() === email.toLowerCase())
     if (!match || password !== 'demo1234') {
-      throw new ApiError(401, 'INVALID_CREDENTIALS', 'Неверный email или пароль')
+      throw new ApiError(401, 'INVALID_CREDENTIALS', { ru: 'Неверный email или пароль', kz: 'Email немесе құпиясөз қате', en: 'Wrong email or password' }[currentLocale()])
     }
     return demoSession(match.role)
   },

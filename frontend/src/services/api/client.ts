@@ -1,5 +1,5 @@
 import type { ApiErrorBody } from '@/types'
-import { API_BASE_URL, STORAGE_KEYS } from '../config'
+import { API_BASE_URL, STORAGE_KEYS, acceptLanguage } from '../config'
 
 export class ApiError extends Error {
   status: number
@@ -39,7 +39,7 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
     if (v !== undefined) url.searchParams.set(k, String(v))
   })
 
-  const headers: Record<string, string> = { Accept: 'application/json' }
+  const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': acceptLanguage() }
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json'
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`

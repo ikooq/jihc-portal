@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -21,19 +21,20 @@ import { Avatar } from '@/components/shared/Avatar'
 import { AnnouncementCover } from '@/features/announcements/AnnouncementCover'
 import { useI18n } from '@/locales'
 import { categoryLabel } from '@/locales/enums'
-import { cn, formatDate, relativeTime } from '@/utils'
+import { cn, fmt, formatDate, relativeTime } from '@/utils'
+import type { Dictionary } from '@/locales/ru'
 
 type Cat = AnnouncementCategory | 'all'
 const cats: Cat[] = ['all', 'important', 'academic', 'group', 'event', 'news']
 const catTone = { important: 'error', news: 'primary', group: 'warning', academic: 'neutral', event: 'success' } as const
 
 function Meta({ a }: { a: Announcement }) {
-  const { locale } = useI18n()
+  const { t, locale } = useI18n()
   return (
     <div className="flex flex-wrap items-center gap-2">
       {a.pinned && (
         <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-error">
-          <Pin className="size-3.5" /> Закреплено
+          <Pin className="size-3.5" /> {t.announcements.pinned}
         </span>
       )}
       <Badge tone={catTone[a.category]}>{categoryLabel[locale][a.category]}</Badge>
@@ -57,17 +58,20 @@ function Author({ a }: { a: Announcement }) {
   )
 }
 
-const schema = z.object({
-  title: z.string().trim().min(5, 'Минимум 5 символов').max(120),
-  body: z.string().trim().min(20, 'Минимум 20 символов'),
-  category: z.enum(['important', 'news', 'group', 'academic', 'event']),
-  audience: z.string().min(1),
-  pinned: z.boolean(),
-})
-type FormValues = z.infer<typeof schema>
+const makeSchema = (t: Dictionary) =>
+  z.object({
+    title: z.string().trim().min(5, fmt(t.announcements.minChars, { n: 5 })).max(120),
+    body: z.string().trim().min(20, fmt(t.announcements.minChars, { n: 20 })),
+    category: z.enum(['important', 'news', 'group', 'academic', 'event']),
+    audience: z.string().min(1),
+    pinned: z.boolean(),
+  })
+type FormValues = z.infer<ReturnType<typeof makeSchema>>
 
 function CreateAnnouncement({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (a: Announcement) => void }) {
-  const { locale } = useI18n()
+  const { t, locale } = useI18n()
+  const schema = useMemo(() => makeSchema(t), [t])
+  const audiences = [t.announcements.allStudents, t.announcements.everyone, 'П-22-1', 'П-22-2', 'ИС-23-1', 'ВТ-24-1', t.ui.teachers]
   const toast = useToast()
   const {
     register,
@@ -78,12 +82,12 @@ function CreateAnnouncement({ open, onClose, onCreated }: { open: boolean; onClo
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { title: '', body: '', category: 'academic', audience: 'Все студенты', pinned: false },
+    defaultValues: { title: '', body: '', category: 'academic', audience: t.announcements.allStudents, pinned: false },
   })
   const submit = handleSubmit(async (v) => {
     const a = await contentService.createAnnouncement(v)
     onCreated(a)
-    toast({ kind: 'success', title: 'Объявление опубликовано', text: 'Демо: сохранено только в этой сессии.' })
+    toast({ kind: 'success', title: t.announcements.published, text: t.announcements.publishedText })
     reset()
     onClose()
   })
@@ -91,24 +95,24 @@ function CreateAnnouncement({ open, onClose, onCreated }: { open: boolean; onClo
     <Modal
       open={open}
       onClose={onClose}
-      title="Новое объявление"
-      description="Объявления отображаются в ленте отдельно от уведомлений об оценках и пропусках."
+      title={t.announcements.newTitle}
+      description={t.announcements.newText}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
-            Отмена
+            {t.common.cancel}
           </Button>
           <Button onClick={submit} loading={isSubmitting}>
-            Опубликовать
+            {t.ui.publish}
           </Button>
         </>
       }
     >
       <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-        <Field label="Заголовок" htmlFor="an-title" error={errors.title?.message} className="sm:col-span-2">
+        <Field label={t.announcements.title} htmlFor="an-title" error={errors.title?.message} className="sm:col-span-2">
           <Input id="an-title" aria-invalid={!!errors.title} {...register('title')} />
         </Field>
-        <Field label="Категория" htmlFor="an-cat">
+        <Field label={t.announcements.category} htmlFor="an-cat">
           <Select id="an-cat" {...register('category')}>
             {cats
               .filter((c) => c !== 'all')
@@ -119,24 +123,24 @@ function CreateAnnouncement({ open, onClose, onCreated }: { open: boolean; onClo
               ))}
           </Select>
         </Field>
-        <Field label="Аудитория" htmlFor="an-aud">
+        <Field label={t.announcements.audience} htmlFor="an-aud">
           <Select id="an-aud" {...register('audience')}>
-            {['Все студенты', 'Все', 'П-22-1', 'П-22-2', 'ИС-23-1', 'ВТ-24-1', 'Преподаватели'].map((a) => (
+            {audiences.map((a) => (
               <option key={a}>{a}</option>
             ))}
           </Select>
         </Field>
-        <Field label="Текст" htmlFor="an-body" error={errors.body?.message} className="sm:col-span-2">
+        <Field label={t.announcements.text} htmlFor="an-body" error={errors.body?.message} className="sm:col-span-2">
           <Textarea id="an-body" rows={5} aria-invalid={!!errors.body} {...register('body')} />
         </Field>
-        <Checkbox checked={watch('pinned')} onChange={(v) => setValue('pinned', v)} label="Закрепить вверху ленты" className="sm:col-span-2" />
+        <Checkbox checked={watch('pinned')} onChange={(v) => setValue('pinned', v)} label={t.announcements.pin} className="sm:col-span-2" />
       </form>
     </Modal>
   )
 }
 
 export default function AnnouncementsPage() {
-  const { locale } = useI18n()
+  const { t, locale } = useI18n()
   const { user } = useAuth()
   const [params, setParams] = useSearchParams()
   const [cat, setCat] = useState<Cat>('all')
@@ -169,11 +173,11 @@ export default function AnnouncementsPage() {
         <Tabs<Cat> value={cat} onChange={setCat} items={cats.map((c) => ({ value: c, label: categoryLabel[locale][c] }))} />
         <div className="flex gap-2">
           <div className="flex-1 lg:w-72">
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Поиск по объявлениям" icon={<Search />} />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.announcements.searchPh} icon={<Search />} />
           </div>
           {canCreate && (
             <Button icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>
-              <span className="hidden sm:inline">Создать</span>
+              <span className="hidden sm:inline">{t.ui.create}</span>
             </Button>
           )}
         </div>
@@ -187,7 +191,7 @@ export default function AnnouncementsPage() {
         </div>
       ) : !data?.length ? (
         <Card>
-          <EmptyState title="Ничего не найдено" text="Попробуйте изменить запрос или категорию." />
+          <EmptyState title={t.ui.nothingFound} text={t.announcements.notFoundText} />
         </Card>
       ) : (
         <>

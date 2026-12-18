@@ -19,7 +19,7 @@ export default function SettingsPage() {
   return (
     <div className="grid max-w-4xl grid-cols-1 gap-5">
       <Card>
-        <CardHeader icon={<Languages />} title={t.landing.language} subtitle="Казахский, русский или английский интерфейс" />
+        <CardHeader icon={<Languages />} title={t.landing.language} subtitle={t.settings.languageSub} />
         <div className="px-5 pb-5">
           <LanguageSwitcher />
         </div>
@@ -27,7 +27,7 @@ export default function SettingsPage() {
 
       {session?.isDemo && (
         <Card>
-          <CardHeader icon={<Clock4 />} title="Демо-время" subtitle="Для презентации портал работает так, будто сейчас 10:35" />
+          <CardHeader icon={<Clock4 />} title={t.settings.demoClock} subtitle={t.settings.demoClockSub} />
           <div className="px-5 pb-5">
             <Checkbox
               checked={demoClock}
@@ -35,20 +35,20 @@ export default function SettingsPage() {
                 if (v) enableDemoClock()
                 else disableDemoClock()
                 setDemoClock(v)
-                toast({ kind: 'info', title: v ? 'Демо-время включено' : 'Используется реальное время' })
+                toast({ kind: 'info', title: v ? t.settings.demoOn : t.settings.demoOff })
               }}
-              label="Использовать демо-время"
-              description="Показывает «текущую пару» в расписании в любое время суток. Работает только в Demo Access."
+              label={t.settings.demoUse}
+              description={t.settings.demoUseDesc}
             />
           </div>
         </Card>
       )}
 
       <Card>
-        <CardHeader icon={<Database />} title="Источник данных" subtitle="Для разработчиков" />
+        <CardHeader icon={<Database />} title={t.settings.dataSource} subtitle={t.settings.forDevs} />
         <dl className="divide-y divide-line-soft px-5 pb-2 text-[14px]">
           <div className="flex items-center justify-between gap-4 py-3">
-            <dt className="text-muted">Режим</dt>
+            <dt className="text-muted">{t.settings.mode}</dt>
             <dd>{USE_MOCKS ? <Badge tone="warning">Mock data</Badge> : <Badge tone="success">Live API</Badge>}</dd>
           </div>
           <div className="flex items-center justify-between gap-4 py-3">
@@ -60,7 +60,7 @@ export default function SettingsPage() {
 
       <Card className="flex items-start gap-3 p-5 text-[13.5px] text-muted">
         <PanelLeft className="mt-0.5 size-5 shrink-0 text-primary" />
-        Боковое меню можно свернуть кнопкой внизу панели — выбор сохраняется на этом устройстве.
+        {t.settings.sidebarNote}
       </Card>
     </div>
   )

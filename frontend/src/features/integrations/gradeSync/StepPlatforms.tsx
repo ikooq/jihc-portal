@@ -5,12 +5,8 @@ import { DemoBadge } from '@/components/ui/Badge'
 import { Checkbox } from '@/components/ui/Input'
 import { platformLabel } from '@/services/integrations.service'
 import { cn } from '@/utils'
+import { useI18n } from '@/locales'
 import type { GradeSyncState } from './useGradeSync'
-
-const desc: Record<Platform, string> = {
-  edupage: 'Электронный журнал EduPage',
-  smartnation: 'Платформа SmartNation',
-}
 
 export function PlatformMark({ p, size = 44 }: { p: Platform; size?: number }) {
   return (
@@ -24,6 +20,7 @@ export function PlatformMark({ p, size = 44 }: { p: Platform; size?: number }) {
 }
 
 export function StepPlatforms({ s }: { s: GradeSyncState }) {
+  const { t } = useI18n()
   const toggle = (p: Platform) =>
     s.setPlatforms((list) => (list.includes(p) ? list.filter((x) => x !== p) : [...list, p]))
 
@@ -49,7 +46,7 @@ export function StepPlatforms({ s }: { s: GradeSyncState }) {
                 <span className="flex items-center gap-2 text-[16px] font-semibold text-ink">
                   {platformLabel[p]} <DemoBadge />
                 </span>
-                <span className="mt-0.5 block text-[13px] text-muted">{desc[p]}</span>
+                <span className="mt-0.5 block text-[13px] text-muted">{t.sync.platformDesc[p]}</span>
               </span>
               <span
                 className={cn(
@@ -67,29 +64,28 @@ export function StepPlatforms({ s }: { s: GradeSyncState }) {
       <div className="mt-5 flex items-start gap-3 rounded-[14px] border border-dashed border-primary/30 bg-ice/40 p-4 text-[13.5px] leading-relaxed text-muted">
         <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
         <p>
-          <span className="font-semibold text-ink">Демонстрационный режим.</span> Официальные API EduPage и SmartNation не подключены. Отправка
-          имитируется сервисом mock-интеграции: данные никуда не передаются, логины и пароли сторонних платформ не запрашиваются.
+          <span className="font-semibold text-ink">{t.sync.demoNoticeTitle}</span> {t.sync.demoNotice}
         </p>
       </div>
 
       <div className="mt-4 rounded-[14px] border border-line-soft p-4">
         <p className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-ink">
-          <FlaskConical className="size-4 text-warning" /> Сценарий для презентации
+          <FlaskConical className="size-4 text-warning" /> {t.sync.scenario}
         </p>
         <Checkbox
           checked={s.failPlatform === 'smartnation'}
           onChange={(v) => s.setFailPlatform(v ? 'smartnation' : null)}
-          label="Имитировать сбой SmartNation"
-          description="Покажет частичную ошибку и повторную отправку только в эту систему."
+          label={t.sync.simulateFail}
+          description={t.sync.simulateFailDesc}
         />
       </div>
 
       <div className="mt-5 flex flex-col-reverse gap-3 border-t border-line-soft pt-5 sm:flex-row sm:justify-between">
         <Button variant="outline" icon={<ArrowLeft className="size-4" />} onClick={() => s.setStep('grades')}>
-          Оценки
+          {t.sync.steps.grades}
         </Button>
         <Button disabled={s.platforms.length === 0} iconRight={<ArrowRight className="size-4" />} onClick={() => s.setStep('review')}>
-          Предпросмотр
+          {t.sync.preview}
         </Button>
       </div>
     </div>

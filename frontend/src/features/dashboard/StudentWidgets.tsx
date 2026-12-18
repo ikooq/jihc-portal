@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Bar, EmptyState, ProgressRing, Skeleton, SkeletonRows } from '@/components/ui/Feedback'
 import { useI18n } from '@/locales'
 import { categoryLabel, workTypeLabel } from '@/locales/enums'
-import { cn, formatDate, fromISODate, relativeTime, round1, scoreTone, toFivePoint } from '@/utils'
+import { cn, fmt, formatDate, fromISODate, relativeTime, round1, scoreTone, toFivePoint } from '@/utils'
 
 export function ScorePill({ value, max = 100, className }: { value: number; max?: number; className?: string }) {
   const pct = (value / max) * 100
@@ -47,7 +47,7 @@ export function AverageCard({ grades, trend, loading }: { grades?: SubjectGrades
           </div>
         )}
         <p className="mt-1.5 text-[12.5px] text-muted">
-          {grades ? `≈ ${toFivePoint(avg)} / 5 · ${grades.length} дисциплин` : '\u00a0'}
+          {grades ? `≈ ${toFivePoint(avg)} / 5 · ${fmt(t.grades.subjectsCount, { n: grades.length })}` : '\u00a0'}
         </p>
       </div>
       <div className="mt-auto h-[84px] pt-2">
@@ -80,7 +80,7 @@ export function AttendanceCard({ summary, loading }: { summary?: AttendanceSumma
   const tone = rate >= 90 ? 'success' : rate >= 75 ? 'warning' : 'error'
   return (
     <Card className="flex h-full flex-col">
-      <CardHeader icon={<CalendarCheck2 />} title={t.common.attendance} subtitle="30 дней" to="/app/attendance" toLabel="" />
+      <CardHeader icon={<CalendarCheck2 />} title={t.common.attendance} subtitle={t.attendance.days30} to="/app/attendance" toLabel="" />
       <div className="flex flex-1 items-center gap-5 px-5 pb-5">
         {loading || !summary ? (
           <Skeleton className="size-[92px] rounded-full" />
@@ -91,10 +91,10 @@ export function AttendanceCard({ summary, loading }: { summary?: AttendanceSumma
         )}
         <dl className="grid flex-1 grid-cols-2 gap-x-3 gap-y-2.5 text-[12.5px]">
           {[
-            ['Пропуски', summary?.absent, 'bg-error'],
-            ['Опоздания', summary?.late, 'bg-warning'],
-            ['Уважит.', summary?.excused, 'bg-[#7aa7f5]'],
-            ['Занятий', summary?.total, 'bg-line'],
+            [t.attendance.absent, summary?.absent, 'bg-error'],
+            [t.attendance.late, summary?.late, 'bg-warning'],
+            [t.attendance.excusedShort, summary?.excused, 'bg-[#7aa7f5]'],
+            [t.attendance.lessons, summary?.total, 'bg-line'],
           ].map(([label, val, dot]) => (
             <div key={label as string}>
               <dt className="flex items-center gap-1.5 text-muted">

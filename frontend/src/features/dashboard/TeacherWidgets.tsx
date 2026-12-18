@@ -8,7 +8,7 @@ import { ButtonLink } from '@/components/ui/Button'
 import { PlatformMark } from '@/features/integrations/gradeSync/StepPlatforms'
 import { platformLabel } from '@/services/integrations.service'
 import { useI18n } from '@/locales'
-import { relativeTime } from '@/utils'
+import { fmt, relativeTime } from '@/utils'
 
 export function QuickActions() {
   const { t } = useI18n()
@@ -68,11 +68,11 @@ export function IntegrationCenter({ status, history }: { status?: IntegrationSta
       <div className="p-5">
         {last && (
           <p className="mb-3 truncate text-[12.5px] text-muted">
-            Последняя: {last.subjectName} · {last.groupName}
+            {fmt(t.sync.lastSyncLabel, { subject: last.subjectName, group: last.groupName })}
           </p>
         )}
         <ButtonLink to="/app/teacher/grade-sync" className="w-full" icon={<Send className="size-4" />}>
-          Открыть Grade Sync
+          {t.sync.openGradeSync}
         </ButtonLink>
       </div>
     </Card>
@@ -96,7 +96,7 @@ export function MyGroups({ groups, loading }: { groups?: Group[]; loading: boole
             >
               <div className="flex items-center justify-between">
                 <span className="text-[16px] font-semibold tracking-[-0.01em]">{g.name}</span>
-                <span className="rounded-md bg-ice px-1.5 py-0.5 text-[11.5px] font-semibold text-deep">{g.course} курс</span>
+                <span className="rounded-md bg-ice px-1.5 py-0.5 text-[11.5px] font-semibold text-deep">{fmt(t.ui.course, { n: g.course })}</span>
               </div>
               <p className="mt-1 truncate text-[12.5px] text-muted">{g.specialty}</p>
               <p className="mt-3 flex items-center gap-1.5 text-[12.5px] font-medium text-ink">
@@ -127,7 +127,7 @@ export function MySubjects({ subjects, groups, loading }: { subjects?: Subject[]
                   {s.groupIds.map((id) => groups?.find((g) => g.id === id)?.name).filter(Boolean).join(', ')}
                 </p>
               </div>
-              <span className="tabular shrink-0 text-[12.5px] text-muted">{s.hoursPerWeek} ч/нед</span>
+              <span className="tabular shrink-0 text-[12.5px] text-muted">{fmt(t.ui.hoursWeek, { n: s.hoursPerWeek })}</span>
             </li>
           ))
         )}

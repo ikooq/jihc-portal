@@ -13,10 +13,10 @@ export default function ProfilePage() {
 
   const rows = [
     [<Mail key="m" />, t.auth.email, user.email],
-    [<BadgeCheck key="r" />, 'Роль', t.auth.roles[user.role][0]],
+    [<BadgeCheck key="r" />, t.ui.role, t.auth.roles[user.role][0]],
     user.groupName && [<Users key="g" />, t.common.group, user.groupName],
-    user.department && [<Building2 key="d" />, 'Отделение', user.department],
-    user.position && [<Building2 key="p" />, 'Должность', user.position],
+    user.department && [<Building2 key="d" />, t.profile.department, user.department],
+    user.position && [<Building2 key="p" />, t.profile.position, user.position],
   ].filter(Boolean) as [React.ReactNode, string, string][]
 
   return (
@@ -31,13 +31,13 @@ export default function ProfilePage() {
           </div>
           <h2 className="mt-4 text-[22px] font-semibold tracking-[-0.02em]">{name}</h2>
           <p className="mt-1 text-[14px] text-muted">{t.auth.roles[user.role][0]}</p>
-          {session?.isDemo && <DemoBadge className="mt-3" label="Demo account" />}
+          {session?.isDemo && <DemoBadge className="mt-3" label={t.profile.demoAccount} />}
         </div>
       </Card>
 
       <div className="space-y-5">
         <Card>
-          <CardHeader title="Личные данные" subtitle="Данные синхронизируются с учётной записью колледжа" />
+          <CardHeader title={t.profile.personal} subtitle={t.profile.personalSub} />
           <dl className="divide-y divide-line-soft px-5 pb-2">
             {rows.map(([icon, k, v]) => (
               <div key={k} className="flex items-center justify-between gap-4 py-3.5 text-[14px]">
@@ -53,8 +53,7 @@ export default function ProfilePage() {
         <Card className="flex items-start gap-3 p-5">
           <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
           <p className="text-[13.5px] leading-relaxed text-muted">
-            Изменение личных данных и пароля выполняется через учётную запись колледжа. Права доступа определяются сервером и не зависят от
-            интерфейса.
+            {t.profile.note}
           </p>
         </Card>
       </div>

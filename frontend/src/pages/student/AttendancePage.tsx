@@ -71,14 +71,14 @@ export default function AttendancePage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[14.5px] text-muted">Присутствие на занятиях, пропуски и опоздания.</p>
+        <p className="text-[14.5px] text-muted">{t.attendance.intro}</p>
         <Tabs<Period>
           value={period}
           onChange={setPeriod}
           items={[
-            { value: '30', label: '30 дней' },
-            { value: '90', label: '3 месяца' },
-            { value: 'all', label: 'Всё время' },
+            { value: '30', label: t.attendance.days30 },
+            { value: '90', label: t.attendance.months3 },
+            { value: 'all', label: t.attendance.allTime },
           ]}
         />
       </div>
@@ -96,7 +96,7 @@ export default function AttendancePage() {
             )}
             <div>
               <p className="tabular text-[28px] leading-none font-semibold">{summary.total}</p>
-              <p className="mt-1 text-[13px] text-muted">занятий за период</p>
+              <p className="mt-1 text-[13px] text-muted">{t.attendance.lessonsInPeriod}</p>
             </div>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-2.5">
@@ -122,13 +122,13 @@ export default function AttendancePage() {
           <CardHeader
             icon={<CalendarCheck2 />}
             title={formatDate(month, locale, { month: 'long', year: 'numeric' })}
-            subtitle="Нажмите на день, чтобы увидеть занятия"
+            subtitle={t.attendance.calendarHint}
             action={
               <div className="flex gap-1">
-                <IconButton label="Предыдущий месяц" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}>
+                <IconButton label={t.attendance.prevMonth} onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1))}>
                   <ChevronLeft className="size-[18px]" />
                 </IconButton>
-                <IconButton label="Следующий месяц" onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}>
+                <IconButton label={t.attendance.nextMonth} onClick={() => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1))}>
                   <ChevronRight className="size-[18px]" />
                 </IconButton>
               </div>
@@ -196,7 +196,7 @@ export default function AttendancePage() {
                   </ul>
                 </>
               ) : (
-                <EmptyState title="Выберите день" text="Детализация по занятиям появится здесь." className="py-6" />
+                <EmptyState title={t.attendance.pickDay} text={t.attendance.pickDayText} className="py-6" />
               )}
             </div>
           </div>
@@ -206,14 +206,14 @@ export default function AttendancePage() {
       <Card>
         <CardHeader
           icon={<History />}
-          title="История пропусков и опозданий"
-          subtitle={filter === 'all' ? 'Все отметки, кроме присутствия' : attendanceLabel[locale][filter]}
+          title={t.attendance.historyTitle}
+          subtitle={filter === 'all' ? t.attendance.historyAll : attendanceLabel[locale][filter]}
         />
         <div className="px-2 pb-3">
           {records.loading ? (
             <SkeletonRows rows={4} className="p-3" />
           ) : issues.length === 0 ? (
-            <EmptyState title="Пропусков нет" text="За выбранный период нет пропусков и опозданий." />
+            <EmptyState title={t.attendance.noIssues} text={t.attendance.noIssuesText} />
           ) : (
             <ul>
               {issues.slice(0, 20).map((r) => (

@@ -7,9 +7,9 @@ import { DemoBadge } from '@/components/ui/Badge'
 import { Bar } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/Toast'
 import { useI18n } from '@/locales'
-import { formatTime, round1 } from '@/utils'
+import { fmt, formatTime, round1 } from '@/utils'
 import { STEPS, useGradeSync, type Step } from '@/features/integrations/gradeSync/useGradeSync'
-import { Stepper, stepLabels } from '@/features/integrations/gradeSync/Stepper'
+import { Stepper } from '@/features/integrations/gradeSync/Stepper'
 import { StepParams } from '@/features/integrations/gradeSync/StepParams'
 import { StepGrades } from '@/features/integrations/gradeSync/StepGrades'
 import { StepPlatforms } from '@/features/integrations/gradeSync/StepPlatforms'
@@ -17,26 +17,18 @@ import { StepReview } from '@/features/integrations/gradeSync/StepReview'
 import { SyncProgress } from '@/features/integrations/gradeSync/SyncProgress'
 import { SyncHistory } from '@/features/integrations/gradeSync/SyncHistory'
 
-const stepHints: Record<Step, string> = {
-  params: 'Выберите группу, дисциплину и тип работы.',
-  grades: 'Введите оценки — Enter переводит к следующему студенту.',
-  platforms: 'Отметьте системы, в которые нужно отправить оценки.',
-  review: 'Проверьте ведомость перед отправкой.',
-  sync: 'Портал отправляет оценки в выбранные системы.',
-}
-
 export default function GradeSyncPage() {
   const s = useGradeSync()
   const toast = useToast()
-  const { locale } = useI18n()
+  const { t: tr, locale } = useI18n()
   const notified = useRef(false)
 
   useEffect(() => {
     if (s.restored && !notified.current) {
       notified.current = true
-      toast({ kind: 'info', title: 'Черновик восстановлен', text: 'Продолжите с того места, где остановились.' })
+      toast({ kind: 'info', title: tr.sync.draftRestored, text: tr.sync.draftRestoredText })
     }
-  }, [s.restored, toast])
+  }, [s.restored, toast, tr])
 
   const prevStatus = useRef<string | undefined>(undefined)
   useEffect(() => {
@@ -44,11 +36,11 @@ export default function GradeSyncPage() {
     if (st && st !== 'running' && prevStatus.current === 'running') {
       if (st === 'completed') {
         s.clearDraft()
-        toast({ kind: 'success', title: 'Синхронизация завершена', text: 'Все выбранные системы приняли оценки (демо).' })
-      } else toast({ kind: 'error', title: 'Частичная ошибка', text: 'Повторите отправку в системы с ошибкой.' })
+        toast({ kind: 'success', title: tr.sync.doneToast, text: tr.sync.doneToastText })
+      } else toast({ kind: 'error', title: tr.sync.partialToast, text: tr.sync.partialToastText })
     }
     prevStatus.current = st
-  }, [s.job?.status, s, toast])
+  }, [s.job?.status, s, toast, tr])
 
   const idx = STEPS.indexOf(s.step)
   const canJump = (target: Step) => {
@@ -73,9 +65,9 @@ export default function GradeSyncPage() {
             <DemoBadge label="Mock integration" />
           </div>
           <h2 className="text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.03em]">
-            Единый ввод оценок — <span className="text-gradient">EduPage и SmartNation</span>
+            {tr.sync.title} <span className="text-gradient">{tr.sync.both}</span>
           </h2>
-          <p className="mt-1.5 text-[14.5px] text-muted">Выставьте оценки один раз и отправьте их сразу в обе системы.</p>
+          <p className="mt-1.5 text-[14.5px] text-muted">{tr.sync.intro}</p>
         </div>
         <Stepper step={s.step} onJump={s.setStep} canJump={canJump} />
       </div>
@@ -85,14 +77,14 @@ export default function GradeSyncPage() {
           <div className="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4 md:px-6">
             <div>
               <p className="text-[12px] font-semibold tracking-wide text-faint uppercase">
-                Шаг {idx + 1} из {STEPS.length}
+                {fmt(tr.sync.stepOf, { n: idx + 1, total: STEPS.length })}
               </p>
-              <h3 className="text-[17px] font-semibold tracking-[-0.015em]">{stepLabels[s.step]}</h3>
-              <p className="text-[13px] text-muted">{stepHints[s.step]}</p>
+              <h3 className="text-[17px] font-semibold tracking-[-0.015em]">{tr.sync.steps[s.step]}</h3>
+              <p className="text-[13px] text-muted">{tr.sync.hints[s.step]}</p>
             </div>
             {s.savedAt && s.step !== 'sync' && (
               <span className="hidden items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-[12px] font-medium text-success sm:inline-flex">
-                <CloudCheck className="size-3.5" /> Черновик сохранён {formatTime(s.savedAt, locale)}
+                <CloudCheck className="size-3.5" /> {fmt(tr.sync.draftSaved, { time: formatTime(s.savedAt, locale) })}
               </span>
             )}
           </div>
@@ -117,9 +109,9 @@ export default function GradeSyncPage() {
 
         <aside className="space-y-5">
           <Card className="p-5">
-            <p className="text-[13px] font-semibold text-ink">Ведомость</p>
+            <p className="text-[13px] font-semibold text-ink">{tr.sync.sheet}</p>
             <p className="mt-0.5 truncate text-[13px] text-muted">
-              {s.subjectName || 'Дисциплина не выбрана'}
+              {s.subjectName || tr.sync.noSubject}
               {s.groupName && ` · ${s.groupName}`}
             </p>
             <div className="mt-4 flex items-end justify-between">
@@ -128,16 +120,16 @@ export default function GradeSyncPage() {
                 <span className="text-[16px] font-medium text-faint">/{s.stats.total}</span>
               </p>
               <p className="text-right text-[12.5px] text-muted">
-                средний
+                {tr.sync.avg}
                 <br />
                 <span className="tabular text-[15px] font-semibold text-ink">{round1(s.stats.avg)}</span>
               </p>
             </div>
             <Bar className="mt-3" value={s.stats.total ? (s.stats.filled / s.stats.total) * 100 : 0} />
-            {s.stats.invalid > 0 && <p className="mt-2 text-[12.5px] font-medium text-error">Ошибок ввода: {s.stats.invalid}</p>}
+            {s.stats.invalid > 0 && <p className="mt-2 text-[12.5px] font-medium text-error">{fmt(tr.sync.invalidCount, { n: s.stats.invalid })}</p>}
             {s.savedAt && s.step !== 'sync' && (
               <Button variant="ghost" size="sm" className="mt-3 -ml-2" icon={<Trash2 className="size-4" />} onClick={s.reset}>
-                Сбросить черновик
+                {tr.sync.resetDraft}
               </Button>
             )}
           </Card>

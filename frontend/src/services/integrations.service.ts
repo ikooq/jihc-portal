@@ -14,7 +14,7 @@ import type {
   PlatformSyncState,
 } from '@/types'
 import { api } from './api/client'
-import { STORAGE_KEYS, USE_MOCKS } from './config'
+import { STORAGE_KEYS, USE_MOCKS, currentLocale } from './config'
 import { groups, subjects } from '@/mocks/data'
 import { sleep } from '@/utils'
 
@@ -89,9 +89,7 @@ async function runMockJob(job: SyncJob, req: GradeSyncRequest, demo?: DemoOption
         state: willFail ? 'error' : 'success',
         sent: willFail ? 0 : count,
         failed: willFail ? count : 0,
-        message: willFail
-          ? `${label[p.platform]}: превышено время ожидания ответа (демо-сценарий)`
-          : `${label[p.platform]}: ${count} оценок принято (демо)`,
+        message: mockMessage(label[p.platform], willFail, count),
         finishedAt: new Date().toISOString(),
       }
     }),
@@ -149,3 +147,19 @@ const mockIntegrations: IntegrationsService = {
 export const integrationsService: IntegrationsService = USE_MOCKS ? mockIntegrations : httpIntegrations
 
 export const platformLabel = label
+
+/** Demo result text in the interface language (a real backend would use Accept-Language). */
+function mockMessage(platform: string, failed: boolean, count: number): string {
+  const l = currentLocale()
+  if (failed)
+    return {
+      ru: `${platform}: превышено время ожидания ответа (демо-сценарий)`,
+      kz: `${platform}: жауап күту уақыты асып кетті (демо-сценарий)`,
+      en: `${platform}: response timed out (demo scenario)`,
+    }[l]
+  return {
+    ru: `${platform}: принято оценок — ${count} (демо)`,
+    kz: `${platform}: қабылданған бағалар — ${count} (демо)`,
+    en: `${platform}: ${count} grades accepted (demo)`,
+  }[l]
+}

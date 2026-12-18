@@ -1,4 +1,5 @@
 import type { Dictionary } from './ru'
+import appEn from './app.en'
 
 const en: Dictionary = {
   common: {
@@ -90,6 +91,23 @@ const en: Dictionary = {
     footerText: 'The unified digital platform of Jambyl Innovation High College.',
     footerProject: 'Work in progress. Integrations run in demo mode.',
     language: 'Language',
+    heroEyebrow: 'One digital platform for the college',
+    heroWords: ['Schedule', 'Grades', 'Attendance'],
+    heroAside: 'From timetable to results.',
+    facts: {
+      languages: ['3', 'interface languages: Kazakh, Russian, English'],
+      roles: ['3', 'roles: student, teacher, administration'],
+      systems: ['2', 'systems for Grade Sync — EduPage and SmartNation (demo)'],
+      entry: ['1', 'sign-in for the whole school day'],
+    },
+    featuresMore: 'See it in the demo',
+    mobileChips: { next: ['Next class', 'with a countdown to start'], sync: ['Sync', 'grades to EduPage and SmartNation'] },
+    mobileAside: 'The same portal. In your pocket.',
+    ctaEyebrow: 'Ready to start?',
+    ctaTitle: 'The school day,',
+    ctaTitleAccent: 'in one portal',
+    ctaText: 'Sign in with your college account, or open the demo in any role.',
+    ctaAside: 'Easier for students. Faster for teachers.',
   },
   auth: {
     title: 'Sign in to JIHC Portal',
@@ -150,6 +168,7 @@ const en: Dictionary = {
     lastSync: 'Last sync',
     never: 'never',
   },
+  ...appEn,
 }
 
 export default en

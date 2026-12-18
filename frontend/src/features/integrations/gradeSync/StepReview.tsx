@@ -6,22 +6,22 @@ import { ScorePill } from '@/features/dashboard/StudentWidgets'
 import { platformLabel } from '@/services/integrations.service'
 import { useI18n } from '@/locales'
 import { workTypeLabel } from '@/locales/enums'
-import { formatDate, round1 } from '@/utils'
+import { fmt, formatDate, round1 } from '@/utils'
 import { PlatformMark } from './StepPlatforms'
 import { rowIssue, type GradeSyncState } from './useGradeSync'
 
 export function StepReview({ s }: { s: GradeSyncState }) {
-  const { locale } = useI18n()
+  const { t, locale } = useI18n()
   const [sending, setSending] = useState(false)
   const ready = s.rows.filter((r) => rowIssue(r, s.params.maxScore) === null)
   const skipped = s.rows.length - ready.length
 
   const facts = [
-    ['Группа', s.groupName],
-    ['Дисциплина', s.subjectName],
-    ['Дата', formatDate(s.params.date, locale, { day: 'numeric', month: 'long', year: 'numeric' })],
-    ['Тип работы', workTypeLabel[locale][s.params.workType] + (s.params.title ? ` · ${s.params.title}` : '')],
-    ['Максимальный балл', String(s.params.maxScore)],
+    [t.common.group, s.groupName],
+    [t.ui.subject, s.subjectName],
+    [t.ui.date, formatDate(s.params.date, locale, { day: 'numeric', month: 'long', year: 'numeric' })],
+    [t.ui.workType, workTypeLabel[locale][s.params.workType] + (s.params.title ? ` · ${s.params.title}` : '')],
+    [t.ui.maxScore, String(s.params.maxScore)],
   ]
 
   return (
@@ -38,9 +38,9 @@ export function StepReview({ s }: { s: GradeSyncState }) {
           </dl>
           <div className="grid grid-cols-3 gap-2">
             {[
-              ['К отправке', ready.length, 'text-ink'],
-              ['Пропущено', skipped, skipped ? 'text-warning' : 'text-ink'],
-              ['Средний', round1(s.stats.avg), 'text-primary'],
+              [t.sync.toSend, ready.length, 'text-ink'],
+              [t.sync.skipped, skipped, skipped ? 'text-warning' : 'text-ink'],
+              [t.sync.avgCap, round1(s.stats.avg), 'text-primary'],
             ].map(([k, v, c]) => (
               <div key={k as string} className="rounded-[14px] bg-bg p-3">
                 <p className="text-[12px] text-muted">{k}</p>
@@ -49,13 +49,13 @@ export function StepReview({ s }: { s: GradeSyncState }) {
             ))}
           </div>
           <div className="rounded-[16px] border border-line-soft p-4">
-            <p className="mb-3 text-[13px] font-semibold text-ink">Получатели</p>
+            <p className="mb-3 text-[13px] font-semibold text-ink">{t.sync.recipients}</p>
             <div className="space-y-2.5">
               {s.platforms.map((p) => (
                 <div key={p} className="flex items-center gap-3">
                   <PlatformMark p={p} size={34} />
                   <span className="flex-1 text-[14px] font-medium">{platformLabel[p]}</span>
-                  <Badge tone="primary">{ready.length} оценок</Badge>
+                  <Badge tone="primary">{fmt(t.sync.gradesCount, { n: ready.length })}</Badge>
                 </div>
               ))}
             </div>
@@ -64,8 +64,8 @@ export function StepReview({ s }: { s: GradeSyncState }) {
 
         <div className="overflow-hidden rounded-[16px] border border-line-soft">
           <div className="flex items-center justify-between border-b border-line-soft bg-bg/70 px-4 py-2.5 text-[12px] font-semibold tracking-wide text-faint uppercase">
-            <span>Студент</span>
-            <span>Оценка</span>
+            <span>{t.ui.student}</span>
+            <span>{t.ui.grade}</span>
           </div>
           <ul className="scrollbar-thin max-h-[380px] divide-y divide-line-soft overflow-y-auto">
             {ready.map((r) => (
@@ -83,7 +83,7 @@ export function StepReview({ s }: { s: GradeSyncState }) {
 
       <div className="mt-5 flex flex-col-reverse gap-3 border-t border-line-soft pt-5 sm:flex-row sm:items-center sm:justify-between">
         <Button variant="outline" icon={<ArrowLeft className="size-4" />} onClick={() => s.setStep('platforms')}>
-          Платформы
+          {t.sync.steps.platforms}
         </Button>
         <Button
           size="lg"
@@ -95,7 +95,7 @@ export function StepReview({ s }: { s: GradeSyncState }) {
             setSending(false)
           }}
         >
-          Отправить оценки
+          {t.sync.send}
         </Button>
       </div>
     </div>

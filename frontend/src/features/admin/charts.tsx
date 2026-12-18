@@ -1,25 +1,30 @@
+import { useI18n } from '@/locales'
+import { formatDate } from '@/utils'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
 const axis = { tickLine: false, axisLine: false, tick: { fontSize: 12, fill: '#7B8494' } }
 const tip = { borderRadius: 12, border: '1px solid #E2E8F0', fontSize: 13 }
 
-export function ActivityChart({ data }: { data: { day: string; students: number; teachers: number }[] }) {
+export function ActivityChart({ data }: { data: { date: string; students: number; teachers: number }[] }) {
+  const { t, locale } = useI18n()
+  const day = (d: string) => formatDate(d, locale, { weekday: 'short' })
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: -18 }} barGap={4}>
         <CartesianGrid stroke="#EDF1F7" vertical={false} />
-        <XAxis dataKey="day" {...axis} />
+        <XAxis dataKey="date" tickFormatter={day} {...axis} />
         <YAxis {...axis} />
-        <Tooltip contentStyle={tip} cursor={{ fill: '#EFF6FF' }} />
+        <Tooltip labelFormatter={(l) => formatDate(String(l), locale, { weekday: 'long', day: 'numeric', month: 'long' })} contentStyle={tip} cursor={{ fill: '#EFF6FF' }} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12.5, paddingTop: 8 }} />
-        <Bar dataKey="students" name="Студенты" fill="#3478FF" radius={[6, 6, 0, 0]} maxBarSize={28} animationDuration={900} />
-        <Bar dataKey="teachers" name="Преподаватели" fill="#C5DCFF" radius={[6, 6, 0, 0]} maxBarSize={28} animationDuration={900} />
+        <Bar dataKey="students" name={t.ui.students} fill="#3478FF" radius={[6, 6, 0, 0]} maxBarSize={28} animationDuration={900} />
+        <Bar dataKey="teachers" name={t.ui.teachers} fill="#C5DCFF" radius={[6, 6, 0, 0]} maxBarSize={28} animationDuration={900} />
       </BarChart>
     </ResponsiveContainer>
   )
 }
 
 export function GroupPerformanceChart({ data }: { data: { group: string; average: number; attendance: number }[] }) {
+  const { t } = useI18n()
   return (
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{ top: 10, right: 10, bottom: 0, left: -18 }} barGap={4}>
@@ -28,8 +33,8 @@ export function GroupPerformanceChart({ data }: { data: { group: string; average
         <YAxis domain={[0, 100]} {...axis} />
         <Tooltip contentStyle={tip} cursor={{ fill: '#EFF6FF' }} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12.5, paddingTop: 8 }} />
-        <Bar dataKey="average" name="Средний балл" fill="#2563EB" radius={[6, 6, 0, 0]} maxBarSize={30} animationDuration={900} />
-        <Bar dataKey="attendance" name="Посещаемость, %" fill="#93BBFF" radius={[6, 6, 0, 0]} maxBarSize={30} animationDuration={900} />
+        <Bar dataKey="average" name={t.common.average} fill="#2563EB" radius={[6, 6, 0, 0]} maxBarSize={30} animationDuration={900} />
+        <Bar dataKey="attendance" name={t.admin.attendancePct} fill="#93BBFF" radius={[6, 6, 0, 0]} maxBarSize={30} animationDuration={900} />
       </BarChart>
     </ResponsiveContainer>
   )

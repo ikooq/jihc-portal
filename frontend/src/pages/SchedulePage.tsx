@@ -14,7 +14,7 @@ import { Tabs } from '@/components/ui/Tabs'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/Feedback'
 import { useI18n } from '@/locales'
 import { lessonTypeLabel, weekdayShort } from '@/locales/enums'
-import { addDays, cn, formatDate, fromISODate, minutesOf, startOfWeek, toISODate } from '@/utils'
+import { addDays, cn, fmt, formatDate, fromISODate, minutesOf, startOfWeek, toISODate } from '@/utils'
 import { clockNow } from '@/utils/clock'
 
 type View = 'day' | 'week'
@@ -62,7 +62,7 @@ function LessonCard({ l, all, compact, showGroup }: { l: Lesson; all: Lesson[]; 
           <ArrowRightLeft className="mt-px size-3 shrink-0" />
           <span>
             {l.substitution.note}
-            {l.substitution.originalTeacher && <span className="font-normal"> · вместо {l.substitution.originalTeacher}</span>}
+            {l.substitution.originalTeacher && <span className="font-normal"> · {t.schedule.instead} {l.substitution.originalTeacher}</span>}
           </span>
         </p>
       )}
@@ -74,7 +74,7 @@ function LessonCard({ l, all, compact, showGroup }: { l: Lesson; all: Lesson[]; 
 function DayTimeline({ lessons, showGroup }: { lessons: Lesson[]; showGroup?: boolean }) {
   const { t } = useI18n()
   const now = useNow()
-  if (!lessons.length) return <EmptyState title={t.dashboard.noLessons} text="Можно отдохнуть или подготовиться к следующему дню." />
+  if (!lessons.length) return <EmptyState title={t.dashboard.noLessons} text={t.schedule.freeDay} />
   return (
     <ol className="relative mx-auto max-w-3xl">
       <span className="absolute top-3 bottom-3 left-[67px] w-px bg-line md:left-[83px]" aria-hidden />
@@ -86,7 +86,7 @@ function DayTimeline({ lessons, showGroup }: { lessons: Lesson[]; showGroup?: bo
           <li key={l.id}>
             {gap > 0 && (
               <div className="flex items-center gap-4 py-2 pl-[84px] text-[12.5px] text-faint md:pl-[100px]">
-                <Coffee className="size-3.5" /> {gap >= 20 ? `Большой перерыв · ${gap} ${t.dashboard.min}` : `Перерыв · ${gap} ${t.dashboard.min}`}
+                <Coffee className="size-3.5" /> {fmt(gap >= 20 ? t.schedule.bigBreak : t.schedule.break, { n: gap })}
               </div>
             )}
             <div className="relative flex gap-4 py-1.5">
@@ -144,10 +144,10 @@ export default function SchedulePage() {
       {/* controls */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-2">
-          <IconButton label="Назад" onClick={() => shift(-1)} className="border border-line bg-surface">
+          <IconButton label={t.ui.prev} onClick={() => shift(-1)} className="border border-line bg-surface">
             <ChevronLeft className="size-[18px]" />
           </IconButton>
-          <IconButton label="Вперёд" onClick={() => shift(1)} className="border border-line bg-surface">
+          <IconButton label={t.ui.forward} onClick={() => shift(1)} className="border border-line bg-surface">
             <ChevronRight className="size-[18px]" />
           </IconButton>
           <Button variant={isToday && view === 'day' ? 'secondary' : 'outline'} size="sm" className="h-10" onClick={() => setAnchor(clockNow())}>
@@ -158,15 +158,15 @@ export default function SchedulePage() {
         <div className="flex items-center gap-3">
           {substitutions > 0 && (
             <Badge tone="warning">
-              <ArrowRightLeft className="size-3" /> Замен: {substitutions}
+              <ArrowRightLeft className="size-3" /> {fmt(t.schedule.substitutions, { n: substitutions })}
             </Badge>
           )}
           <Tabs<View>
             value={view}
             onChange={setView}
             items={[
-              { value: 'day', label: 'День' },
-              { value: 'week', label: 'Неделя' },
+              { value: 'day', label: t.schedule.day },
+              { value: 'week', label: t.schedule.week },
             ]}
           />
         </div>

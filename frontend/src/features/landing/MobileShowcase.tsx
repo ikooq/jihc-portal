@@ -1,18 +1,21 @@
 import { motion } from 'motion/react'
-import { Bell, CalendarDays, Check, Home, MapPin, Megaphone, User } from 'lucide-react'
+import { Bell, CalendarDays, Check, Clock3, Home, MapPin, Megaphone, RefreshCcw, User } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { LogoMark } from '@/components/shared/Logo'
 import { Reveal } from '@/components/shared/Reveal'
 import { useI18n } from '@/locales'
 import { SectionHeading } from './Features'
 
 const timeline = [
-  { t: '08:30', s: 'Веб-программирование', r: '305', state: 'done' },
-  { t: '10:00', s: 'Веб-программирование', r: 'Лаб. 2', state: 'now' },
-  { t: '11:50', s: 'Высшая математика', r: '214', state: 'next' },
+  { t: '08:30', s: 'web', r: '305', state: 'done' },
+  { t: '10:00', s: 'web', r: 'lab', state: 'now' },
+  { t: '11:50', s: 'math', r: '214', state: 'next' },
 ] as const
 
 /** Pure-CSS phone mockup rendering a miniature of the real student screen */
 function Phone() {
+  const { t } = useI18n()
+  const sc = t.showcase
   return (
     <div className="relative mx-auto w-[300px] sm:w-[320px]">
       <div className="absolute -inset-10 rounded-full bg-[radial-gradient(circle,rgba(52,120,255,0.3),transparent_65%)] blur-2xl" aria-hidden />
@@ -39,15 +42,15 @@ function Phone() {
               </span>
             </div>
             <div>
-              <p className="text-[11px] text-muted">Пятница, П-22-1</p>
-              <p className="text-[19px] font-semibold tracking-[-0.02em]">Доброе утро, Азхар!</p>
+              <p className="text-[11px] text-muted">{sc.friday}</p>
+              <p className="text-[19px] font-semibold tracking-[-0.02em]">{sc.greeting}</p>
             </div>
             <div className="relative overflow-hidden rounded-[18px] bg-accent p-4 text-white shadow-glow">
               <div className="grid-bg absolute inset-0 opacity-25 invert" />
-              <p className="relative text-[11px] font-medium text-white/80">Идёт сейчас · до 11:20</p>
-              <p className="relative mt-1 text-[15px] font-semibold">Веб-программирование</p>
+              <p className="relative text-[11px] font-medium text-white/80">{sc.nowUntil}</p>
+              <p className="relative mt-1 text-[15px] font-semibold">{sc.web}</p>
               <p className="relative mt-2 flex items-center gap-1 text-[11px] text-white/85">
-                <MapPin className="size-3" /> Лаб. 2 · Жумабеков Е.С.
+                <MapPin className="size-3" /> {sc.lab} · Жумабеков Е.С.
               </p>
               <div className="relative mt-3 h-1 rounded-full bg-white/25">
                 <motion.div
@@ -61,16 +64,16 @@ function Phone() {
             </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div className="rounded-[14px] bg-white p-3 shadow-xs">
-                <p className="text-[10.5px] text-muted">Средний балл</p>
+                <p className="text-[10.5px] text-muted">{t.common.average}</p>
                 <p className="tabular mt-0.5 text-[20px] font-semibold">86.4</p>
               </div>
               <div className="rounded-[14px] bg-white p-3 shadow-xs">
-                <p className="text-[10.5px] text-muted">Посещаемость</p>
+                <p className="text-[10.5px] text-muted">{t.common.attendance}</p>
                 <p className="tabular mt-0.5 text-[20px] font-semibold text-success">94%</p>
               </div>
             </div>
             <div className="rounded-[16px] bg-white p-3.5 shadow-xs">
-              <p className="mb-2.5 text-[12px] font-semibold">Сегодня</p>
+              <p className="mb-2.5 text-[12px] font-semibold">{t.common.today}</p>
               <div className="relative space-y-3 pl-4">
                 <span className="absolute top-1 bottom-1 left-[3px] w-px bg-line" />
                 {timeline.map((l) => (
@@ -83,7 +86,7 @@ function Phone() {
                     />
                     <p className="tabular text-[10px] text-muted">{l.t}</p>
                     <p className={'text-[12px] font-medium ' + (l.state === 'done' ? 'text-muted' : 'text-ink')}>
-                      {l.s} <span className="font-normal text-muted">· {l.r}</span>
+                      {sc[l.s]} <span className="font-normal text-muted">· {l.r === 'lab' ? sc.lab : l.r}</span>
                     </p>
                   </div>
                 ))}
@@ -104,15 +107,51 @@ function Phone() {
   )
 }
 
+function FloatChip({ icon, title, text, className, delay }: { icon: ReactNode; title: string; text: string; className: string; delay: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6, delay }}
+      className={'absolute z-10 hidden items-center gap-3 rounded-[18px] border border-white bg-white/75 py-3 pr-5 pl-3 shadow-lift backdrop-blur-xl sm:flex ' + className}
+      style={{ animation: `float 8s ease-in-out ${-delay * 4}s infinite` }}
+    >
+      <span className="flex size-9 items-center justify-center rounded-[11px] bg-accent text-white shadow-glow [&_svg]:size-[17px]">{icon}</span>
+      <span>
+        <span className="block text-[13.5px] font-semibold text-ink">{title}</span>
+        <span className="block text-[12px] text-muted">{text}</span>
+      </span>
+    </motion.div>
+  )
+}
+
 export function MobileShowcase() {
   const { t } = useI18n()
   return (
-    <section className="py-24 md:py-32">
-      <div className="mx-auto grid max-w-[1240px] items-center gap-16 px-5 md:px-8 lg:grid-cols-2">
-        <Reveal className="order-2 lg:order-1">
+    <section className="relative overflow-hidden border-t border-line/70 bg-[linear-gradient(180deg,#F7F9FD_0%,#EAF2FF_100%)] py-24 md:py-32">
+      <div className="relative mx-auto grid max-w-[1240px] items-center gap-16 px-5 md:px-8 lg:grid-cols-2">
+        <Reveal className="relative order-2 xl:pr-[150px]">
+          <FloatChip
+            icon={<Clock3 />}
+            title={t.landing.mobileChips.next[0]}
+            text={t.landing.mobileChips.next[1]}
+            className="top-[22%] left-0 xl:-left-6"
+            delay={0.2}
+          />
+          <FloatChip
+            icon={<RefreshCcw />}
+            title={t.landing.mobileChips.sync[0]}
+            text={t.landing.mobileChips.sync[1]}
+            className="top-[8%] right-0 xl:right-[90px]"
+            delay={0.35}
+          />
           <Phone />
+          <p className="absolute right-0 bottom-[18%] hidden max-w-[140px] border-l border-line pl-4 text-[13px] leading-snug text-muted xl:block">
+            {t.landing.mobileAside}
+          </p>
         </Reveal>
-        <div className="order-1 lg:order-2">
+        <div className="order-1">
           <SectionHeading
             eyebrow={t.landing.mobileEyebrow}
             title={t.landing.mobileTitle}

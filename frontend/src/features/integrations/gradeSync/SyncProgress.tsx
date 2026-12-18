@@ -6,19 +6,13 @@ import { Button } from '@/components/ui/Button'
 import { DemoBadge } from '@/components/ui/Badge'
 import { LogoMark } from '@/components/shared/Logo'
 import { platformLabel, type SyncProgress as P } from '@/services/integrations.service'
-import { cn } from '@/utils'
+import { cn, fmt } from '@/utils'
+import { useI18n } from '@/locales'
 import { PlatformMark } from './StepPlatforms'
 import type { GradeSyncState } from './useGradeSync'
 
-const stateText: Record<P['state'], string> = {
-  idle: 'Ожидание',
-  queued: 'В очереди',
-  sending: 'Отправка…',
-  success: 'Успешно (демо)',
-  error: 'Ошибка (демо)',
-}
-
 function PlatformRow({ p }: { p: P }) {
+  const { t } = useI18n()
   const tone = p.state === 'success' ? 'success' : p.state === 'error' ? 'error' : 'primary'
   return (
     <motion.div
@@ -45,7 +39,7 @@ function PlatformRow({ p }: { p: P }) {
             {p.state === 'success' && <CheckCircle2 className="size-4" />}
             {p.state === 'error' && <AlertTriangle className="size-4" />}
             {(p.state === 'sending' || p.state === 'queued') && <Loader2 className="size-4 animate-spin" />}
-            {platformLabel[p.platform]} — {stateText[p.state]}
+            {platformLabel[p.platform]} — {t.sync.state[p.state]}
           </p>
         </div>
         <span className="tabular text-[15px] font-semibold text-ink">{p.progress}%</span>
@@ -96,6 +90,7 @@ function SyncVisual({ running, platforms }: { running: boolean; platforms: Platf
 }
 
 export function SyncProgress({ s, onNew }: { s: GradeSyncState; onNew: () => void }) {
+  const { t } = useI18n()
   const [retrying, setRetrying] = useState(false)
   const job = s.job
   const list = job?.platforms ?? s.platforms.map((platform) => ({ platform, state: 'queued' as const, progress: 0 }))
@@ -109,15 +104,15 @@ export function SyncProgress({ s, onNew }: { s: GradeSyncState; onNew: () => voi
       <div className="mt-2 mb-6 text-center">
         <h3 className="text-[20px] font-semibold tracking-[-0.02em]">
           {running
-            ? 'Синхронизация оценок…'
+            ? t.sync.running
             : job?.status === 'completed'
-              ? 'Оценки отправлены'
+              ? t.sync.sent
               : job?.status === 'partial'
-                ? 'Отправлено частично'
-                : 'Отправка не выполнена'}
+                ? t.sync.partial
+                : t.sync.failed}
         </h3>
         <p className="mt-1 text-[13.5px] text-muted">
-          {s.subjectName} · {s.groupName} · {s.stats.filled} оценок · демонстрационный режим
+          {fmt(t.sync.progressMeta, { subject: s.subjectName, group: s.groupName, n: s.stats.filled })}
         </p>
       </div>
 
@@ -140,11 +135,11 @@ export function SyncProgress({ s, onNew }: { s: GradeSyncState; onNew: () => voi
                 setRetrying(false)
               }}
             >
-              Повторить в {failed.map((p) => platformLabel[p]).join(', ')}
+              {fmt(t.sync.retryIn, { p: failed.map((p) => platformLabel[p]).join(', ') })}
             </Button>
           )}
           <Button variant={failed.length ? 'outline' : 'primary'} icon={<Plus className="size-4" />} onClick={onNew}>
-            Новая ведомость
+            {t.sync.newSheet}
           </Button>
         </motion.div>
       )}
