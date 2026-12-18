@@ -1,0 +1,284 @@
+/* ------------------------------------------------------------------
+ * Fictional demo data. NOT real people, grades or schedules.
+ * Consumed only by src/services/mock/* — UI never imports this file.
+ * ------------------------------------------------------------------ */
+import type {
+  Announcement,
+  CollegeEvent,
+  Group,
+  Lesson,
+  LessonType,
+  Student,
+  Subject,
+  User,
+  AppNotification,
+} from '@/types'
+import { addDays, startOfWeek, toISODate } from '@/utils'
+
+export const demoUsers: Record<'student' | 'teacher' | 'admin', User> = {
+  student: {
+    id: 'u-st-001',
+    role: 'student',
+    firstName: 'Азхар',
+    lastName: 'Сапарова',
+    email: 'azkhar.saparova@demo.jihc.kz',
+    groupId: 'g-p221',
+    groupName: 'П-22-1',
+  },
+  teacher: {
+    id: 'u-tc-001',
+    role: 'teacher',
+    firstName: 'Ерлан',
+    lastName: 'Жумабеков',
+    middleName: 'Серикович',
+    email: 'erlan.zhumabekov@demo.jihc.kz',
+    department: 'Информационные технологии',
+    position: 'Преподаватель',
+  },
+  admin: {
+    id: 'u-ad-001',
+    role: 'admin',
+    firstName: 'Динара',
+    lastName: 'Абдиева',
+    email: 'dinara.abdieva@demo.jihc.kz',
+    position: 'Заместитель директора по учебной работе',
+  },
+}
+
+export const groups: Group[] = [
+  { id: 'g-p221', name: 'П-22-1', course: 3, specialty: 'Программное обеспечение', studentsCount: 24, curator: 'Жумабеков Е.С.' },
+  { id: 'g-p222', name: 'П-22-2', course: 3, specialty: 'Программное обеспечение', studentsCount: 22 },
+  { id: 'g-is231', name: 'ИС-23-1', course: 2, specialty: 'Информационные системы', studentsCount: 25 },
+  { id: 'g-vt241', name: 'ВТ-24-1', course: 1, specialty: 'Вычислительная техника', studentsCount: 26 },
+]
+
+export const subjects: Subject[] = [
+  { id: 's-web', name: 'Веб-программирование', hoursPerWeek: 6, groupIds: ['g-p221', 'g-p222'] },
+  { id: 's-db', name: 'Базы данных', hoursPerWeek: 4, groupIds: ['g-p221', 'g-is231'] },
+  { id: 's-algo', name: 'Алгоритмы и структуры данных', hoursPerWeek: 4, groupIds: ['g-p222', 'g-vt241'] },
+  { id: 's-net', name: 'Компьютерные сети', hoursPerWeek: 2, groupIds: ['g-is231'] },
+]
+
+/** All subjects a demo student has (for the student view) */
+export const studentSubjects = [
+  { id: 's-web', name: 'Веб-программирование', teacher: 'Жумабеков Е.С.' },
+  { id: 's-db', name: 'Базы данных', teacher: 'Касымова А.Б.' },
+  { id: 's-math', name: 'Высшая математика', teacher: 'Омаров Н.Т.' },
+  { id: 's-eng', name: 'Профессиональный английский', teacher: 'Ли Е.В.' },
+  { id: 's-kaz', name: 'Казахский язык', teacher: 'Нурланова Г.А.' },
+  { id: 's-os', name: 'Операционные системы', teacher: 'Беков Р.М.' },
+  { id: 's-pe', name: 'Физическая культура', teacher: 'Сатыбалдиев К.К.' },
+]
+
+const studentNames = [
+  'Абенов Даурен', 'Ахметова Аружан', 'Байжанов Алихан', 'Бекова Камила', 'Ворошилов Артём',
+  'Гусейнова Лейла', 'Ермеков Диас', 'Жакупова Томирис', 'Ибраев Нурсултан', 'Ким Виктория',
+  'Кенжебаев Айбек', 'Мухамедиева Әсел', 'Назарбеков Ерасыл', 'Оразалиева Дана', 'Петров Максим',
+  'Рахимжанова Айғаным', 'Сапарова Азхар', 'Серикбаев Тимур', 'Тлеуханова Інжу', 'Утепов Санжар',
+  'Хасенова Мадина', 'Шарипов Руслан', 'Ыдырысова Жанель', 'Юсупов Арман',
+]
+
+export const studentsByGroup: Record<string, Student[]> = Object.fromEntries(
+  groups.map((g, gi) => [
+    g.id,
+    studentNames.slice(0, g.studentsCount).map((name, i) => ({
+      id: `${g.id}-st-${i + 1}`,
+      fullName: gi === 0 ? name : rotateName(name, gi),
+      groupId: g.id,
+      email: `student${gi}${i + 1}@demo.jihc.kz`,
+      average: 62 + ((i * 37 + gi * 11) % 36),
+      attendanceRate: 78 + ((i * 13 + gi * 7) % 22),
+    })),
+  ]),
+)
+
+function rotateName(name: string, shift: number) {
+  const [last, first] = name.split(' ')
+  const firsts = studentNames.map((n) => n.split(' ')[1])
+  const idx = (firsts.indexOf(first) + shift * 5) % firsts.length
+  return `${last} ${firsts[idx]}`
+}
+
+/* ---------------- Schedule ---------------- */
+
+export const bells = [
+  { pair: 1, start: '08:30', end: '09:50' },
+  { pair: 2, start: '10:00', end: '11:20' },
+  { pair: 3, start: '11:50', end: '13:10' },
+  { pair: 4, start: '13:20', end: '14:40' },
+  { pair: 5, start: '14:50', end: '16:10' },
+  { pair: 6, start: '16:20', end: '17:40' },
+]
+
+type Tpl = [pair: number, subjectId: string, type: LessonType, room: string]
+
+/** Weekly template for group П-22-1 (Mon..Sat) */
+const studentWeek: Tpl[][] = [
+  [[1, 's-web', 'lecture', '305'], [2, 's-web', 'lab', 'Лаб. 2'], [3, 's-math', 'practice', '214']],
+  [[1, 's-db', 'lecture', '307'], [2, 's-eng', 'practice', '118'], [3, 's-os', 'lab', 'Лаб. 4'], [4, 's-pe', 'practice', 'Спортзал']],
+  [[2, 's-kaz', 'practice', '121'], [3, 's-web', 'practice', 'Лаб. 2'], [4, 's-db', 'lab', 'Лаб. 3']],
+  [[1, 's-math', 'lecture', '214'], [2, 's-os', 'lecture', '305'], [3, 's-eng', 'practice', '118']],
+  [[1, 's-db', 'practice', 'Лаб. 3'], [2, 's-web', 'lab', 'Лаб. 2'], [3, 's-kaz', 'practice', '121'], [4, 's-pe', 'practice', 'Спортзал']],
+  [[1, 's-os', 'practice', 'Лаб. 4'], [2, 's-math', 'practice', '214']],
+]
+
+/** Weekly template for the demo teacher */
+const teacherWeek: Tpl[][] = [
+  [[1, 's-web', 'lecture', '305'], [2, 's-web', 'lab', 'Лаб. 2'], [4, 's-algo', 'practice', '210']],
+  [[1, 's-db', 'lecture', '307'], [3, 's-web', 'lab', 'Лаб. 2'], [5, 's-net', 'lecture', '305']],
+  [[3, 's-web', 'practice', 'Лаб. 2'], [4, 's-db', 'lab', 'Лаб. 3'], [5, 's-algo', 'lecture', '210']],
+  [[2, 's-web', 'lecture', '305'], [3, 's-algo', 'lab', 'Лаб. 1']],
+  [[1, 's-db', 'practice', 'Лаб. 3'], [2, 's-web', 'lab', 'Лаб. 2'], [3, 's-algo', 'practice', '210'], [5, 's-net', 'lab', 'Лаб. 5']],
+  [[2, 's-db', 'lecture', '307']],
+]
+const teacherGroupFor: Record<string, string[]> = {
+  's-web': ['g-p221', 'g-p222'],
+  's-db': ['g-p221', 'g-is231'],
+  's-algo': ['g-vt241', 'g-p222'],
+  's-net': ['g-is231'],
+}
+
+function subjectName(id: string) {
+  return studentSubjects.find((s) => s.id === id)?.name ?? subjects.find((s) => s.id === id)?.name ?? id
+}
+function subjectTeacher(id: string) {
+  return studentSubjects.find((s) => s.id === id)?.teacher ?? 'Жумабеков Е.С.'
+}
+
+export function buildLessons(role: 'student' | 'teacher', from: Date, days: number): Lesson[] {
+  const out: Lesson[] = []
+  for (let i = 0; i < days; i++) {
+    const d = addDays(from, i)
+    const wd = (d.getDay() + 6) % 7 // 0 = Monday
+    if (wd === 6) continue
+    const iso = toISODate(d)
+    const week = role === 'student' ? studentWeek : teacherWeek
+    week[wd].forEach(([pair, sid, type, room], idx) => {
+      const bell = bells[pair - 1]
+      const gList = teacherGroupFor[sid] ?? ['g-p221']
+      const gid = role === 'student' ? 'g-p221' : gList[(pair + wd) % gList.length]
+      const lesson: Lesson = {
+        id: `${role}-${iso}-${pair}`,
+        date: iso,
+        pair,
+        start: bell.start,
+        end: bell.end,
+        subjectId: sid,
+        subject: subjectName(sid),
+        type,
+        teacher: role === 'student' ? subjectTeacher(sid) : 'Жумабеков Е.С.',
+        room,
+        groupId: gid,
+        groupName: groups.find((g) => g.id === gid)?.name ?? 'П-22-1',
+      }
+      // deterministic substitution: Wednesday's DB lab and every 2nd Friday lesson
+      if (role === 'student' && ((wd === 2 && idx === 2) || (wd === 4 && idx === 0))) {
+        lesson.substitution = {
+          originalTeacher: lesson.teacher,
+          note: 'Замена преподавателя',
+        }
+        lesson.teacher = 'Ахметов Б.К.'
+      }
+      if (role === 'student' && wd === 3 && idx === 2) {
+        lesson.room = '204'
+        lesson.substitution = { note: 'Перенос в другую аудиторию' }
+      }
+      out.push(lesson)
+    })
+  }
+  return out
+}
+
+export function currentWeekStart() {
+  return startOfWeek(new Date())
+}
+
+/* ---------------- Announcements ---------------- */
+
+const now = Date.now()
+const daysAgo = (n: number) => new Date(now - n * 86400000 - 2 * 3600000).toISOString()
+
+export const announcements: Announcement[] = [
+  {
+    id: 'a-1',
+    title: 'Изменение графика промежуточной аттестации',
+    excerpt: 'Зимняя сессия для 2–3 курсов начинается на неделю позже. Обновлённое расписание экзаменов доступно в разделе «Расписание».',
+    body: 'Уважаемые студенты! В связи с корректировкой учебного плана зимняя промежуточная аттестация для 2–3 курсов переносится на одну неделю. Обновлённое расписание экзаменов уже доступно в разделе «Расписание». Консультации проводятся по прежнему графику. По вопросам обращайтесь к кураторам групп.',
+    category: 'important',
+    pinned: true,
+    author: { name: 'Абдиева Д.', position: 'Учебная часть' },
+    publishedAt: daysAgo(0),
+    audience: 'Все студенты',
+  },
+  {
+    id: 'a-2',
+    title: 'Открыта регистрация на хакатон JIHC Code Week',
+    excerpt: 'Команды по 3–4 человека, 48 часов, задачи от преподавателей IT-отделения. Регистрация до конца недели.',
+    body: 'Приглашаем студентов всех курсов принять участие во внутреннем хакатоне JIHC Code Week. Формат: команды по 3–4 человека, 48 часов работы над задачами от преподавателей IT-отделения. Регистрация открыта до конца недели у кураторов групп.',
+    category: 'event',
+    pinned: false,
+    author: { name: 'Жумабеков Е.С.', position: 'IT-отделение' },
+    publishedAt: daysAgo(1),
+    audience: 'Все студенты',
+    imageUrl: 'hackathon',
+  },
+  {
+    id: 'a-3',
+    title: 'П-22-1: перенос лабораторной по базам данных',
+    excerpt: 'Лабораторная работа №6 переносится на среду, аудитория Лаб. 3. Подготовьте ER-диаграммы заранее.',
+    body: 'Лабораторная работа №6 по дисциплине «Базы данных» переносится на среду, 4 пара, аудитория Лаб. 3. Подготовьте ER-диаграммы по варианту заранее — они понадобятся в начале занятия.',
+    category: 'group',
+    pinned: false,
+    author: { name: 'Касымова А.Б.', position: 'Преподаватель' },
+    publishedAt: daysAgo(2),
+    audience: 'П-22-1',
+  },
+  {
+    id: 'a-4',
+    title: 'Обновлён читальный зал библиотеки',
+    excerpt: 'После ремонта читальный зал снова открыт: 40 рабочих мест, розетки у каждого стола и тихая зона.',
+    body: 'После ремонта читальный зал библиотеки снова работает. Доступно 40 рабочих мест, розетки у каждого стола и отдельная тихая зона для самостоятельной подготовки. Режим работы: будни с 9:00 до 18:00.',
+    category: 'news',
+    pinned: false,
+    author: { name: 'Пресс-служба', position: 'JIHC' },
+    publishedAt: daysAgo(4),
+    audience: 'Все',
+    imageUrl: 'library',
+  },
+  {
+    id: 'a-5',
+    title: 'Консультации перед сессией',
+    excerpt: 'Преподаватели публикуют график консультаций по дисциплинам. Проверьте расписание своей группы.',
+    body: 'Преподаватели опубликовали график консультаций перед сессией. Расписание консультаций отображается в разделе «Расписание» с пометкой «Консультация».',
+    category: 'academic',
+    pinned: false,
+    author: { name: 'Учебная часть', position: 'JIHC' },
+    publishedAt: daysAgo(5),
+    audience: 'Все студенты',
+  },
+  {
+    id: 'a-6',
+    title: 'Дни открытых дверей для абитуриентов',
+    excerpt: 'Студенты-волонтёры могут записаться в команду встречи гостей у своих кураторов.',
+    body: 'Колледж проводит дни открытых дверей для абитуриентов. Студенты, желающие стать волонтёрами и провести экскурсии по лабораториям, могут записаться у кураторов.',
+    category: 'news',
+    pinned: false,
+    author: { name: 'Пресс-служба', position: 'JIHC' },
+    publishedAt: daysAgo(8),
+    audience: 'Все',
+    imageUrl: 'campus',
+  },
+]
+
+export const events: CollegeEvent[] = [
+  { id: 'e-1', title: 'Хакатон JIHC Code Week', date: toISODate(addDays(new Date(), 3)), time: '10:00', place: 'Коворкинг, 2 этаж', category: 'academic' },
+  { id: 'e-2', title: 'Встреча с IT-компаниями региона', date: toISODate(addDays(new Date(), 6)), time: '14:00', place: 'Актовый зал', category: 'career' },
+  { id: 'e-3', title: 'Новогодний концерт', date: toISODate(addDays(new Date(), 9)), time: '16:00', place: 'Актовый зал', category: 'culture' },
+  { id: 'e-4', title: 'Турнир по волейболу', date: toISODate(addDays(new Date(), 12)), time: '15:00', place: 'Спортзал', category: 'sport' },
+]
+
+export const notifications: AppNotification[] = [
+  { id: 'n-1', kind: 'grade', title: 'Новая оценка', text: 'Веб-программирование — 92/100, лабораторная №7', createdAt: new Date(now - 40 * 60000).toISOString(), read: false },
+  { id: 'n-2', kind: 'schedule', title: 'Замена в расписании', text: 'Базы данных, ср, 4 пара — Ахметов Б.К.', createdAt: new Date(now - 3 * 3600000).toISOString(), read: false },
+  { id: 'n-3', kind: 'attendance', title: 'Отмечено опоздание', text: 'Высшая математика, 3 пара', createdAt: new Date(now - 26 * 3600000).toISOString(), read: true },
+]

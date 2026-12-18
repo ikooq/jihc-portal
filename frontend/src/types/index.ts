@@ -1,0 +1,277 @@
+/* ------------------------------------------------------------------
+ * Domain models shared by UI and services.
+ * These mirror the contract proposed in API_REQUIREMENTS.md.
+ * ------------------------------------------------------------------ */
+
+export type Role = 'student' | 'teacher' | 'admin'
+export type Locale = 'kz' | 'ru' | 'en'
+
+export interface User {
+  id: string
+  role: Role
+  firstName: string
+  lastName: string
+  middleName?: string
+  email: string
+  avatarUrl?: string
+  /** student only */
+  groupId?: string
+  groupName?: string
+  /** teacher only */
+  department?: string
+  position?: string
+}
+
+export interface Session {
+  accessToken: string
+  refreshToken?: string
+  expiresAt: string
+  user: User
+  /** true when the session was created through Demo Access */
+  isDemo: boolean
+}
+
+export interface LoginRequest {
+  email: string
+  password: string
+  remember: boolean
+}
+
+/* ---------------- Schedule ---------------- */
+
+export type LessonType = 'lecture' | 'practice' | 'lab' | 'exam'
+
+export interface Lesson {
+  id: string
+  date: string // YYYY-MM-DD
+  pair: number // 1..6
+  start: string // HH:mm
+  end: string // HH:mm
+  subjectId: string
+  subject: string
+  type: LessonType
+  teacher: string
+  room: string
+  groupId: string
+  groupName: string
+  substitution?: {
+    originalTeacher?: string
+    originalSubject?: string
+    note: string
+  }
+  cancelled?: boolean
+}
+
+/* ---------------- Grades ---------------- */
+
+export type WorkType = 'current' | 'quiz' | 'lab' | 'project' | 'midterm' | 'exam' | 'homework'
+
+export interface GradeEntry {
+  id: string
+  subjectId: string
+  date: string
+  value: number
+  maxValue: number
+  workType: WorkType
+  title: string
+  comment?: string
+  teacher: string
+}
+
+export interface SubjectGrades {
+  subjectId: string
+  subject: string
+  teacher: string
+  average: number // 0..100 scale
+  entries: GradeEntry[]
+}
+
+export interface Semester {
+  id: string
+  title: string
+  current: boolean
+}
+
+export interface GradeTrendPoint {
+  label: string
+  average: number
+}
+
+/* ---------------- Attendance ---------------- */
+
+export type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused'
+
+export interface AttendanceRecord {
+  id: string
+  date: string
+  pair: number
+  subject: string
+  teacher: string
+  status: AttendanceStatus
+  note?: string
+}
+
+export interface AttendanceSummary {
+  rate: number // 0..100
+  total: number
+  present: number
+  absent: number
+  late: number
+  excused: number
+}
+
+/* ---------------- Announcements / events ---------------- */
+
+export type AnnouncementCategory = 'important' | 'news' | 'group' | 'academic' | 'event'
+
+export interface Announcement {
+  id: string
+  title: string
+  excerpt: string
+  body: string
+  category: AnnouncementCategory
+  pinned: boolean
+  author: { name: string; position: string }
+  publishedAt: string
+  audience: string // "Все", "П-22-1" ...
+  imageUrl?: string
+}
+
+export interface CollegeEvent {
+  id: string
+  title: string
+  date: string
+  time: string
+  place: string
+  category: 'academic' | 'culture' | 'sport' | 'career'
+}
+
+export interface AppNotification {
+  id: string
+  kind: 'grade' | 'attendance' | 'schedule' | 'system'
+  title: string
+  text: string
+  createdAt: string
+  read: boolean
+}
+
+/* ---------------- Teacher ---------------- */
+
+export interface Group {
+  id: string
+  name: string
+  course: number
+  specialty: string
+  studentsCount: number
+  curator?: string
+}
+
+export interface Subject {
+  id: string
+  name: string
+  hoursPerWeek: number
+  groupIds: string[]
+}
+
+export interface Student {
+  id: string
+  fullName: string
+  groupId: string
+  email: string
+  average?: number
+  attendanceRate?: number
+}
+
+/* ---------------- Grade Sync (demo integrations) ---------------- */
+
+export type Platform = 'edupage' | 'smartnation'
+
+export interface GradeSyncParams {
+  groupId: string
+  subjectId: string
+  date: string
+  workType: WorkType
+  maxScore: number
+  title?: string
+}
+
+export interface GradeSyncRow {
+  studentId: string
+  fullName: string
+  score: number | null
+  comment: string
+}
+
+export interface GradeSyncRequest {
+  params: GradeSyncParams
+  rows: GradeSyncRow[]
+  platforms: Platform[]
+}
+
+export type PlatformSyncState = 'idle' | 'queued' | 'sending' | 'success' | 'error'
+
+export interface PlatformSyncResult {
+  platform: Platform
+  state: Exclude<PlatformSyncState, 'idle' | 'queued' | 'sending'>
+  sent: number
+  failed: number
+  message: string
+  finishedAt: string
+}
+
+export interface GradeSyncRecord {
+  id: string
+  createdAt: string
+  groupName: string
+  subjectName: string
+  workType: WorkType
+  date: string
+  studentsCount: number
+  results: PlatformSyncResult[]
+  demo: true
+}
+
+export interface IntegrationStatus {
+  platform: Platform
+  connected: boolean
+  mode: 'demo' | 'live'
+  lastSyncAt?: string
+}
+
+/* ---------------- Admin ---------------- */
+
+export interface AdminOverview {
+  students: number
+  teachers: number
+  groups: number
+  subjects: number
+  activeToday: number
+  syncsThisWeek: number
+}
+
+export interface AdminUserRow {
+  id: string
+  fullName: string
+  email: string
+  role: Role
+  group?: string
+  status: 'active' | 'invited' | 'blocked'
+  lastSeen?: string
+}
+
+/* ---------------- Common ---------------- */
+
+export interface ApiErrorBody {
+  error: {
+    code: string
+    message: string
+    details?: Record<string, string[]>
+  }
+}
+
+export interface Paginated<T> {
+  items: T[]
+  total: number
+  page: number
+  pageSize: number
+}

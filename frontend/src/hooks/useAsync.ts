@@ -1,0 +1,44 @@
+import { useCallback, useEffect, useRef, useState, type DependencyList } from 'react'
+
+export interface AsyncState<T> {
+  data: T | undefined
+  loading: boolean
+  error: Error | null
+  reload: () => void
+  setData: (updater: T | ((prev: T | undefined) => T)) => void
+}
+
+/**
+ * Minimal data-fetching hook. Pages call services through it,
+ * so swapping mocks for the real API never touches the UI.
+ */
+export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList): AsyncState<T> {
+  const [data, setDataState] = useState<T>()
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<Error | null>(null)
+  const [tick, setTick] = useState(0)
+  const fnRef = useRef(fn)
+  fnRef.current = fn
+
+  useEffect(() => {
+    let alive = true
+    setLoading(true)
+    setError(null)
+    fnRef
+      .current()
+      .then((d) => alive && setDataState(d))
+      .catch((e: unknown) => alive && setError(e instanceof Error ? e : new Error(String(e))))
+      .finally(() => alive && setLoading(false))
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [...deps, tick])
+
+  const reload = useCallback(() => setTick((t) => t + 1), [])
+  const setData = useCallback((u: T | ((prev: T | undefined) => T)) => {
+    setDataState((prev) => (typeof u === 'function' ? (u as (p: T | undefined) => T)(prev) : u))
+  }, [])
+
+  return { data, loading, error, reload, setData }
+}

@@ -1,0 +1,80 @@
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import type { LoginRequest, Role, Session, User } from '@/types'
+import { authService } from '@/services/auth.service'
+import { STORAGE_KEYS } from '@/services/config'
+import { disableDemoClock, enableDemoClock } from '@/utils/clock'
+
+interface AuthValue {
+  session: Session | null
+  user: User | null
+  login: (req: LoginRequest) => Promise<Session>
+  demoLogin: (role: Role) => Promise<Session>
+  logout: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthValue | null>(null)
+
+function readSession(): Session | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.session) ?? sessionStorage.getItem(STORAGE_KEYS.session)
+    if (!raw) return null
+    const s = JSON.parse(raw) as Session
+    return new Date(s.expiresAt).getTime() > Date.now() ? s : null
+  } catch {
+    return null
+  }
+}
+
+function persist(s: Session, remember: boolean) {
+  const raw = JSON.stringify(s)
+  localStorage.removeItem(STORAGE_KEYS.session)
+  sessionStorage.removeItem(STORAGE_KEYS.session)
+  ;(remember ? localStorage : sessionStorage).setItem(STORAGE_KEYS.session, raw)
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(readSession)
+
+  const login = useCallback(async (req: LoginRequest) => {
+    const s = await authService.login(req)
+    disableDemoClock()
+    persist(s, req.remember)
+    setSession(s)
+    return s
+  }, [])
+
+  const demoLogin = useCallback(async (role: Role) => {
+    const s = await authService.demoLogin(role)
+    enableDemoClock()
+    persist(s, false)
+    setSession(s)
+    return s
+  }, [])
+
+  const logout = useCallback(async () => {
+    await authService.logout().catch(() => undefined)
+    localStorage.removeItem(STORAGE_KEYS.session)
+    sessionStorage.removeItem(STORAGE_KEYS.session)
+    disableDemoClock()
+    setSession(null)
+  }, [])
+
+  const value = useMemo(
+    () => ({ session, user: session?.user ?? null, login, demoLogin, logout }),
+    [session, login, demoLogin, logout],
+  )
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider')
+  return ctx
+}
+
+export const homeFor: Record<Role, string> = {
+  student: '/app/student',
+  teacher: '/app/teacher',
+  admin: '/app/admin',
+}

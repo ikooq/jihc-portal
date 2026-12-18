@@ -1,0 +1,78 @@
+/*
+ * JIHC Portal — Design Tokens
+ * Every colour, radius, shadow and font used in the UI is defined here.
+ * Tailwind v4 exposes them as utilities: bg-primary, text-ink, border-line, shadow-card…
+ */
+@theme {
+  /* Brand */
+  --color-primary: #2563eb;
+  --color-bright: #3478ff;
+  --color-deep: #1747d1;
+  --color-light: #dbeafe;
+  --color-ice: #eff6ff;
+  --color-sky: #5b9cff;
+
+  /* Neutrals */
+  --color-bg: #f7f9fd;
+  --color-surface: #ffffff;
+  --color-ink: #101114;
+  --color-muted: #596273;
+  --color-faint: #7b8494; /* only for meta labels on white, AA for ≥14px medium */
+  --color-line: #e2e8f0;
+  --color-line-soft: #edf1f7;
+
+  /* Semantic */
+  --color-success: #15803d;
+  --color-success-soft: #e8f6ee;
+  --color-warning: #b45309;
+  --color-warning-soft: #fdf3e6;
+  --color-error: #dc2626;
+  --color-error-soft: #fdecec;
+
+  /* Typography */
+  --font-sans: 'Inter', 'Geist Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
+
+  /* Radii — deliberately restrained */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgb(16 17 20 / 0.04);
+  --shadow-card: 0 1px 2px rgb(16 17 20 / 0.04), 0 8px 24px -12px rgb(23 71 209 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(16 17 20 / 0.04), 0 18px 40px -18px rgb(23 71 209 / 0.28);
+  --shadow-glow: 0 10px 30px -10px rgb(37 99 235 / 0.55);
+  --shadow-pop: 0 12px 40px -8px rgb(16 17 20 / 0.18);
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 10s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-spin-slow: spin 2.4s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -14px, 0); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+:root {
+  /* Gradients (not themeable via Tailwind utilities — consumed through classes in base.css) */
+  --gradient-hero: linear-gradient(135deg, #f8faff 0%, #e6f0ff 45%, #c5dcff 100%);
+  --gradient-accent: linear-gradient(135deg, #5b9cff 0%, #2563eb 100%);
+  --gradient-text: linear-gradient(100deg, #3478ff 0%, #2563eb 45%, #1747d1 100%);
+  --gradient-glass: linear-gradient(145deg, rgb(255 255 255 / 0.85) 0%, rgb(255 255 255 / 0.45) 100%);
+
+  --header-h: 68px;
+  --sidebar-w: 256px;
+  --sidebar-w-collapsed: 76px;
+}

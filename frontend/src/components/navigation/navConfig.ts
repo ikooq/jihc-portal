@@ -1,0 +1,74 @@
+import {
+  BarChart3,
+  BookOpenCheck,
+  CalendarCheck2,
+  CalendarDays,
+  ClipboardCheck,
+  LayoutDashboard,
+  Layers,
+  Megaphone,
+  RefreshCcw,
+  Settings,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
+import type { Role } from '@/types'
+import type { Dictionary } from '@/locales/ru'
+
+export interface NavItem {
+  to: string
+  label: string
+  icon: LucideIcon
+  badge?: string
+  end?: boolean
+}
+
+export function navFor(role: Role, t: Dictionary): { main: NavItem[]; secondary: NavItem[] } {
+  const secondary: NavItem[] = [
+    { to: '/app/profile', label: t.common.profile, icon: UserRound },
+    { to: '/app/settings', label: t.common.settings, icon: Settings },
+  ]
+  if (role === 'student') {
+    return {
+      main: [
+        { to: '/app/student', label: t.nav.dashboard, icon: LayoutDashboard },
+        { to: '/app/schedule', label: t.nav.schedule, icon: CalendarDays },
+        { to: '/app/grades', label: t.nav.grades, icon: BookOpenCheck },
+        { to: '/app/attendance', label: t.nav.attendance, icon: CalendarCheck2 },
+        { to: '/app/announcements', label: t.nav.announcements, icon: Megaphone },
+      ],
+      secondary,
+    }
+  }
+  if (role === 'teacher') {
+    return {
+      main: [
+        { to: '/app/teacher', label: t.nav.dashboard, icon: LayoutDashboard },
+        { to: '/app/schedule', label: t.nav.schedule, icon: CalendarDays },
+        { to: '/app/teacher/journal', label: t.nav.journal, icon: BookOpenCheck },
+        { to: '/app/teacher/attendance', label: t.nav.attendance, icon: ClipboardCheck },
+        { to: '/app/teacher/grade-sync', label: t.nav.gradeSync, icon: RefreshCcw, badge: 'Demo' },
+        { to: '/app/announcements', label: t.nav.announcements, icon: Megaphone },
+      ],
+      secondary,
+    }
+  }
+  return {
+    main: [
+      { to: '/app/admin', label: t.nav.overview, icon: LayoutDashboard },
+      { to: '/app/admin/users', label: t.nav.users, icon: Users },
+      { to: '/app/admin/groups', label: t.nav.groups, icon: Layers },
+      { to: '/app/announcements', label: t.nav.announcements, icon: Megaphone },
+      { to: '/app/admin/analytics', label: t.nav.analytics, icon: BarChart3 },
+    ],
+    secondary,
+  }
+}
+
+/** Page title lookup for the top bar */
+export function titleFor(pathname: string, role: Role, t: Dictionary) {
+  const { main, secondary } = navFor(role, t)
+  const all = [...main, ...secondary].sort((a, b) => b.to.length - a.to.length)
+  return all.find((i) => pathname === i.to || pathname.startsWith(i.to + '/'))?.label ?? 'JIHC Portal'
+}
