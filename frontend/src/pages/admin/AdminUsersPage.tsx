@@ -67,50 +67,83 @@ export default function AdminUsersPage() {
         ) : slice.length === 0 ? (
           <EmptyState title={t.admin.noUsers} />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-[14px]">
-              <thead>
-                <tr className="border-b border-line text-left text-[12px] font-semibold tracking-wide text-faint uppercase">
-                  <th className="px-5 py-3">{t.admin.user}</th>
-                  <th className="px-3 py-3">{t.ui.role}</th>
-                  <th className="px-3 py-3">{t.common.group}</th>
-                  <th className="px-3 py-3">{t.ui.status}</th>
-                  <th className="px-5 py-3 text-right">{t.admin.lastSeen}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line-soft">
-                {slice.map((u) => (
-                  <tr key={u.id} className="transition-colors hover:bg-bg">
-                    <td className="px-5 py-3">
-                      <div className="flex items-center gap-3">
-                        <Avatar name={u.fullName} size={34} />
-                        <div className="min-w-0">
-                          <p className="truncate font-medium">{u.fullName}</p>
-                          <p className="truncate text-[12.5px] text-muted">{u.email}</p>
-                        </div>
+          <>
+            {/* phones and tablets: one card per user, everything visible without sideways scrolling */}
+            <ul className="divide-y divide-line-soft lg:hidden">
+              {slice.map((u) => (
+                <li key={u.id} className="flex items-start gap-3 px-4 py-3.5">
+                  <Avatar name={u.fullName} size={38} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-[14.5px] font-medium">{u.fullName}</p>
+                        <p className="truncate text-[12.5px] text-muted">{u.email}</p>
                       </div>
-                    </td>
-                    <td className="px-3 py-3 text-muted">{t.auth.roles[u.role][0]}</td>
-                    <td className="px-3 py-3">{u.group ?? '—'}</td>
-                    <td className="px-3 py-3"><Badge tone={statusTone[u.status]} dot>
+                      <Badge tone={statusTone[u.status]} dot>
                         {t.admin.userStatus[u.status]}
-                      </Badge></td>
-                    <td className="px-5 py-3 text-right text-[13px] text-muted">{u.lastSeen ? relativeTime(u.lastSeen, locale) : '—'}</td>
+                      </Badge>
+                    </div>
+                    <p className="mt-1.5 text-[12.5px] text-muted">
+                      {[t.auth.roles[u.role][0], u.group, u.lastSeen ? relativeTime(u.lastSeen, locale) : null].filter(Boolean).join(' · ')}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full min-w-[720px] text-[14px]">
+                <thead>
+                  <tr className="border-b border-line text-left text-[12px] font-semibold tracking-wide text-faint uppercase">
+                    <th className="px-5 py-3">{t.admin.user}</th>
+                    <th className="px-3 py-3">{t.ui.role}</th>
+                    <th className="px-3 py-3">{t.common.group}</th>
+                    <th className="px-3 py-3">{t.ui.status}</th>
+                    <th className="px-5 py-3 text-right">{t.admin.lastSeen}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-line-soft">
+                  {slice.map((u) => (
+                    <tr key={u.id} className="transition-colors hover:bg-bg">
+                      <td className="px-5 py-3">
+                        <div className="flex items-center gap-3">
+                          <Avatar name={u.fullName} size={34} />
+                          <div className="min-w-0">
+                            <p className="truncate font-medium">{u.fullName}</p>
+                            <p className="truncate text-[12.5px] text-muted">{u.email}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 text-muted">{t.auth.roles[u.role][0]}</td>
+                      <td className="px-3 py-3">{u.group ?? '—'}</td>
+                      <td className="px-3 py-3">
+                        <Badge tone={statusTone[u.status]} dot>
+                          {t.admin.userStatus[u.status]}
+                        </Badge>
+                      </td>
+                      <td className="px-5 py-3 text-right text-[13px] text-muted">{u.lastSeen ? relativeTime(u.lastSeen, locale) : '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
         <div className="flex items-center justify-between border-t border-line-soft px-5 py-3 text-[13px] text-muted">
           <span>
-            {data.length ? fmt(t.admin.range, { from: page * PAGE + 1, to: Math.min(data.length, (page + 1) * PAGE), total: data.length }) : '0'}
+            {data.length
+              ? fmt(t.admin.range, { from: page * PAGE + 1, to: Math.min(data.length, (page + 1) * PAGE), total: data.length })
+              : '0'}
           </span>
           <div className="flex gap-1">
             <IconButton label={t.ui.prev} disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="disabled:opacity-40">
               <ChevronLeft className="size-4" />
             </IconButton>
-            <IconButton label={t.ui.forward} disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)} className="disabled:opacity-40">
+            <IconButton
+              label={t.ui.forward}
+              disabled={page >= pages - 1}
+              onClick={() => setPage((p) => p + 1)}
+              className="disabled:opacity-40"
+            >
               <ChevronRight className="size-4" />
             </IconButton>
           </div>
