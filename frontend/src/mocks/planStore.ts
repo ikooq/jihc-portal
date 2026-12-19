@@ -16,3 +16,8 @@ export function dropPlanFor(bookingId: string) {
   const i = s.findIndex((p) => p.bookingId === bookingId)
   if (i >= 0) s.splice(i, 1)
 }
+
+/** a group got a new name in the new academic year */
+export function renamePlanGroup(groupId: string, name: string) {
+  for (const p of planStore()) if (p.groupId === groupId) p.groupName = name
+}

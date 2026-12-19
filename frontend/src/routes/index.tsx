@@ -4,6 +4,7 @@ import type { Role } from '@/types'
 import { homeFor, useAuth } from '@/features/auth/AuthProvider'
 import LandingPage from '@/pages/LandingPage'
 
+const AdminYearPage = lazy(() => import('@/pages/admin/AdminYearPage'))
 const LifePage = lazy(() => import('@/pages/LifePage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const AppLayout = lazy(() => import('@/layouts/AppLayout'))
@@ -89,6 +90,7 @@ export function AppRouter() {
             <Route path="admin/users" element={<RequireAuth roles={['admin']}><AdminUsersPage /></RequireAuth>} />
             <Route path="admin/groups" element={<RequireAuth roles={['admin']}><AdminGroupsPage /></RequireAuth>} />
             <Route path="admin/subjects" element={<RequireAuth roles={['admin']}><AdminSubjectsPage /></RequireAuth>} />
+            <Route path="admin/year" element={<RequireAuth roles={['admin']}><AdminYearPage /></RequireAuth>} />
             <Route path="admin/analytics" element={<RequireAuth roles={['admin']}><AdminAnalyticsPage /></RequireAuth>} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />

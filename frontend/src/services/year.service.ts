@@ -1,0 +1,100 @@
+/**
+ * Moving to a new academic year: every group goes up a course and its name follows (1F-2 → 2F-2),
+ * graduating groups go to the archive. Students keep their ids, so grades and attendance stay with them.
+ */
+import { withDemoLanguage } from '@/mocks/demoI18n'
+import type { Group, YearGroup, YearPreview, YearResult } from '@/types'
+import { api, ApiError } from './api/client'
+import { USE_MOCKS } from './config'
+import { groups } from '@/mocks/data'
+import { renameMockGroup } from './spaces.service'
+import { renamePlanGroup } from '@/mocks/planStore'
+import { localized as msg, sessionUser as me } from '@/mocks/mockSession'
+import { clockNow } from '@/utils/clock'
+import { sleep } from '@/utils'
+
+export interface YearService {
+  getPreview(): Promise<YearPreview>
+  /** the groups listed graduate; all the others move up a course */
+  applyTransition(req: { graduateGroupIds: string[] }): Promise<YearResult>
+}
+
+const httpYear: YearService = {
+  getPreview: () => api.get('/academic-year/transition'),
+  applyTransition: (req) => api.post('/academic-year/transition', req),
+}
+
+/** The academic year starts on 1 September: December 2026 is in 2026–2027 */
+export function academicYear(d: Date) {
+  const start = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1
+  return { from: `${start}–${start + 1}`, to: `${start + 1}–${start + 2}` }
+}
+
+/** 1F-2 in the next course is 2F-2 */
+export const nextGroupName = (name: string, course: number) => name.replace(/^\d+/, String(course + 1))
+
+const original = groups.map((g) => ({ ...g }))
+let doneFor: string | null = null
+let archived: { name: string; year: string }[] = []
+
+/** for tests: the demo groups as they were */
+export function resetMockYear() {
+  groups.splice(0, groups.length, ...original.map((g) => ({ ...g })))
+  doneFor = null
+  archived = []
+}
+
+const row = (g: Group): YearGroup => ({
+  groupId: g.id,
+  name: g.name,
+  specialty: g.specialty,
+  course: g.course,
+  studentsCount: g.studentsCount,
+  nextName: nextGroupName(g.name, g.course),
+  nextCourse: g.course + 1,
+})
+
+const mockYear: YearService = {
+  async getPreview() {
+    await sleep(300)
+    const y = academicYear(clockNow())
+    return { fromYear: y.from, toYear: y.to, groups: groups.map(row), done: doneFor === y.to, archived: [...archived] }
+  },
+  async applyTransition({ graduateGroupIds }) {
+    await sleep(600)
+    if (me()?.role !== 'admin') {
+      throw new ApiError(
+        403,
+        'FORBIDDEN',
+        msg('Переход делает администрация', 'Көшуді әкімшілік жасайды', 'Only the administration does this'),
+      )
+    }
+    const y = academicYear(clockNow())
+    if (doneFor === y.to) {
+      throw new ApiError(
+        409,
+        'ALREADY_DONE',
+        msg(`Переход на ${y.to} уже выполнен`, `${y.to} жылына көшу орындалған`, `The move to ${y.to} is already done`),
+      )
+    }
+    const result: YearResult = { toYear: y.to, moved: [], graduated: [] }
+    for (const g of [...groups]) {
+      if (graduateGroupIds.includes(g.id)) {
+        groups.splice(groups.indexOf(g), 1)
+        archived.push({ name: g.name, year: y.from })
+        result.graduated.push(g.name)
+      } else {
+        const to = nextGroupName(g.name, g.course)
+        result.moved.push({ from: g.name, to })
+        g.name = to
+        g.course += 1
+        renameMockGroup(g.id, to)
+        renamePlanGroup(g.id, to)
+      }
+    }
+    doneFor = y.to
+    return result
+  },
+}
+
+export const yearService: YearService = USE_MOCKS ? withDemoLanguage(mockYear) : httpYear

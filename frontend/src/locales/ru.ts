@@ -51,6 +51,7 @@ const ru = {
     activities: 'Активити',
     tutor: 'Мои группы',
     life: 'JIHC Life',
+    year: 'Учебный год',
     users: 'Пользователи',
     analytics: 'Аналитика',
     overview: 'Обзор системы',

@@ -198,6 +198,15 @@ const mockSpaces: SpacesService = {
   },
 }
 
+/** mock only: a group got a new name in the new academic year */
+export function renameMockGroup(groupId: string, name: string) {
+  for (const b of bookings()) {
+    const i = b.groupIds.indexOf(groupId)
+    if (i >= 0) b.groupNames[i] = name
+    if (b.guest?.groupId === groupId) b.guest.groupName = name
+  }
+}
+
 /** mock only: the booking behind a plan item, to tell a joint booking */
 export const findMockBooking = (id: string) => bookings().find((b) => b.id === id)
 

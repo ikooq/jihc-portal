@@ -51,6 +51,7 @@ const kz: Dictionary = {
     activities: 'Белсенділік',
     tutor: 'Менің топтарым',
     life: 'JIHC Life',
+    year: 'Оқу жылы',
     users: 'Пайдаланушылар',
     analytics: 'Аналитика',
     overview: 'Жүйеге шолу',

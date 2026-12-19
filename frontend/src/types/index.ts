@@ -423,3 +423,34 @@ export interface LifePost {
 }
 
 export type LifePostInput = Pick<LifePost, 'title' | 'text' | 'category' | 'instagramUrl'>
+
+/* ---------------- New academic year ---------------- */
+
+/** One group before and after the transition */
+export interface YearGroup {
+  groupId: string
+  name: string
+  specialty: string
+  course: number
+  studentsCount: number
+  /** 1F-2 becomes 2F-2: the first digit is the course */
+  nextName: string
+  nextCourse: number
+}
+
+export interface YearPreview {
+  /** 2026–2027 */
+  fromYear: string
+  toYear: string
+  groups: YearGroup[]
+  /** the transition to toYear was already made */
+  done: boolean
+  /** groups that graduated in earlier transitions */
+  archived: { name: string; year: string }[]
+}
+
+export interface YearResult {
+  toYear: string
+  moved: { from: string; to: string }[]
+  graduated: string[]
+}

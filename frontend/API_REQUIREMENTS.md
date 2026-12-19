@@ -254,6 +254,23 @@ Types `LifePost`, `LifePostInput` are in `src/types/index.ts`.
   The portal does not pull posts from Instagram: there is no official integration, so a story only links to its post.
 - Title at least 5 characters, text at least 20 (422).
 
-## 12. Out of scope (do not build for this frontend)
+## 12. New academic year
+
+Types `YearPreview`, `YearGroup`, `YearResult` are in `src/types/index.ts`. Administration only (403 otherwise).
+
+| Method | Path | Body / query | Returns |
+| --- | --- | --- | --- |
+| GET | `/academic-year/transition` | – | `YearPreview`: current and next year, groups with their next name and course, archive |
+| POST | `/academic-year/transition` | `{ graduateGroupIds: string[] }` | `YearResult` |
+
+- The academic year starts on 1 September (December 2026 is in 2026–2027, the next is 2027–2028).
+- Every group not listed in `graduateGroupIds` gets `course + 1` and its name follows: the first digit is the
+  course (1F-2 → 2F-2). The group keeps its id, so students, grades and attendance stay with it.
+- Listed groups graduate: they leave the active list and go to the archive with the year.
+- Once per academic year (409 `ALREADY_DONE`). Bookings and the activity plan show the new names.
+- The admin chooses who graduates: the final course per specialty is not fixed in the frontend.
+  First-year groups are created separately after enrolment.
+
+## 13. Out of scope (do not build for this frontend)
 
 Meal coupons, QR coupons, electronic queue, calling groups to lunch, clubs.
