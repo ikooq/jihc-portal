@@ -49,6 +49,7 @@ const ru = {
     subjects: 'Дисциплины',
     spaces: 'Помещения',
     activities: 'Активити',
+    tutor: 'Мои группы',
     users: 'Пользователи',
     analytics: 'Аналитика',
     overview: 'Обзор системы',

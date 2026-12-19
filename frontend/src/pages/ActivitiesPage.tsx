@@ -1,22 +1,6 @@
 import { useState } from 'react'
-import {
-  AlertTriangle,
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Clapperboard,
-  CupSoda,
-  Flame,
-  Goal,
-  MapPin,
-  Palette,
-  Plus,
-  Shapes,
-  Sofa,
-  Star,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { AlertTriangle, ChevronLeft, ChevronRight, MapPin, Plus, Trash2 } from 'lucide-react'
 import type { ActivityKind, ActivityPlace, Booking, Group, GroupBusy, PlannedActivity, Space } from '@/types'
 import { useAsync } from '@/hooks/useAsync'
 import { useNow } from '@/hooks/useNow'
@@ -26,6 +10,7 @@ import { teacherService } from '@/services/teacher.service'
 import { adminService } from '@/services/admin.service'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { bookingTimes } from '@/features/spaces/SpaceParts'
+import { activityLook as look } from '@/features/activities/activityLook'
 import { Card } from '@/components/ui/Card'
 import { Button, IconButton } from '@/components/ui/Button'
 import { Field, Input, Select } from '@/components/ui/Input'
@@ -39,18 +24,6 @@ import { findConflicts, overlaps } from '@/utils/conflicts'
 import { clockNow } from '@/utils/clock'
 
 const ACTIVITIES: ActivityKind[] = ['cinema', 'tea', 'drawing', 'study', 'free', 'crafts', 'football', 'bbq', 'other']
-
-const look: Record<ActivityKind, { icon: LucideIcon; tone: string }> = {
-  cinema: { icon: Clapperboard, tone: 'bg-[#e8e6ff] text-[#5b4fd6]' },
-  tea: { icon: CupSoda, tone: 'bg-[#f3e9de] text-[#8a5a35]' },
-  drawing: { icon: Palette, tone: 'bg-[#ffe6ef] text-[#c2416f]' },
-  study: { icon: BookOpen, tone: 'bg-[#e3edff] text-primary' },
-  free: { icon: Sofa, tone: 'bg-[#e6f4ee] text-success' },
-  crafts: { icon: Shapes, tone: 'bg-[#fff1d9] text-[#a76200]' },
-  football: { icon: Goal, tone: 'bg-[#dcf3e5] text-[#18794e]' },
-  bbq: { icon: Flame, tone: 'bg-[#ffe7da] text-[#d9622b]' },
-  other: { icon: Star, tone: 'bg-[#eef1f6] text-muted' },
-}
 
 /** a sensible space for the activity, if the tutor can book it */
 const spaceFor = (a: ActivityKind, list: Space[]) =>
@@ -75,7 +48,8 @@ export default function ActivitiesPage() {
   const today = toISODate(now)
 
   const [weekStart, setWeekStart] = useState(() => startOfWeek(clockNow()))
-  const [picked, setPicked] = useState<string | null>(null)
+  const [params] = useSearchParams()
+  const [picked, setPicked] = useState<string | null>(() => params.get('group'))
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)

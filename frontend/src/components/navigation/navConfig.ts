@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   DoorOpen,
   Sparkles,
+  HeartHandshake,
   LayoutDashboard,
   Layers,
   Megaphone,
@@ -50,6 +51,7 @@ export function navFor(role: Role, t: Dictionary): { main: NavItem[]; secondary:
     return {
       main: [
         { to: '/app/teacher', label: t.nav.dashboard, icon: LayoutDashboard },
+        { to: '/app/tutor', label: t.nav.tutor, icon: HeartHandshake },
         { to: '/app/schedule', label: t.nav.schedule, icon: CalendarDays },
         { to: '/app/teacher/journal', label: t.nav.journal, icon: BookOpenCheck },
         { to: '/app/teacher/attendance', label: t.nav.attendance, icon: ClipboardCheck },

@@ -49,6 +49,7 @@ const kz: Dictionary = {
     subjects: 'Пәндер',
     spaces: 'Орындар',
     activities: 'Белсенділік',
+    tutor: 'Менің топтарым',
     users: 'Пайдаланушылар',
     analytics: 'Аналитика',
     overview: 'Жүйеге шолу',

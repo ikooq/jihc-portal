@@ -49,6 +49,7 @@ const en: Dictionary = {
     subjects: 'Subjects',
     spaces: 'Spaces',
     activities: 'Activities',
+    tutor: 'My groups',
     users: 'Users',
     analytics: 'Analytics',
     overview: 'System overview',
