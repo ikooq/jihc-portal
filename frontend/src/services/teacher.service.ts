@@ -1,3 +1,4 @@
+import { withDemoLanguage } from '@/mocks/demoI18n'
 import type { AttendanceMarkRequest, Group, JournalData, Student, Subject } from '@/types'
 import { api } from './api/client'
 import { USE_MOCKS } from './config'
@@ -73,4 +74,4 @@ const mockTeacher: TeacherService = {
   },
 }
 
-export const teacherService: TeacherService = USE_MOCKS ? mockTeacher : httpTeacher
+export const teacherService: TeacherService = USE_MOCKS ? withDemoLanguage(mockTeacher) : httpTeacher

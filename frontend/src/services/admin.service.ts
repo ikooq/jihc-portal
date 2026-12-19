@@ -1,3 +1,4 @@
+import { withDemoLanguage } from '@/mocks/demoI18n'
 import type { AdminOverview, AdminUserRow, Group, Role, Subject } from '@/types'
 import { api } from './api/client'
 import { USE_MOCKS } from './config'
@@ -102,4 +103,4 @@ const mockAdmin: AdminService = {
   },
 }
 
-export const adminService: AdminService = USE_MOCKS ? mockAdmin : httpAdmin
+export const adminService: AdminService = USE_MOCKS ? withDemoLanguage(mockAdmin) : httpAdmin

@@ -3,6 +3,7 @@
  * A tutor plans each evening of the group: in the etude classroom, or in a space,
  * in which case the booking is made together with the plan.
  */
+import { withDemoLanguage } from '@/mocks/demoI18n'
 import type { Booking, PlanInput, PlannedActivity } from '@/types'
 import { api, ApiError } from './api/client'
 import { USE_MOCKS } from './config'
@@ -187,4 +188,4 @@ const mockActivities: ActivitiesService = {
   },
 }
 
-export const activitiesService: ActivitiesService = USE_MOCKS ? mockActivities : httpActivities
+export const activitiesService: ActivitiesService = USE_MOCKS ? withDemoLanguage(mockActivities) : httpActivities

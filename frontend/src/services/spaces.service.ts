@@ -3,6 +3,7 @@
  * Who sees which dormitory is decided by the backend from the signed-in user;
  * the mock only imitates that rule with the demo session.
  */
+import { withDemoLanguage } from '@/mocks/demoI18n'
 import type { Booking, BookingInput, Gender, GroupBusy, Role, Space } from '@/types'
 import { api, ApiError } from './api/client'
 import { USE_MOCKS, currentLocale } from './config'
@@ -220,4 +221,4 @@ export function validateBooking(b: Pick<BookingInput, 'date' | 'start' | 'end' |
   return null
 }
 
-export const spacesService: SpacesService = USE_MOCKS ? mockSpaces : httpSpaces
+export const spacesService: SpacesService = USE_MOCKS ? withDemoLanguage(mockSpaces) : httpSpaces

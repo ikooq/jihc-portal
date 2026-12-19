@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DependencyList } from 'react'
+import { useLocaleKey } from '@/locales'
 
 export interface AsyncState<T> {
   data: T | undefined
@@ -11,12 +12,14 @@ export interface AsyncState<T> {
 /**
  * Minimal data-fetching hook. Pages call services through it,
  * so swapping mocks for the real API never touches the UI.
+ * Data is fetched again when the language changes: the API answers in the user's language.
  */
 export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList): AsyncState<T> {
   const [data, setDataState] = useState<T>()
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
   const [tick, setTick] = useState(0)
+  const locale = useLocaleKey()
   const fnRef = useRef(fn)
   useLayoutEffect(() => {
     fnRef.current = fn
@@ -37,7 +40,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList): AsyncSt
       alive = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, tick])
+  }, [...deps, tick, locale])
 
   const reload = useCallback(() => setTick((t) => t + 1), [])
   const setData = useCallback((u: T | ((prev: T | undefined) => T)) => {

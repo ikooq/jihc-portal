@@ -5,6 +5,7 @@
  * sends data anywhere and never asks for third-party credentials.
  * The HTTP implementation expects the backend to own the real connectors.
  */
+import { withDemoLanguage } from '@/mocks/demoI18n'
 import type {
   GradeSyncRecord,
   GradeSyncRequest,
@@ -144,7 +145,7 @@ const mockIntegrations: IntegrationsService = {
   },
 }
 
-export const integrationsService: IntegrationsService = USE_MOCKS ? mockIntegrations : httpIntegrations
+export const integrationsService: IntegrationsService = USE_MOCKS ? withDemoLanguage(mockIntegrations) : httpIntegrations
 
 export const platformLabel = label
 

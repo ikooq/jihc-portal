@@ -1,6 +1,7 @@
 /**
  * Announcements, events and notifications.
  */
+import { withDemoLanguage } from '@/mocks/demoI18n'
 import type { Announcement, AnnouncementCategory, AppNotification, CollegeEvent } from '@/types'
 import { api } from './api/client'
 import { USE_MOCKS } from './config'
@@ -72,4 +73,4 @@ const mockContent: ContentService = {
   },
 }
 
-export const contentService: ContentService = USE_MOCKS ? mockContent : httpContent
+export const contentService: ContentService = USE_MOCKS ? withDemoLanguage(mockContent) : httpContent

@@ -3,6 +3,8 @@ import type { LoginRequest, Role, Session, User } from '@/types'
 import { authService } from '@/services/auth.service'
 import { STORAGE_KEYS } from '@/services/config'
 import { disableDemoClock, enableDemoClock } from '@/utils/clock'
+import { useLocaleKey } from '@/locales'
+import { localizeDemo } from '@/mocks/demoI18n'
 
 interface AuthValue {
   session: Session | null
@@ -59,10 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null)
   }, [])
 
-  const value = useMemo(
-    () => ({ session, user: session?.user ?? null, login, demoLogin, logout }),
-    [session, login, demoLogin, logout],
-  )
+  // a demo profile follows the language (Latin letters in English); a real one is shown as the backend sends it
+  const locale = useLocaleKey()
+  const user = useMemo(() => (session?.isDemo && locale ? localizeDemo(session.user) : (session?.user ?? null)), [session, locale])
+
+  const value = useMemo(() => ({ session, user, login, demoLogin, logout }), [session, user, login, demoLogin, logout])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

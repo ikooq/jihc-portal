@@ -45,3 +45,9 @@ export function useI18n() {
   if (!ctx) throw new Error('useI18n must be used inside I18nProvider')
   return ctx
 }
+
+/** The language, or undefined outside the provider; data hooks refetch when it changes */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useLocaleKey() {
+  return useContext(I18nContext)?.locale
+}

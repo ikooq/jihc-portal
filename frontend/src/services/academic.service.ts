@@ -1,6 +1,7 @@
 /**
  * Schedule, grades, attendance — student & teacher academic data.
  */
+import { withDemoLanguage } from '@/mocks/demoI18n'
 import type {
   AttendanceRecord,
   AttendanceSummary,
@@ -97,4 +98,4 @@ const mockAcademic: AcademicService = {
   },
 }
 
-export const academicService: AcademicService = USE_MOCKS ? mockAcademic : httpAcademic
+export const academicService: AcademicService = USE_MOCKS ? withDemoLanguage(mockAcademic) : httpAcademic

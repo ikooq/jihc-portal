@@ -1,3 +1,4 @@
+import { localizeDemo } from '@/mocks/demoI18n'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'motion/react'
@@ -43,7 +44,14 @@ function ForgotPassword({ open, onClose }: { open: boolean; onClose: () => void 
           }}
         >
           <Field label={t.auth.email} htmlFor="reset-email">
-            <Input id="reset-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} icon={<Mail />} placeholder="name@jihc.kz" />
+            <Input
+              id="reset-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              icon={<Mail />}
+              placeholder="name@jihc.kz"
+            />
           </Field>
           <Button type="submit" className="w-full" loading={state === 'sending'}>
             {t.auth.resetSend}
@@ -66,7 +74,11 @@ export default function LoginPage() {
   if (user) return <Navigate to={homeFor[user.role]} replace />
 
   const go = (s: Session) => {
-    toast({ kind: 'success', title: `${t.auth.welcome}, ${s.user.firstName}!`, text: s.isDemo ? t.common.demoMode : undefined })
+    toast({
+      kind: 'success',
+      title: `${t.auth.welcome}, ${(s.isDemo ? localizeDemo(s.user) : s.user).firstName}!`,
+      text: s.isDemo ? t.common.demoMode : undefined,
+    })
     const from = (location.state as { from?: string } | null)?.from
     navigate(from && from.startsWith('/app') ? from : homeFor[s.user.role], { replace: true })
   }
