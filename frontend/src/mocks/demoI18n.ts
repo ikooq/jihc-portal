@@ -149,6 +149,27 @@ const DICT: Record<string, Pair> = {
   'Каждый приносит что-то к чаю': ['Әркім шайға бірдеңе әкеледі', 'Everyone brings something for tea'],
   'Подготовка к контрольной по алгоритмам': ['Алгоритмдер бойынша бақылау жұмысына дайындық', 'Getting ready for the algorithms test'],
   'Снэки берём с собой': ['Снектерді өзімізбен аламыз', 'Bring your own snacks'],
+  // JIHC Life
+  'Готовимся к новогоднему концерту': ['Жаңа жылдық концертке дайындалып жатырмыз', 'Getting ready for the New Year concert'],
+  'Репетиции идут в актовом зале. Кто хочет выступить с номером, подойдите к организаторам концерта.': [
+    'Дайындық мәжіліс залында өтіп жатыр. Нөмірмен өнер көрсеткісі келетіндер концерт ұйымдастырушыларына келіңіз.',
+    'Rehearsals are on in the assembly hall. If you want to perform, talk to the concert organisers.',
+  ],
+  'Турнир по волейболу: запись команд': ['Волейболдан турнир: командаларды тіркеу', 'Volleyball tournament: team sign-up'],
+  'Команды групп записываются у своих тьюторов. Игры пройдут в спортзале.': [
+    'Топ командалары өз тьюторларында тіркеледі. Ойындар спортзалда өтеді.',
+    'Group teams sign up with their tutors. The games will be in the gym.',
+  ],
+  'Кинотайм по вечерам': ['Кешкі кинотайм', 'Movie nights'],
+  'Тьюторы планируют вечерние кинопросмотры для своих групп. Когда и где — смотрите в разделе «Активити».': [
+    'Тьюторлар өз топтарына кешкі кино көруді жоспарлайды. Қашан және қайда екенін «Белсенділік» бөлімінен қараңыз.',
+    'Tutors plan movie evenings for their groups. See when and where in the Activities section.',
+  ],
+  'Читальный зал снова открыт': ['Оқу залы қайта ашылды', 'The reading room is open again'],
+  'После ремонта в читальном зале 40 рабочих мест, розетки у каждого стола и тихая зона.': [
+    'Жөндеуден кейін оқу залында 40 жұмыс орны, әр үстелде розетка және тыныш аймақ бар.',
+    'After repairs the reading room has 40 seats, a socket at every desk and a quiet zone.',
+  ],
 }
 
 /** Strings with a number inside */
@@ -175,6 +196,7 @@ const NAME_KEYS = new Set([
   'tutor',
   'curator',
   'studentName',
+  'author',
 ])
 
 const LATIN: Record<string, string> = {

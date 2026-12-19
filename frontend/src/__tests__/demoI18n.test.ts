@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { announcements, buildLessons, events, groups, notifications, studentSubjects, subjects } from '@/mocks/data'
 import { spaces } from '@/mocks/spaces'
 import { seedPlan } from '@/mocks/activities'
+import { seedLife } from '@/mocks/life'
 import { buildAttendance, buildStudentGrades } from '@/services/mock/grades.mock'
 import { localizeDemo, toLatin, translateDemo } from '@/mocks/demoI18n'
 import { STORAGE_KEYS } from '@/services/config'
@@ -19,6 +20,7 @@ const demo = () => ({
   notifications,
   spaces,
   plan: seedPlan(),
+  life: seedLife(),
   lessons: buildLessons('student', new Date(2026, 11, 14), 7),
   teacherLessons: buildLessons('teacher', new Date(2026, 11, 14), 7),
   grades: buildStudentGrades('sem-1'),

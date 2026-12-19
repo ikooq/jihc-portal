@@ -50,6 +50,7 @@ const en: Dictionary = {
     spaces: 'Spaces',
     activities: 'Activities',
     tutor: 'My groups',
+    life: 'JIHC Life',
     users: 'Users',
     analytics: 'Analytics',
     overview: 'System overview',

@@ -50,6 +50,7 @@ const ru = {
     spaces: 'Помещения',
     activities: 'Активити',
     tutor: 'Мои группы',
+    life: 'JIHC Life',
     users: 'Пользователи',
     analytics: 'Аналитика',
     overview: 'Обзор системы',

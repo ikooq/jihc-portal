@@ -50,6 +50,7 @@ const kz: Dictionary = {
     spaces: 'Орындар',
     activities: 'Белсенділік',
     tutor: 'Менің топтарым',
+    life: 'JIHC Life',
     users: 'Пайдаланушылар',
     analytics: 'Аналитика',
     overview: 'Жүйеге шолу',

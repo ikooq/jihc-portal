@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BookOpenCheck,
+  Camera,
   CalendarCheck2,
   CalendarDays,
   ClipboardCheck,
@@ -43,6 +44,7 @@ export function navFor(role: Role, t: Dictionary): { main: NavItem[]; secondary:
         { to: '/app/activities', label: t.nav.activities, icon: Sparkles },
         { to: '/app/spaces', label: t.nav.spaces, icon: DoorOpen },
         { to: '/app/announcements', label: t.nav.announcements, icon: Megaphone },
+        { to: '/app/life', label: t.nav.life, icon: Camera },
       ],
       secondary,
     }
@@ -59,6 +61,7 @@ export function navFor(role: Role, t: Dictionary): { main: NavItem[]; secondary:
         { to: '/app/activities', label: t.nav.activities, icon: Sparkles },
         { to: '/app/spaces', label: t.nav.spaces, icon: DoorOpen },
         { to: '/app/announcements', label: t.nav.announcements, icon: Megaphone },
+        { to: '/app/life', label: t.nav.life, icon: Camera },
       ],
       secondary,
     }
@@ -72,6 +75,7 @@ export function navFor(role: Role, t: Dictionary): { main: NavItem[]; secondary:
       { to: '/app/activities', label: t.nav.activities, icon: Sparkles },
       { to: '/app/spaces', label: t.nav.spaces, icon: DoorOpen },
       { to: '/app/announcements', label: t.nav.announcements, icon: Megaphone },
+      { to: '/app/life', label: t.nav.life, icon: Camera },
       { to: '/app/admin/analytics', label: t.nav.analytics, icon: BarChart3 },
     ],
     secondary,

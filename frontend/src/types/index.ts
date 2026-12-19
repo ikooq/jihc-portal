@@ -405,3 +405,21 @@ export interface PlannedActivity {
 }
 
 export type PlanInput = Pick<PlannedActivity, 'groupId' | 'date' | 'start' | 'end' | 'activity' | 'place' | 'spaceId' | 'note'>
+
+/* ---------------- JIHC Life ---------------- */
+
+export type LifeCategory = 'events' | 'sport' | 'culture' | 'study' | 'dorm'
+
+/** A story about college life; the photos and videos live in Instagram @jihc.life */
+export interface LifePost {
+  id: string
+  title: string
+  text: string
+  category: LifeCategory
+  publishedAt: string
+  author: string
+  /** the post in @jihc.life this story is about, if there is one */
+  instagramUrl?: string
+}
+
+export type LifePostInput = Pick<LifePost, 'title' | 'text' | 'category' | 'instagramUrl'>

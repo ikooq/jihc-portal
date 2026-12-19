@@ -238,6 +238,22 @@ in the etude classroom, or in a space. Types `PlannedActivity`, `PlanInput` are 
 - A booking of the group in the other dormitory is returned without `spaceId` and without the author:
   the user sees that the evening is busy, not the room.
 
-## 11. Out of scope (do not build for this frontend)
+## 11. JIHC Life
+
+Stories about college life, linked with the college Instagram [@jihc.life](https://www.instagram.com/jihc.life/).
+Types `LifePost`, `LifePostInput` are in `src/types/index.ts`.
+
+| Method | Path | Body / query | Returns |
+| --- | --- | --- | --- |
+| GET | `/life/posts` | `category` (optional: events, sport, culture, study, dorm) | `LifePost[]`, newest first |
+| POST | `/life/posts` | `LifePostInput` | `LifePost` |
+| DELETE | `/life/posts/:id` | – | 204 |
+
+- Everyone signed in reads; only the administration publishes and deletes (403 otherwise).
+- `instagramUrl` is optional and must be an `https://instagram.com/p/…`, `/reel/…` or `/jihc.life/` link (422 otherwise).
+  The portal does not pull posts from Instagram: there is no official integration, so a story only links to its post.
+- Title at least 5 characters, text at least 20 (422).
+
+## 12. Out of scope (do not build for this frontend)
 
 Meal coupons, QR coupons, electronic queue, calling groups to lunch, clubs.

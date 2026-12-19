@@ -4,6 +4,7 @@ import type { Role } from '@/types'
 import { homeFor, useAuth } from '@/features/auth/AuthProvider'
 import LandingPage from '@/pages/LandingPage'
 
+const LifePage = lazy(() => import('@/pages/LifePage'))
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
 const AppLayout = lazy(() => import('@/layouts/AppLayout'))
 const StudentDashboard = lazy(() => import('@/pages/student/StudentDashboard'))
@@ -74,6 +75,7 @@ export function AppRouter() {
             <Route path="announcements" element={<AnnouncementsPage />} />
             <Route path="spaces" element={<SpacesPage />} />
             <Route path="activities" element={<ActivitiesPage />} />
+            <Route path="life" element={<LifePage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="settings" element={<SettingsPage />} />
             {/* teacher */}
