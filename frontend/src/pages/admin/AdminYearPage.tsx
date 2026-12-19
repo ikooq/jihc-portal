@@ -16,29 +16,22 @@ export default function AdminYearPage() {
   const { t } = useI18n()
   const toast = useToast()
   const preview = useAsync(() => yearService.getPreview(), [])
-  const [graduates, setGraduates] = useState<string[]>([])
   const [asking, setAsking] = useState(false)
   const [saving, setSaving] = useState(false)
   const [result, setResult] = useState<YearResult | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const p = preview.data
-  const toggle = (id: string) => setGraduates((g) => (g.includes(id) ? g.filter((x) => x !== id) : [...g, id]))
-  const names = (ids: string[]) =>
-    p?.groups
-      .filter((g) => ids.includes(g.groupId))
-      .map((g) => g.name)
-      .join(', ') || t.year.none
-  const moving = p?.groups.filter((g) => !graduates.includes(g.groupId)) ?? []
+  const moving = p?.groups.filter((g) => !g.graduates) ?? []
+  const leaving = p?.groups.filter((g) => g.graduates) ?? []
 
   const apply = async () => {
     setSaving(true)
     setError(null)
     try {
-      const r = await yearService.applyTransition({ graduateGroupIds: graduates })
+      const r = await yearService.applyTransition()
       setResult(r)
       setAsking(false)
-      setGraduates([])
       toast({ kind: 'success', title: fmt(t.year.doneTitle, { year: r.toYear }) })
       preview.reload()
     } catch (e) {
@@ -83,19 +76,17 @@ export default function AdminYearPage() {
         <Card>
           <CardHeader title={t.nav.groups} subtitle={t.year.graduatesHint} icon={<GraduationCap />} />
           <div className="overflow-x-auto px-5 pb-5">
-            <table className="w-full min-w-[560px] text-left text-[14px]">
+            <table className="w-full min-w-[480px] text-left text-[14px]">
               <thead className="text-[12.5px] text-muted">
                 <tr className="border-b border-line">
                   <th className="py-2.5 pr-3 font-medium">{t.year.group}</th>
                   <th className="py-2.5 pr-3 font-medium">{t.year.specialty}</th>
                   <th className="py-2.5 pr-3 font-medium">{t.year.next}</th>
-                  <th className="py-2.5 pr-3 font-medium tabular">{t.year.students}</th>
-                  <th className="py-2.5 font-medium">{t.year.graduates}</th>
+                  <th className="py-2.5 font-medium tabular">{t.year.students}</th>
                 </tr>
               </thead>
               <tbody>
                 {p.groups.map((g) => {
-                  const out = graduates.includes(g.groupId)
                   return (
                     <tr key={g.groupId} className="border-b border-line-soft last:border-0">
                       <td className="py-3 pr-3">
@@ -104,7 +95,7 @@ export default function AdminYearPage() {
                       </td>
                       <td className="py-3 pr-3 text-muted">{g.specialty}</td>
                       <td className="py-3 pr-3">
-                        {out ? (
+                        {g.graduates ? (
                           <Badge tone="warning">
                             <Archive className="mr-1 inline size-3.5" />
                             {t.year.archive}
@@ -117,16 +108,7 @@ export default function AdminYearPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-3 pr-3 tabular">{g.studentsCount}</td>
-                      <td className="py-3">
-                        <input
-                          type="checkbox"
-                          className="size-[18px] cursor-pointer accent-[var(--color-primary,#2563eb)]"
-                          checked={out}
-                          onChange={() => toggle(g.groupId)}
-                          aria-label={`${t.year.graduates} ${g.name}`}
-                        />
-                      </td>
+                      <td className="py-3 tabular">{g.studentsCount}</td>
                     </tr>
                   )
                 })}
@@ -178,7 +160,7 @@ export default function AdminYearPage() {
         title={fmt(t.year.confirmTitle, { year: p.toYear })}
         description={fmt(t.year.confirmText, {
           moved: moving.map((g) => `${g.name} → ${g.nextName}`).join(', ') || t.year.none,
-          graduated: names(graduates),
+          graduated: leaving.map((g) => g.name).join(', ') || t.year.none,
         })}
         footer={
           <>

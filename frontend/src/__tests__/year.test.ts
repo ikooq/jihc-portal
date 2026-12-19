@@ -37,26 +37,31 @@ describe('new academic year', () => {
     expect(academicYear(new Date(2027, 7, 31))).toEqual({ from: '2026–2027', to: '2027–2028' })
     expect(academicYear(new Date(2027, 8, 1))).toEqual({ from: '2027–2028', to: '2028–2029' })
     expect(nextGroupName('1F-2', 1)).toBe('2F-2')
-    expect(nextGroupName('3D-1', 3)).toBe('4D-1')
   })
 
-  it('groups move up, graduates go to the archive, students keep their group id', async () => {
+  it('groups move up, the third course graduates to the archive, students keep their group id', async () => {
     signIn('admin')
     const preview = await run(yearService.getPreview())
-    expect(preview.groups.find((g) => g.name === '1F-2')).toMatchObject({ nextName: '2F-2', nextCourse: 2 })
-    const r = await run(yearService.applyTransition({ graduateGroupIds: ['g-p221'] }))
-    expect(r.graduated).toEqual(['3F-1'])
+    expect(preview.groups.find((g) => g.name === '1F-2')).toMatchObject({ nextName: '2F-2', nextCourse: 2, graduates: false })
+    expect(preview.groups.find((g) => g.name === '3F-1')).toMatchObject({ graduates: true, nextCourse: 3 })
+    const r = await run(yearService.applyTransition())
+    expect(r.graduated).toEqual(['3F-1', '3F-2'])
+    expect(r.moved).toContainEqual({ from: '2D-1', to: '3D-1' })
+    expect(groups.every((g) => g.course <= 3)).toBe(true)
     expect(r.moved).toContainEqual({ from: '1F-2', to: '2F-2' })
     expect(groups.find((g) => g.id === 'g-vt241')).toMatchObject({ name: '2F-2', course: 2 })
     expect(groups.some((g) => g.id === 'g-p221')).toBe(false)
     const after = await run(yearService.getPreview())
     expect(after.done).toBe(true)
-    expect(after.archived).toEqual([{ name: '3F-1', year: '2026–2027' }])
+    expect(after.archived).toEqual([
+      { name: '3F-1', year: '2026–2027' },
+      { name: '3F-2', year: '2026–2027' },
+    ])
   })
 
   it('bookings and the plan show the new names', async () => {
     signIn('admin')
-    await run(yearService.applyTransition({ graduateGroupIds: [] }))
+    await run(yearService.applyTransition())
     const week = { from: '2026-12-14', to: '2026-12-20' }
     const names = (await run(spacesService.getBookings(week))).flatMap((b) => b.groupNames)
     expect(names).toContain('2F-2')
@@ -67,9 +72,9 @@ describe('new academic year', () => {
 
   it('only once a year and only by the administration', async () => {
     signIn('teacher')
-    await expect(run(yearService.applyTransition({ graduateGroupIds: [] }))).rejects.toMatchObject({ status: 403 })
+    await expect(run(yearService.applyTransition())).rejects.toMatchObject({ status: 403 })
     signIn('admin')
-    await run(yearService.applyTransition({ graduateGroupIds: [] }))
-    await expect(run(yearService.applyTransition({ graduateGroupIds: [] }))).rejects.toMatchObject({ status: 409 })
+    await run(yearService.applyTransition())
+    await expect(run(yearService.applyTransition())).rejects.toMatchObject({ status: 409 })
   })
 })

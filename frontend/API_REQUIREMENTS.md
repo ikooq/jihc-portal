@@ -267,15 +267,15 @@ Types `YearPreview`, `YearGroup`, `YearResult` are in `src/types/index.ts`. Admi
 | Method | Path | Body / query | Returns |
 | --- | --- | --- | --- |
 | GET | `/academic-year/transition` | – | `YearPreview`: current and next year, groups with their next name and course, archive |
-| POST | `/academic-year/transition` | `{ graduateGroupIds: string[] }` | `YearResult` |
+| POST | `/academic-year/transition` | `{}` | `YearResult` |
 
 - The academic year starts on 1 September (December 2026 is in 2026–2027, the next is 2027–2028).
-- Every group not listed in `graduateGroupIds` gets `course + 1` and its name follows: the first digit is the
+- Studies last three courses (confirmed by the college). Every group below the 3rd course gets `course + 1` and its name follows: the first digit is the
   course (1F-2 → 2F-2). The group keeps its id, so students, grades and attendance stay with it.
-- Listed groups graduate: they leave the active list and go to the archive with the year.
+- 3rd-course groups graduate: they leave the active list and go to the archive with the year. There is no 4th course.
+  `YearGroup.graduates` is true for them.
 - Once per academic year (409 `ALREADY_DONE`). Bookings and the activity plan show the new names.
-- The admin chooses who graduates: the final course per specialty is not fixed in the frontend.
-  First-year groups are created separately after enrolment.
+- First-year groups are created separately after enrolment.
 
 ## 13. Out of scope (do not build for this frontend)
 

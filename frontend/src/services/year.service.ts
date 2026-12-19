@@ -1,6 +1,6 @@
 /**
- * Moving to a new academic year: every group goes up a course and its name follows (1F-2 → 2F-2),
- * graduating groups go to the archive. Students keep their ids, so grades and attendance stay with them.
+ * Moving to a new academic year: every group goes up a course and its name follows (1F-2 → 2F-2).
+ * Students study three courses: groups in the third course graduate and go to the archive. Students keep their ids, so grades and attendance stay with them.
  */
 import { withDemoLanguage } from '@/mocks/demoI18n'
 import type { Group, YearGroup, YearPreview, YearResult } from '@/types'
@@ -15,13 +15,13 @@ import { sleep } from '@/utils'
 
 export interface YearService {
   getPreview(): Promise<YearPreview>
-  /** the groups listed graduate; all the others move up a course */
-  applyTransition(req: { graduateGroupIds: string[] }): Promise<YearResult>
+  /** third-course groups graduate; all the others move up a course */
+  applyTransition(): Promise<YearResult>
 }
 
 const httpYear: YearService = {
   getPreview: () => api.get('/academic-year/transition'),
-  applyTransition: (req) => api.post('/academic-year/transition', req),
+  applyTransition: () => api.post('/academic-year/transition', {}),
 }
 
 /** The academic year starts on 1 September: December 2026 is in 2026–2027 */
@@ -29,6 +29,9 @@ export function academicYear(d: Date) {
   const start = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1
   return { from: `${start}–${start + 1}`, to: `${start + 1}–${start + 2}` }
 }
+
+/** Studies last three courses: there is no fourth */
+export const FINAL_COURSE = 3
 
 /** 1F-2 in the next course is 2F-2 */
 export const nextGroupName = (name: string, course: number) => name.replace(/^\d+/, String(course + 1))
@@ -44,14 +47,17 @@ export function resetMockYear() {
   archived = []
 }
 
+const graduates = (g: Group) => g.course >= FINAL_COURSE
+
 const row = (g: Group): YearGroup => ({
   groupId: g.id,
   name: g.name,
   specialty: g.specialty,
   course: g.course,
   studentsCount: g.studentsCount,
-  nextName: nextGroupName(g.name, g.course),
-  nextCourse: g.course + 1,
+  graduates: graduates(g),
+  nextName: graduates(g) ? g.name : nextGroupName(g.name, g.course),
+  nextCourse: graduates(g) ? g.course : g.course + 1,
 })
 
 const mockYear: YearService = {
@@ -60,7 +66,7 @@ const mockYear: YearService = {
     const y = academicYear(clockNow())
     return { fromYear: y.from, toYear: y.to, groups: groups.map(row), done: doneFor === y.to, archived: [...archived] }
   },
-  async applyTransition({ graduateGroupIds }) {
+  async applyTransition() {
     await sleep(600)
     if (me()?.role !== 'admin') {
       throw new ApiError(
@@ -79,7 +85,7 @@ const mockYear: YearService = {
     }
     const result: YearResult = { toYear: y.to, moved: [], graduated: [] }
     for (const g of [...groups]) {
-      if (graduateGroupIds.includes(g.id)) {
+      if (graduates(g)) {
         groups.splice(groups.indexOf(g), 1)
         archived.push({ name: g.name, year: y.from })
         result.graduated.push(g.name)

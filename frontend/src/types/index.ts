@@ -438,6 +438,8 @@ export interface YearGroup {
   /** 1F-2 becomes 2F-2: the first digit is the course */
   nextName: string
   nextCourse: number
+  /** the last course: the group graduates instead of moving up */
+  graduates: boolean
 }
 
 export interface YearPreview {
