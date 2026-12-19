@@ -1,4 +1,4 @@
-import { withDemoLanguage } from '@/mocks/demoI18n'
+import { localizeDemo, withDemoLanguage } from '@/mocks/demoI18n'
 import type { AdminOverview, AdminUserRow, Group, Role, Subject } from '@/types'
 import { api } from './api/client'
 import { USE_MOCKS } from './config'
@@ -24,7 +24,14 @@ const httpAdmin: AdminService = {
 }
 
 const teachers: AdminUserRow[] = [
-  'Жумабеков Ерлан', 'Касымова Айгуль', 'Омаров Нурлан', 'Ли Елена', 'Нурланова Гульнара', 'Беков Руслан', 'Сатыбалдиев Канат', 'Ахметов Бауыржан',
+  'Жумабеков Ерлан',
+  'Касымова Айгуль',
+  'Омаров Нурлан',
+  'Ли Елена',
+  'Нурланова Гульнара',
+  'Беков Руслан',
+  'Сатыбалдиев Канат',
+  'Ахметов Бауыржан',
 ].map((n, i) => ({
   id: `t-${i}`,
   fullName: n,
@@ -75,14 +82,19 @@ const mockAdmin: AdminService = {
   async getUsers({ role = 'all', search }) {
     await sleep(350)
     const s = search?.trim().toLowerCase()
-    return [...teachers, ...allStudents]
+    // search what the user reads: names in the current language
+    return localizeDemo([...teachers, ...allStudents])
       .filter((u) => role === 'all' || u.role === role)
       .filter((u) => !s || u.fullName.toLowerCase().includes(s) || u.email.includes(s))
   },
   async getActivity() {
     await sleep(300)
     const monday = startOfWeek(new Date())
-    return [71, 78, 74, 80, 69, 32].map((students, i) => ({ date: toISODate(addDays(monday, i)), students, teachers: [8, 8, 7, 8, 8, 3][i] }))
+    return [71, 78, 74, 80, 69, 32].map((students, i) => ({
+      date: toISODate(addDays(monday, i)),
+      students,
+      teachers: [8, 8, 7, 8, 8, 3][i],
+    }))
   },
   async getPerformanceByGroup() {
     await sleep(300)

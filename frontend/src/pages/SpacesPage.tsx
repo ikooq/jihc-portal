@@ -3,7 +3,7 @@ import { AlertTriangle, CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight, I
 import type { ActivityKind, Booking, Group, GroupBusy, Space } from '@/types'
 import { useAsync } from '@/hooks/useAsync'
 import { useNow } from '@/hooks/useNow'
-import { spacesService, validateBooking, MAX_GROUPS } from '@/services/spaces.service'
+import { spacesService, validateBooking, MAX_GROUPS, jointGuest } from '@/services/spaces.service'
 import { teacherService } from '@/services/teacher.service'
 import { adminService } from '@/services/admin.service'
 import { ApiError } from '@/services/api/client'
@@ -164,11 +164,8 @@ export default function SpacesPage() {
   }
 
   // the second group of a joint event gets an invitation when its tutor is someone else
-  const guestGroup = draft && draft.groupIds.length > 1 ? groups.data?.find((g) => g.id === draft.groupIds[1]) : undefined
-  const inviteHint =
-    guestGroup && guestGroup.tutorId !== user?.id
-      ? fmt(t.spaces.inviteHint, { group: guestGroup.name, tutor: guestGroup.tutor ?? '' })
-      : undefined
+  const guestGroup = draft ? jointGuest(draft.groupIds, user?.id, groups.data ?? []) : undefined
+  const inviteHint = guestGroup ? fmt(t.spaces.inviteHint, { group: guestGroup.name, tutor: guestGroup.tutor ?? '' }) : undefined
 
   const placeLabel = (s: Space) =>
     s.zone === 'outdoor' ? t.spaces.shared : s.gender === 'female' ? t.spaces.dormFemale : t.spaces.dormMale

@@ -101,4 +101,11 @@ describe('joint events', () => {
     const list = await run(spacesService.getInvitations())
     expect(list.some((x) => x.guest?.groupName === '1F-2')).toBe(true)
   })
+
+  it('the other tutor is asked whichever group was picked first', async () => {
+    signIn('teacher', 'male')
+    const b = await run(spacesService.createBooking(joint(['g-is231', 'g-p222'])))
+    expect(b.guest).toMatchObject({ groupName: '2D-1', status: 'pending' })
+    expect(b.groupNames).toEqual(['3F-2', '2D-1'])
+  })
 })

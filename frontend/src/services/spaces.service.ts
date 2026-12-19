@@ -4,7 +4,7 @@
  * the mock only imitates that rule with the demo session.
  */
 import { withDemoLanguage } from '@/mocks/demoI18n'
-import type { Booking, BookingInput, Gender, GroupBusy, Role, Space } from '@/types'
+import type { Booking, BookingInput, Gender, GroupBusy, Role, Space, Group } from '@/types'
 import { api, ApiError } from './api/client'
 import { USE_MOCKS, currentLocale } from './config'
 import { groups } from '@/mocks/data'
@@ -120,16 +120,18 @@ const mockSpaces: SpacesService = {
       )
     }
     // the second group of a joint event confirms it, unless the booker is its tutor too
-    const guestGroup = input.groupIds.length > 1 ? groups.find((g) => g.id === input.groupIds[1]) : undefined
-    const guest =
-      guestGroup && guestGroup.tutorId !== user.id
-        ? { groupId: guestGroup.id, groupName: guestGroup.name, tutor: guestGroup.tutor ?? '', status: 'pending' as const }
-        : undefined
+    const guestGroup = jointGuest(input.groupIds, user.id, groups)
+    const guest = guestGroup
+      ? { groupId: guestGroup.id, groupName: guestGroup.name, tutor: guestGroup.tutor ?? '', status: 'pending' as const }
+      : undefined
+    // the invited group goes second, so the host is named first
+    const groupIds = guestGroup ? [...input.groupIds.filter((id) => id !== guestGroup.id), guestGroup.id] : input.groupIds
     const created: Booking = {
       guest,
       ...input,
+      groupIds,
       id: `bk-${Date.now()}`,
-      groupNames: input.groupIds.map((id) => groups.find((g) => g.id === id)?.name ?? id),
+      groupNames: groupIds.map((id) => groups.find((g) => g.id === id)?.name ?? id),
       bookedById: user.id,
       bookedBy: user.name,
       createdAt: new Date().toISOString(),
@@ -196,6 +198,17 @@ const mockSpaces: SpacesService = {
     await sleep(200)
     return buildGroupBusy(groupIds, from, to, bookings(), currentLocale(), planStore())
   },
+}
+
+/**
+ * The group of a joint event whose tutor has to confirm it: the one the booker does not tutor,
+ * whichever order the groups were picked in. None when the booker tutors both.
+ */
+export function jointGuest(groupIds: string[], userId: string | undefined, all: Group[]): Group | undefined {
+  if (groupIds.length < 2) return undefined
+  const foreign = groupIds.filter((id) => all.find((g) => g.id === id)?.tutorId !== userId)
+  if (!foreign.length) return undefined
+  return all.find((g) => g.id === (foreign.length === 1 ? foreign[0] : groupIds[1]))
 }
 
 /** mock only: a group got a new name in the new academic year */

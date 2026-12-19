@@ -1,7 +1,7 @@
 /**
  * Announcements, events and notifications.
  */
-import { withDemoLanguage } from '@/mocks/demoI18n'
+import { localizeDemo, withDemoLanguage } from '@/mocks/demoI18n'
 import type { Announcement, AnnouncementCategory, AppNotification, CollegeEvent } from '@/types'
 import { api } from './api/client'
 import { USE_MOCKS } from './config'
@@ -37,7 +37,8 @@ const mockContent: ContentService = {
   async getAnnouncements(q) {
     await sleep(380)
     const s = q?.search?.trim().toLowerCase()
-    return store
+    // search what the user reads: the demo text in the current language
+    return localizeDemo(store)
       .filter((a) => !q?.category || q.category === 'all' || a.category === q.category)
       .filter((a) => !s || a.title.toLowerCase().includes(s) || a.excerpt.toLowerCase().includes(s))
       .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.publishedAt.localeCompare(a.publishedAt))

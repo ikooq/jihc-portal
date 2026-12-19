@@ -146,6 +146,8 @@ const mockActivities: ActivitiesService = {
       id: `pa-${Date.now()}`,
       groupName: groups.find((g) => g.id === input.groupId)?.name ?? input.groupId,
       bookingId: booking?.id,
+      // a dorm activity takes only the girls or only the boys of the group
+      gender,
       plannedById: user.id,
       plannedBy: user.name,
     }

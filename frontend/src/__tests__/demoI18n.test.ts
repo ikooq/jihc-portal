@@ -6,6 +6,7 @@ import { seedLife } from '@/mocks/life'
 import { buildAttendance, buildStudentGrades } from '@/services/mock/grades.mock'
 import { localizeDemo, toLatin, translateDemo } from '@/mocks/demoI18n'
 import { STORAGE_KEYS } from '@/services/config'
+import { contentService } from '@/services/content.service'
 
 const CYRILLIC = /[\u0400-\u04FF]/
 const setLocale = (l: string) => localStorage.setItem(STORAGE_KEYS.locale, l)
@@ -63,5 +64,11 @@ describe('demo data in Kazakh and English', () => {
     expect(toLatin('Жумабеков Е.С.')).toBe('Zhumabekov E.S.')
     expect(toLatin('Мухамедиева Әсел')).toBe('Mukhamedieva Asel')
     expect(CYRILLIC.test(translateDemo('Ахметова А.', 'en', 'plannedBy'))).toBe(false)
+  })
+
+  it('search finds the words shown in the chosen language', async () => {
+    setLocale('en')
+    const found = await contentService.getAnnouncements({ search: 'exam' })
+    expect(found.map((a) => a.title)).toContain('Change to the midterm exam schedule')
   })
 })

@@ -144,4 +144,15 @@ describe('activity plan (mock)', () => {
     expect(joint).toBeTruthy()
     await expect(run(activitiesService.removeActivity(joint.id))).rejects.toMatchObject({ status: 409 })
   })
+
+  it('girls and boys of a group can each have an evening in their own dorm, not the classroom too', async () => {
+    signIn('admin', 'female')
+    const base = { groupId: 'g-vt241', date: WED, start: '21:00', end: '22:00', place: 'space' as const }
+    await run(activitiesService.planActivity({ ...base, activity: 'tea', spaceId: 'sp-kazakh' }))
+    const boys = await run(activitiesService.planActivity({ ...base, activity: 'free', spaceId: 'sp-b-game' }))
+    expect(boys.gender).toBe('male')
+    await expect(run(activitiesService.planActivity({ ...base, activity: 'cinema', place: 'classroom' }))).rejects.toMatchObject({
+      status: 409,
+    })
+  })
 })
