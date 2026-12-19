@@ -19,23 +19,25 @@ export function QuickActions() {
     { to: '/app/announcements?new=1', label: t.dashboard.newAnnouncement, icon: Megaphone },
   ]
   return (
-    <Card className="h-full p-5">
+    <Card className="@container h-full p-5">
       <p className="mb-3.5 text-[15px] font-semibold tracking-[-0.01em]">{t.dashboard.quickActions}</p>
-      <div className="grid grid-cols-2 gap-2.5">
+      {/* two tiles a row when the card is wide enough, otherwise one row per action */}
+      <div className="grid grid-cols-1 gap-2 @[19rem]:grid-cols-2 @[19rem]:gap-2.5">
         {actions.map((a) => (
           <Link
             key={a.to}
             to={a.to}
             className={
-              'group flex min-h-[96px] flex-col justify-between rounded-[14px] p-3.5 transition-all duration-200 hover:-translate-y-0.5 ' +
+              'group flex items-center gap-3 rounded-[14px] px-3.5 py-3 transition-all duration-200 hover:-translate-y-0.5 @[19rem]:min-h-[96px] @[19rem]:flex-col @[19rem]:items-stretch @[19rem]:justify-between @[19rem]:gap-0 @[19rem]:py-3.5 ' +
               (a.accent ? 'bg-accent text-white shadow-glow' : 'border border-line-soft bg-bg hover:border-[#cddcf2] hover:bg-surface hover:shadow-card')
             }
           >
-            <span className="flex items-start justify-between">
+            <span className="flex shrink-0 items-start justify-between @[19rem]:w-full">
               <a.icon className={'size-5 ' + (a.accent ? 'text-white' : 'text-primary')} />
-              <ArrowUpRight className="size-4 shrink-0 opacity-40 transition-opacity group-hover:opacity-100" />
+              <ArrowUpRight className="hidden size-4 shrink-0 opacity-40 transition-opacity group-hover:opacity-100 @[19rem]:block" />
             </span>
-            <span className="text-[13px] leading-tight font-semibold [overflow-wrap:anywhere] hyphens-auto">{a.label}</span>
+            <span className="flex-1 text-[13px] leading-tight font-semibold hyphens-auto @[19rem]:flex-none">{a.label}</span>
+            <ArrowUpRight className="size-4 shrink-0 opacity-40 transition-opacity group-hover:opacity-100 @[19rem]:hidden" />
           </Link>
         ))}
       </div>
