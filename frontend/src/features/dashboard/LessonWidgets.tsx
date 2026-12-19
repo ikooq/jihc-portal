@@ -9,7 +9,8 @@ import { useI18n } from '@/locales'
 import { lessonTypeLabel } from '@/locales/enums'
 import { focusLesson, lessonProgress, lessonStatus, minutesUntil } from '@/features/schedule/lessonStatus'
 import { useNow } from '@/hooks/useNow'
-import { cn, formatDate, minutesOf, toISODate } from '@/utils'
+import { cn, fmt, formatDate, minutesOf, toISODate } from '@/utils'
+import { lunchBetween } from '@/utils/bells'
 
 /** Accent card: the lesson running now or the next one */
 export function NextLessonCard({ lessons, loading, showGroup }: { lessons?: Lesson[]; loading: boolean; showGroup?: boolean }) {
@@ -121,11 +122,13 @@ export function TodaySchedule({
               const st = lessonStatus(l, today, now)
               const prev = today[i - 1]
               const gap = prev ? minutesOf(l.start) - minutesOf(prev.end) : 0
+              const lunch = prev ? lunchBetween(l.course, prev.end, l.start) : undefined
               return (
                 <Fragment key={l.id}>
-                  {gap >= 20 && (
+                  {(gap >= 15 || lunch) && (
                     <li className="flex items-center gap-3 py-1.5 pl-[54px] text-[12px] text-faint">
-                      <Coffee className="size-3.5" /> {gap} {t.dashboard.min}
+                      <Coffee className="size-3.5" />{' '}
+                      {lunch ? fmt(t.schedule.lunch, { from: lunch.start, to: lunch.end }) : `${gap} ${t.dashboard.min}`}
                     </li>
                   )}
                   <li className="relative flex gap-3 py-1.5">
@@ -157,6 +160,11 @@ export function TodaySchedule({
                         </span>
                         <span>{showGroup ? l.groupName : l.teacher}</span>
                       </p>
+                      {l.lunch && (
+                        <p className="mt-1 flex items-center gap-1.5 text-[12px] text-muted">
+                          <Coffee className="size-3" /> {fmt(t.schedule.lunchInside, { from: l.lunch.start, to: l.lunch.end })}
+                        </p>
+                      )}
                       {l.substitution && (
                         <p className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-warning-soft px-2 py-1 text-[11.5px] font-medium text-warning">
                           <ArrowRightLeft className="size-3" /> {l.substitution.note}

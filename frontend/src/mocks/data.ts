@@ -102,7 +102,7 @@ function rotateName(name: string, shift: number) {
 /* ---------------- Schedule ---------------- */
 
 export { bells } from '@/utils/bells'
-import { bells } from '@/utils/bells'
+import { bellsFor, type Course } from '@/utils/bells'
 
 type Tpl = [pair: number, subjectId: string, type: LessonType, room: string]
 
@@ -119,10 +119,10 @@ const studentWeek: Tpl[][] = [
 /** Weekly template for the demo teacher */
 const teacherWeek: Tpl[][] = [
   [[1, 's-web', 'lecture', '305'], [2, 's-web', 'lab', 'Лаб. 2'], [4, 's-algo', 'practice', '210']],
-  [[1, 's-db', 'lecture', '307'], [3, 's-web', 'lab', 'Лаб. 2'], [5, 's-net', 'lecture', '305']],
+  [[1, 's-db', 'lecture', '307'], [3, 's-web', 'lab', 'Лаб. 2'], [4, 's-net', 'lecture', '305']],
   [[3, 's-web', 'practice', 'Лаб. 2'], [4, 's-db', 'lab', 'Лаб. 3'], [5, 's-algo', 'lecture', '210']],
   [[2, 's-web', 'lecture', '305'], [3, 's-algo', 'lab', 'Лаб. 1']],
-  [[1, 's-db', 'practice', 'Лаб. 3'], [2, 's-web', 'lab', 'Лаб. 2'], [3, 's-algo', 'practice', '210'], [5, 's-net', 'lab', 'Лаб. 5']],
+  [[1, 's-db', 'practice', 'Лаб. 3'], [2, 's-web', 'lab', 'Лаб. 2'], [3, 's-algo', 'practice', '210'], [4, 's-net', 'lab', 'Лаб. 5']],
   [[2, 's-db', 'lecture', '307']],
 ]
 const teacherGroupFor: Record<string, string[]> = {
@@ -148,15 +148,19 @@ export function buildLessons(role: 'student' | 'teacher', from: Date, days: numb
     const iso = toISODate(d)
     const week = role === 'student' ? studentWeek : teacherWeek
     week[wd].forEach(([pair, sid, type, room], idx) => {
-      const bell = bells[pair - 1]
       const gList = teacherGroupFor[sid] ?? ['g-p221']
       const gid = role === 'student' ? 'g-p221' : gList[(pair + wd) % gList.length]
+      const course = (groups.find((g) => g.id === gid)?.course ?? 2) as Course
+      const bell = bellsFor(course)[pair - 1]
       const lesson: Lesson = {
         id: `${role}-${iso}-${pair}`,
         date: iso,
         pair,
         start: bell.start,
         end: bell.end,
+        halves: bell.halves,
+        lunch: bell.lunch,
+        course,
         subjectId: sid,
         subject: subjectName(sid),
         type,

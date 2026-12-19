@@ -69,8 +69,14 @@ It must never grant access to real records and can be disabled in production.
 For a student this is the group schedule; for a teacher it is the lessons they teach.
 `Lesson.substitution` is filled when the teacher, subject or room was changed
 (`note` is shown as-is). `cancelled: true` for cancelled lessons.
-The bell times are currently a constant in [`src/utils/bells.ts`](src/utils/bells.ts);
-`GET /schedule/bells` would be welcome later.
+Each `Lesson` should also carry `halves` (the two 45-minute halves of the pair), `lunch` (when
+lunch falls between the halves) and `course` of the group.
+
+The college's real bell schedule is a constant for now in [`src/utils/bells.ts`](src/utils/bells.ts)
+(`bellsFor(course)`): pairs of two 45-minute halves from 08:30; lunch 12:50–13:35 for the 1st year
+(inside the 3rd pair) and 13:40–14:25 for the 2nd–3rd years; 16:15–17:00 extra lesson,
+17:05–17:50 elective. Please provide `GET /schedule/bells?course=1|2|3 → Bell[]` with the same
+shape, so the administration can change it (shortened days, exams).
 
 ## 4. Grades and attendance (student)
 
@@ -158,7 +164,7 @@ SyncJob = {
 | GET | `/admin/analytics/activity` | – | `{ date, students, teachers }[]` for the current week (`date` = `YYYY-MM-DD`; the UI prints the weekday in the user's language) |
 | GET | `/admin/analytics/groups` | – | `{ group, average, attendance }[]` |
 | GET | `/groups` | – | `Group[]` |
-| GET | `/subjects` | – | `Subject[]` |
+| GET | `/subjects` | – | `Subject[]`, including `teacher` (full name) for the admin's «Дисциплины» page |
 
 All admin endpoints are `admin` only. When lists grow, `/admin/users` can switch to
 `Paginated<AdminUserRow>` with `page`, `pageSize`. Tell the frontend and it will adapt.

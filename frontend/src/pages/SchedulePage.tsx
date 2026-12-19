@@ -16,6 +16,7 @@ import { useI18n } from '@/locales'
 import { lessonTypeLabel, weekdayShort } from '@/locales/enums'
 import { addDays, cn, fmt, formatDate, fromISODate, minutesOf, startOfWeek, toISODate } from '@/utils'
 import { clockNow } from '@/utils/clock'
+import { lunchBetween, pairTime } from '@/utils/bells'
 
 type View = 'day' | 'week'
 
@@ -37,7 +38,7 @@ function LessonCard({ l, all, compact, showGroup }: { l: Lesson; all: Lesson[]; 
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="tabular text-[12px] font-medium text-muted">
-            {l.pair} {t.common.pair} · {l.start}–{l.end}
+            {l.pair} {t.common.pair} · {pairTime(l)}
           </p>
           <p className={cn('mt-1 text-[14.5px] leading-snug font-semibold', st === 'done' ? 'text-muted' : 'text-ink')}>{l.subject}</p>
         </div>
@@ -57,6 +58,11 @@ function LessonCard({ l, all, compact, showGroup }: { l: Lesson; all: Lesson[]; 
           {showGroup ? l.groupName : l.teacher}
         </span>
       </div>
+      {l.lunch && (
+        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-muted">
+          <Coffee className="size-3" /> {fmt(t.schedule.lunchInside, { from: l.lunch.start, to: l.lunch.end })}
+        </p>
+      )}
       {l.substitution && (
         <p className="mt-2.5 inline-flex items-start gap-1.5 rounded-md bg-warning-soft px-2 py-1 text-[11.5px] leading-snug font-medium text-warning">
           <ArrowRightLeft className="mt-px size-3 shrink-0" />
@@ -81,12 +87,16 @@ function DayTimeline({ lessons, showGroup }: { lessons: Lesson[]; showGroup?: bo
       {lessons.map((l, i) => {
         const prev = lessons[i - 1]
         const gap = prev ? minutesOf(l.start) - minutesOf(prev.end) : 0
+        const lunch = prev ? lunchBetween(l.course, prev.end, l.start) : undefined
         const st = lessonStatus(l, lessons, now)
         return (
           <li key={l.id}>
             {gap > 0 && (
               <div className="flex items-center gap-4 py-2 pl-[84px] text-[12.5px] text-faint md:pl-[100px]">
-                <Coffee className="size-3.5" /> {fmt(gap >= 20 ? t.schedule.bigBreak : t.schedule.break, { n: gap })}
+                <Coffee className="size-3.5" />{' '}
+                {lunch
+                  ? fmt(t.schedule.lunch, { from: lunch.start, to: lunch.end })
+                  : fmt(gap >= 20 ? t.schedule.bigBreak : t.schedule.break, { n: gap })}
               </div>
             )}
             <div className="relative flex gap-4 py-1.5">

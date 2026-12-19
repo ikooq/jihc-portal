@@ -19,6 +19,7 @@ const GradeSyncPage = lazy(() => import('@/pages/teacher/GradeSyncPage'))
 const AdminDashboard = lazy(() => import('@/pages/admin/AdminDashboard'))
 const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage'))
 const AdminGroupsPage = lazy(() => import('@/pages/admin/AdminGroupsPage'))
+const AdminSubjectsPage = lazy(() => import('@/pages/admin/AdminSubjectsPage'))
 const AdminAnalyticsPage = lazy(() => import('@/pages/admin/AdminAnalyticsPage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
@@ -79,6 +80,7 @@ export function AppRouter() {
             <Route path="admin" element={<RequireAuth roles={['admin']}><AdminDashboard /></RequireAuth>} />
             <Route path="admin/users" element={<RequireAuth roles={['admin']}><AdminUsersPage /></RequireAuth>} />
             <Route path="admin/groups" element={<RequireAuth roles={['admin']}><AdminGroupsPage /></RequireAuth>} />
+            <Route path="admin/subjects" element={<RequireAuth roles={['admin']}><AdminSubjectsPage /></RequireAuth>} />
             <Route path="admin/analytics" element={<RequireAuth roles={['admin']}><AdminAnalyticsPage /></RequireAuth>} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />

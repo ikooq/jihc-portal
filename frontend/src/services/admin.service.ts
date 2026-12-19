@@ -1,7 +1,7 @@
 import type { AdminOverview, AdminUserRow, Group, Role, Subject } from '@/types'
 import { api } from './api/client'
 import { USE_MOCKS } from './config'
-import { groups, studentsByGroup, subjects } from '@/mocks/data'
+import { groups, studentsByGroup, studentSubjects, subjects } from '@/mocks/data'
 import { addDays, sleep, startOfWeek, toISODate } from '@/utils'
 
 export interface AdminService {
@@ -45,6 +45,20 @@ const allStudents: AdminUserRow[] = Object.values(studentsByGroup)
     lastSeen: new Date(Date.now() - ((i * 7919) % 200) * 3600000).toISOString(),
   }))
 
+/** every discipline of the demo college, with its teacher */
+const allSubjects: Subject[] = [
+  ...subjects.map((s) => ({ ...s, teacher: 'Жумабеков Е.С.' })),
+  ...studentSubjects
+    .filter((s) => !subjects.some((x) => x.id === s.id))
+    .map((s, i) => ({
+      id: s.id,
+      name: s.name,
+      teacher: s.teacher,
+      hoursPerWeek: [4, 2, 2, 4, 2][i % 5],
+      groupIds: i % 2 ? ['g-p221', 'g-p222'] : ['g-p221', 'g-is231', 'g-vt241'],
+    })),
+]
+
 const mockAdmin: AdminService = {
   async getOverview() {
     await sleep(350)
@@ -52,7 +66,7 @@ const mockAdmin: AdminService = {
       students: allStudents.length,
       teachers: teachers.length,
       groups: groups.length,
-      subjects: subjects.length,
+      subjects: allSubjects.length,
       activeToday: Math.round(allStudents.length * 0.72),
       syncsThisWeek: 14,
     }
@@ -84,7 +98,7 @@ const mockAdmin: AdminService = {
   },
   async getSubjects() {
     await sleep(250)
-    return subjects
+    return allSubjects
   },
 }
 

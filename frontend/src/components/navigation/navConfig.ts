@@ -11,6 +11,7 @@ import {
   Settings,
   UserRound,
   Users,
+  Users2,
   type LucideIcon,
 } from 'lucide-react'
 import type { Role } from '@/types'
@@ -58,7 +59,8 @@ export function navFor(role: Role, t: Dictionary): { main: NavItem[]; secondary:
     main: [
       { to: '/app/admin', label: t.nav.overview, icon: LayoutDashboard },
       { to: '/app/admin/users', label: t.nav.users, icon: Users },
-      { to: '/app/admin/groups', label: t.nav.groups, icon: Layers },
+      { to: '/app/admin/groups', label: t.nav.groups, icon: Users2 },
+      { to: '/app/admin/subjects', label: t.nav.subjects, icon: Layers },
       { to: '/app/announcements', label: t.nav.announcements, icon: Megaphone },
       { to: '/app/admin/analytics', label: t.nav.analytics, icon: BarChart3 },
     ],

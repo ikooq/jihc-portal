@@ -47,6 +47,12 @@ export interface Lesson {
   pair: number // 1..6
   start: string // HH:mm
   end: string // HH:mm
+  /** the two 45-minute halves of the pair */
+  halves?: { start: string; end: string }[]
+  /** lunch that falls between the halves (1st year, 3rd pair) */
+  lunch?: { start: string; end: string }
+  /** course of the group, decides the bell template and lunch time */
+  course?: number
   subjectId: string
   subject: string
   type: LessonType
@@ -171,6 +177,8 @@ export interface Subject {
   name: string
   hoursPerWeek: number
   groupIds: string[]
+  /** full name of the teacher who leads it */
+  teacher?: string
 }
 
 export interface Student {

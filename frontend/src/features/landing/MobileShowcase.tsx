@@ -8,8 +8,8 @@ import { SectionHeading } from './Features'
 
 const timeline = [
   { t: '08:30', s: 'web', r: '305', state: 'done' },
-  { t: '10:00', s: 'web', r: 'lab', state: 'now' },
-  { t: '11:50', s: 'math', r: '214', state: 'next' },
+  { t: '10:20', s: 'web', r: 'lab', state: 'now' },
+  { t: '12:00', s: 'math', r: '214', state: 'next' },
 ] as const
 
 /** Pure-CSS phone mockup rendering a miniature of the real student screen */

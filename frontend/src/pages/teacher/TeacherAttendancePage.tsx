@@ -3,7 +3,7 @@ import { CheckCheck, Save } from 'lucide-react'
 import type { AttendanceStatus } from '@/types'
 import { useAsync } from '@/hooks/useAsync'
 import { teacherService } from '@/services/teacher.service'
-import { bells } from '@/utils/bells'
+import { bellsFor, pairTime, type Course } from '@/utils/bells'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Select } from '@/components/ui/Input'
@@ -83,9 +83,9 @@ export default function TeacherAttendancePage() {
         </Field>
         <Field label={t.markAttendance.pairLabel} htmlFor="ta-pair">
           <Select id="ta-pair" value={pair} onChange={(e) => setPair(Number(e.target.value))}>
-            {bells.map((b) => (
+            {bellsFor((groups.data?.find((g) => g.id === groupId)?.course ?? 2) as Course).map((b) => (
               <option key={b.pair} value={b.pair}>
-                {fmt(t.markAttendance.pairOption, { n: b.pair, time: `${b.start}–${b.end}` })}
+                {fmt(t.markAttendance.pairOption, { n: b.pair, time: pairTime(b) })}
               </option>
             ))}
           </Select>
