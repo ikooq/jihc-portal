@@ -39,6 +39,12 @@ describe('JIHC Life', () => {
     expect(isInstagramLink('https://www.instagram.com/jihc.life/')).toBe(true)
     expect(isInstagramLink('http://www.instagram.com/p/abc/')).toBe(false)
     expect(isInstagramLink('https://evil.example/instagram.com/p/abc')).toBe(false)
+    // a post link needs the post itself
+    expect(isInstagramLink('https://www.instagram.com/p/')).toBe(false)
+    expect(isInstagramLink('https://www.instagram.com/p')).toBe(false)
+    expect(isInstagramLink('https://www.instagram.com/reel/')).toBe(false)
+    expect(isInstagramLink('https://www.instagram.com/p/abc/extra/')).toBe(false)
+    expect(isInstagramLink('https://www.instagram.com/p/C1a2B3c4D5e/?igsh=xyz')).toBe(true)
   })
 
   it('the administration publishes, newest first, and can delete', async () => {

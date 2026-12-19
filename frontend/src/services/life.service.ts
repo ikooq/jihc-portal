@@ -14,9 +14,9 @@ import { sleep } from '@/utils'
 export const INSTAGRAM_HANDLE = '@jihc.life'
 export const INSTAGRAM_URL = 'https://www.instagram.com/jihc.life/'
 
-/** Only a link to a post or reel on Instagram is accepted */
+/** Only a link to one post or reel (with its id), or to the @jihc.life profile, is accepted */
 export const isInstagramLink = (url: string) =>
-  /^https:\/\/(www\.)?instagram\.com\/(p|reel|jihc\.life)(\/[\w.-]+)*\/?(\?.*)?$/.test(url.trim())
+  /^https:\/\/(www\.)?instagram\.com\/((p|reel)\/[\w-]+|jihc\.life)\/?(\?.*)?$/.test(url.trim())
 
 export interface LifeService {
   getPosts(category?: LifeCategory | 'all'): Promise<LifePost[]>
