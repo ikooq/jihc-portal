@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Bell, BookOpenCheck, CalendarClock, CalendarX2, LogOut, Menu, Search, Settings, UserRound } from 'lucide-react'
+import { Bell, BookOpenCheck, CalendarClock, CalendarX2, LogOut, MailOpen, Menu, Search, Settings, UserRound } from 'lucide-react'
 import { Dropdown, MenuItem } from '@/components/ui/Dropdown'
 import { IconButton } from '@/components/ui/Button'
 import { DemoBadge } from '@/components/ui/Badge'
@@ -18,26 +18,33 @@ const kindIcon: Record<AppNotification['kind'], typeof Bell> = {
   attendance: CalendarX2,
   schedule: CalendarClock,
   system: Bell,
+  invitation: MailOpen,
 }
 
 function Notifications() {
   const { t, locale } = useI18n()
-  const { data = [], setData } = useAsync(() => contentService.getNotifications(), [])
+  const navigate = useNavigate()
+  const { data = [], setData, reload } = useAsync(() => contentService.getNotifications(), [])
   const unread = data.filter((n) => !n.read).length
 
   return (
     <Dropdown
       className="w-[min(360px,calc(100vw-24px))] p-0"
       trigger={({ toggle }) => (
-        <IconButton label={t.common.notifications} onClick={toggle}>
+        <IconButton
+          label={t.common.notifications}
+          onClick={() => {
+            // fresh on every open: an invitation may have come or been answered since
+            reload()
+            toggle()
+          }}
+        >
           <Bell className="size-[19px]" />
-          {unread > 0 && (
-            <span className="absolute top-2 right-2 flex size-2 rounded-full bg-error ring-2 ring-white" />
-          )}
+          {unread > 0 && <span className="absolute top-2 right-2 flex size-2 rounded-full bg-error ring-2 ring-white" />}
         </IconButton>
       )}
     >
-      {() => (
+      {(close) => (
         <div>
           <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
             <p className="text-[14px] font-semibold">{t.common.notifications}</p>
@@ -58,8 +65,29 @@ function Notifications() {
             {data.map((n) => {
               const Icon = kindIcon[n.kind]
               return (
-                <div key={n.id} className="flex gap-3 rounded-[10px] p-2.5 hover:bg-bg">
-                  <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-[10px]', n.read ? 'bg-line-soft text-muted' : 'bg-ice text-primary')}>
+                <div
+                  key={n.id}
+                  className={cn('flex gap-3 rounded-[10px] p-2.5 hover:bg-bg', n.link && 'cursor-pointer')}
+                  role={n.link ? 'link' : undefined}
+                  tabIndex={n.link ? 0 : undefined}
+                  onClick={() => {
+                    if (!n.link) return
+                    close()
+                    navigate(n.link)
+                  }}
+                  onKeyDown={(e) => {
+                    if (n.link && e.key === 'Enter') {
+                      close()
+                      navigate(n.link)
+                    }
+                  }}
+                >
+                  <span
+                    className={cn(
+                      'flex size-9 shrink-0 items-center justify-center rounded-[10px]',
+                      n.read ? 'bg-line-soft text-muted' : 'bg-ice text-primary',
+                    )}
+                  >
                     <Icon className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -115,7 +143,9 @@ export function Topbar({ title, onMenu }: { title: string; onMenu: () => void })
               placeholder={`${t.common.search}…`}
               className="h-10 w-full rounded-[12px] border border-line bg-surface/80 pr-12 pl-10 text-[14px] outline-none transition-[border-color,box-shadow] placeholder:text-faint focus:border-bright focus:ring-4 focus:ring-bright/12"
             />
-            <kbd className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-line bg-bg px-1.5 text-[11px] font-medium text-faint">↵</kbd>
+            <kbd className="absolute top-1/2 right-3 -translate-y-1/2 rounded-md border border-line bg-bg px-1.5 text-[11px] font-medium text-faint">
+              ↵
+            </kbd>
           </label>
         </form>
 
@@ -124,7 +154,11 @@ export function Topbar({ title, onMenu }: { title: string; onMenu: () => void })
           <Notifications />
           <Dropdown
             trigger={({ toggle }) => (
-              <button onClick={toggle} className="ml-1 rounded-full ring-offset-2 transition-shadow hover:ring-2 hover:ring-light" aria-label={t.common.profile}>
+              <button
+                onClick={toggle}
+                className="ml-1 rounded-full ring-offset-2 transition-shadow hover:ring-2 hover:ring-light"
+                aria-label={t.common.profile}
+              >
                 <Avatar name={name} size={36} />
               </button>
             )}

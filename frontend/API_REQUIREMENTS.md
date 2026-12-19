@@ -120,6 +120,10 @@ announcements are a college feed, notifications are personal events (new grade, 
 Students only see announcements whose audience includes them. `imageUrl` is optional;
 without it the UI draws a brand illustration. `excerpt` is used in cards.
 
+`AppNotification.kind` is `grade | attendance | schedule | sync | system | invitation`. Optional `link`
+is an app path (`/app/tutor`, `/app/spaces`); a click on the notification opens it. Notifications are
+per user: a teacher never gets a student's grade notices.
+
 ## 7. Grade Sync (EduPage / SmartNation)
 
 **Current status: demo only.** There are no official APIs yet, so:
@@ -202,7 +206,9 @@ Rules the backend must enforce (the frontend only mirrors them):
 - Joint events: when the second group's tutor (`Group.tutorId`) is not the booker, the booking is created with
   `guest: { groupId, groupName, tutor, status: "pending" }`; the space and both groups' time are held at once.
   Only that tutor or the administration answers (403 otherwise). Declining removes the guest group from
-  `groupIds` and frees its time; the host group keeps the booking. Notify the tutor about a new invitation.
+  `groupIds` and frees its time; the host group keeps the booking.
+- Joint-event notifications (`kind: "invitation"`): the invited group's tutor gets one when the invitation is
+  made (`link: "/app/tutor"`), and the booker gets one when it is accepted or declined (`link: "/app/spaces"`).
 - `Group.tutorId` / `Group.tutor`: the tutor who plans the group's evenings. The tutor and the curator are
   different people (confirmed by the college). Lessons, electives and etudes (18:40–19:40, 20:00–20:40,
   Monday to Friday and Sunday, none on Saturday) are only warnings: staff may book anyway when a lesson was

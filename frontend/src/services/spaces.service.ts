@@ -4,7 +4,7 @@
  * the mock only imitates that rule with the demo session.
  */
 import { withDemoLanguage } from '@/mocks/demoI18n'
-import type { Booking, BookingInput, Gender, GroupBusy, Role, Space, Group } from '@/types'
+import type { Booking, BookingInput, Gender, GroupBusy, Role, Space, Group, AppNotification } from '@/types'
 import { api, ApiError } from './api/client'
 import { USE_MOCKS, currentLocale } from './config'
 import { groups } from '@/mocks/data'
@@ -12,10 +12,13 @@ import { seedBookings, spaces } from '@/mocks/spaces'
 import { buildGroupBusy } from '@/mocks/groupBusy'
 import { dropPlanFor, planStore } from '@/mocks/planStore'
 import { localized as msg, sessionUser as me } from '@/mocks/mockSession'
+import appRu from '@/locales/app.ru'
+import appKz from '@/locales/app.kz'
+import appEn from '@/locales/app.en'
 import { findConflicts, overlaps } from '@/utils/conflicts'
 
 export { overlaps }
-import { minutesOf, sleep, toISODate } from '@/utils'
+import { minutesOf, sleep, toISODate, formatDate } from '@/utils'
 import { clockNow } from '@/utils/clock'
 
 /** bookings run between the end of classes and lights-out */
@@ -62,6 +65,7 @@ const bookings = () => (store ??= seedBookings())
 /** for tests */
 export function resetMockBookings() {
   store = null
+  answers = []
 }
 
 const mockSpaces: SpacesService = {
@@ -182,6 +186,7 @@ const mockSpaces: SpacesService = {
         ),
       )
     }
+    answers.push({ bookingId: b.id, at: new Date().toISOString() })
     if (accept) {
       b.guest.status = 'accepted'
     } else {
@@ -198,6 +203,55 @@ const mockSpaces: SpacesService = {
     await sleep(200)
     return buildGroupBusy(groupIds, from, to, bookings(), currentLocale(), planStore())
   },
+}
+
+/** answers to invitations, so the inviting tutor is told (mock only) */
+let answers: { bookingId: string; at: string }[] = []
+
+const ACTIVITY_NAMES = { ru: appRu.spaces.activities, kz: appKz.spaces.activities, en: appEn.spaces.activities }
+
+/**
+ * Mock only: what the bell shows about joint events. The invited tutor hears about a new invitation,
+ * the tutor who invited hears the answer. The backend sends these as ordinary notifications.
+ */
+export function mockBookingNotices(): AppNotification[] {
+  const user = me()
+  if (!user || user.role === 'student') return []
+  const locale = currentLocale()
+  const what = (b: Booking) =>
+    `${ACTIVITY_NAMES[locale][b.activity]}, ${formatDate(b.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}, ${b.start}–${b.end}`
+  const mine = (groupId: string) => user.role === 'admin' || groups.find((g) => g.id === groupId)?.tutorId === user.id
+  const out: AppNotification[] = []
+  for (const b of bookings()) {
+    if (b.guest?.status === 'pending' && mine(b.guest.groupId)) {
+      out.push({
+        id: `inv-${b.id}`,
+        kind: 'invitation',
+        title: msg('Приглашение на совместное мероприятие', 'Бірлескен іс-шараға шақыру', 'Invitation to a joint event'),
+        text: `${msg(`${b.groupNames[0]} приглашает ${b.guest.groupName}`, `${b.groupNames[0]} ${b.guest.groupName} тобын шақырады`, `${b.groupNames[0]} invites ${b.guest.groupName}`)}: ${what(b)}`,
+        createdAt: b.createdAt,
+        read: false,
+        link: '/app/tutor',
+      })
+    }
+  }
+  for (const a of answers) {
+    const b = bookings().find((x) => x.id === a.bookingId)
+    if (!b?.guest || b.bookedById !== user.id) continue
+    const yes = b.guest.status === 'accepted'
+    out.push({
+      id: `ans-${b.id}`,
+      kind: 'invitation',
+      title: yes
+        ? msg(`${b.guest.groupName} придут`, `${b.guest.groupName} келеді`, `${b.guest.groupName} are coming`)
+        : msg(`${b.guest.groupName} отказались`, `${b.guest.groupName} бас тартты`, `${b.guest.groupName} declined`),
+      text: what(b),
+      createdAt: a.at,
+      read: false,
+      link: '/app/spaces',
+    })
+  }
+  return out
 }
 
 /**

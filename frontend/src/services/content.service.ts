@@ -7,6 +7,8 @@ import { api } from './api/client'
 import { USE_MOCKS } from './config'
 import { announcements, events, notifications } from '@/mocks/data'
 import { sleep } from '@/utils'
+import { mockBookingNotices } from './spaces.service'
+import { sessionUser as me } from '@/mocks/mockSession'
 
 export interface AnnouncementQuery {
   category?: AnnouncementCategory | 'all'
@@ -32,6 +34,7 @@ const httpContent: ContentService = {
 }
 
 const store = [...announcements]
+const readNotices = new Set<string>()
 
 const mockContent: ContentService = {
   async getAnnouncements(q) {
@@ -67,10 +70,14 @@ const mockContent: ContentService = {
   },
   async getNotifications() {
     await sleep(200)
-    return notifications
+    // the demo grade and attendance notices belong to the student; staff get joint-event notices
+    const own = me()?.role === 'student' ? notifications : []
+    const notices = mockBookingNotices().map((n) => ({ ...n, read: readNotices.has(n.id) }))
+    return [...notices, ...own].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   },
   async markNotificationsRead() {
     notifications.forEach((n) => (n.read = true))
+    mockBookingNotices().forEach((n) => readNotices.add(n.id))
   },
 }
 

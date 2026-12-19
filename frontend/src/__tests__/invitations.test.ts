@@ -4,6 +4,7 @@ import { demoUsers } from '@/mocks/data'
 import { STORAGE_KEYS } from '@/services/config'
 import { resetMockBookings, spacesService } from '@/services/spaces.service'
 import { resetMockPlan } from '@/services/activities.service'
+import { contentService } from '@/services/content.service'
 
 const signIn = (role: Role, gender: 'female' | 'male', id?: string) =>
   sessionStorage.setItem(
@@ -107,5 +108,32 @@ describe('joint events', () => {
     const b = await run(spacesService.createBooking(joint(['g-is231', 'g-p222'])))
     expect(b.guest).toMatchObject({ groupName: '2D-1', status: 'pending' })
     expect(b.groupNames).toEqual(['3F-2', '2D-1'])
+  })
+
+  it('the invited tutor is notified, and the inviter hears the answer', async () => {
+    signIn('teacher', 'male')
+    const b = await run(spacesService.createBooking(joint(['g-p222', 'g-is231'])))
+    signIn('teacher', 'female', 'u-tu-nur')
+    const invite = (await run(contentService.getNotifications())).find((n) => n.id === `inv-${b.id}`)
+    expect(invite).toMatchObject({ kind: 'invitation', link: '/app/tutor', read: false })
+    expect(invite?.text).toContain('3F-2 приглашает 2D-1')
+    await run(spacesService.respondInvitation(b.id, false))
+    expect((await run(contentService.getNotifications())).some((n) => n.id === `inv-${b.id}`)).toBe(false)
+    signIn('teacher', 'male')
+    const answer = (await run(contentService.getNotifications())).find((n) => n.id === `ans-${b.id}`)
+    expect(answer).toMatchObject({ title: '2D-1 отказались', link: '/app/spaces' })
+    await run(contentService.markNotificationsRead())
+    expect((await run(contentService.getNotifications())).find((n) => n.id === `ans-${b.id}`)?.read).toBe(true)
+  })
+
+  it('students get no invitation notices; staff do not get a student’s grade notices', async () => {
+    signIn('teacher', 'male')
+    const teacher = await run(contentService.getNotifications())
+    expect(teacher.some((n) => n.id === 'inv-bk-14')).toBe(true)
+    expect(teacher.every((n) => n.kind === 'invitation')).toBe(true)
+    signIn('student', 'female')
+    const student = await run(contentService.getNotifications())
+    expect(student.length).toBeGreaterThan(0)
+    expect(student.some((n) => n.kind === 'invitation')).toBe(false)
   })
 })

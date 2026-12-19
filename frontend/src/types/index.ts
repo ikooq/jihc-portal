@@ -158,11 +158,13 @@ export interface CollegeEvent {
 
 export interface AppNotification {
   id: string
-  kind: 'grade' | 'attendance' | 'schedule' | 'system'
+  kind: 'grade' | 'attendance' | 'schedule' | 'system' | 'invitation'
   title: string
   text: string
   createdAt: string
   read: boolean
+  /** where a click on the notification leads, inside the portal */
+  link?: string
 }
 
 /* ---------------- Teacher ---------------- */
