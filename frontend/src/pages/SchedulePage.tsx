@@ -47,6 +47,7 @@ function LessonCard({ l, all, compact, showGroup }: { l: Lesson; all: Lesson[]; 
             {t.dashboard.nowLesson}
           </Badge>
         )}
+        {st === 'lunch' && <Badge tone="warning">{t.schedule.lunchNow}</Badge>}
       </div>
       <div className={cn('mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-muted', compact && 'flex-col gap-y-0.5')}>
         <span>{lessonTypeLabel[locale][l.type]}</span>

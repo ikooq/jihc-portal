@@ -23,7 +23,7 @@ export const demoUsers: Record<'student' | 'teacher' | 'admin', User> = {
     lastName: 'Сапарова',
     email: 'azkhar.saparova@demo.jihc.kz',
     groupId: 'g-p221',
-    groupName: 'П-22-1',
+    groupName: '3F-1',
   },
   teacher: {
     id: 'u-tc-001',
@@ -46,10 +46,10 @@ export const demoUsers: Record<'student' | 'teacher' | 'admin', User> = {
 }
 
 export const groups: Group[] = [
-  { id: 'g-p221', name: 'П-22-1', course: 3, specialty: 'Программное обеспечение', studentsCount: 24, curator: 'Жумабеков Е.С.' },
-  { id: 'g-p222', name: 'П-22-2', course: 3, specialty: 'Программное обеспечение', studentsCount: 22 },
-  { id: 'g-is231', name: 'ИС-23-1', course: 2, specialty: 'Информационные системы', studentsCount: 25 },
-  { id: 'g-vt241', name: 'ВТ-24-1', course: 1, specialty: 'Вычислительная техника', studentsCount: 26 },
+  { id: 'g-p221', name: '3F-1', course: 3, specialty: 'Программное обеспечение', studentsCount: 24, curator: 'Жумабеков Е.С.' },
+  { id: 'g-p222', name: '3F-2', course: 3, specialty: 'Программное обеспечение', studentsCount: 22 },
+  { id: 'g-is231', name: '2D-1', course: 2, specialty: 'Информационные системы', studentsCount: 25 },
+  { id: 'g-vt241', name: '1F-2', course: 1, specialty: 'Вычислительная техника', studentsCount: 26 },
 ]
 
 export const subjects: Subject[] = [
@@ -106,7 +106,7 @@ import { bellsFor, type Course } from '@/utils/bells'
 
 type Tpl = [pair: number, subjectId: string, type: LessonType, room: string]
 
-/** Weekly template for group П-22-1 (Mon..Sat) */
+/** Weekly template for group 3F-1 (Mon..Sat) */
 const studentWeek: Tpl[][] = [
   [[1, 's-web', 'lecture', '305'], [2, 's-web', 'lab', 'Лаб. 2'], [3, 's-math', 'practice', '214']],
   [[1, 's-db', 'lecture', '307'], [2, 's-eng', 'practice', '118'], [3, 's-os', 'lab', 'Лаб. 4'], [4, 's-pe', 'practice', 'Спортзал']],
@@ -167,7 +167,7 @@ export function buildLessons(role: 'student' | 'teacher', from: Date, days: numb
         teacher: role === 'student' ? subjectTeacher(sid) : 'Жумабеков Е.С.',
         room,
         groupId: gid,
-        groupName: groups.find((g) => g.id === gid)?.name ?? 'П-22-1',
+        groupName: groups.find((g) => g.id === gid)?.name ?? '3F-1',
       }
       // deterministic substitution: Wednesday's DB lab and every 2nd Friday lesson
       if (role === 'student' && ((wd === 2 && idx === 2) || (wd === 4 && idx === 0))) {
@@ -222,14 +222,14 @@ export const announcements: Announcement[] = [
   },
   {
     id: 'a-3',
-    title: 'П-22-1: перенос лабораторной по базам данных',
+    title: '3F-1: перенос лабораторной по базам данных',
     excerpt: 'Лабораторная работа №6 переносится на среду, аудитория Лаб. 3. Подготовьте ER-диаграммы заранее.',
     body: 'Лабораторная работа №6 по дисциплине «Базы данных» переносится на среду, 4 пара, аудитория Лаб. 3. Подготовьте ER-диаграммы по варианту заранее — они понадобятся в начале занятия.',
     category: 'group',
     pinned: false,
     author: { name: 'Касымова А.Б.', position: 'Преподаватель' },
     publishedAt: daysAgo(2),
-    audience: 'П-22-1',
+    audience: '3F-1',
   },
   {
     id: 'a-4',

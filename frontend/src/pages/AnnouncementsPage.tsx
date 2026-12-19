@@ -71,7 +71,7 @@ type FormValues = z.infer<ReturnType<typeof makeSchema>>
 function CreateAnnouncement({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (a: Announcement) => void }) {
   const { t, locale } = useI18n()
   const schema = useMemo(() => makeSchema(t), [t])
-  const audiences = [t.announcements.allStudents, t.announcements.everyone, 'П-22-1', 'П-22-2', 'ИС-23-1', 'ВТ-24-1', t.ui.teachers]
+  const audiences = [t.announcements.allStudents, t.announcements.everyone, '3F-1', '3F-2', '2D-1', '1F-2', t.ui.teachers]
   const toast = useToast()
   const {
     register,

@@ -21,7 +21,7 @@ function PortalCard() {
         <LogoMark size={28} />
         <div>
           <p className="text-[14px] font-semibold">JIHC Portal</p>
-          <p className="text-[12px] text-muted">{t.showcase.web} · П-22-1</p>
+          <p className="text-[12px] text-muted">{t.showcase.web} · 3F-1</p>
         </div>
       </div>
       <div className="overflow-hidden rounded-[12px] border border-line-soft">

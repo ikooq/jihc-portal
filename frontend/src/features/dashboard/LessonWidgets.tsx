@@ -25,7 +25,7 @@ export function NextLessonCard({ lessons, loading, showGroup }: { lessons?: Less
       <div className="relative flex items-center justify-between">
         <p className="inline-flex items-center gap-2 text-[13px] font-medium text-white/85">
           {focus?.running && <span className="size-2 rounded-full bg-white [animation:pulse-ring_1.6s_ease-out_infinite]" />}
-          {focus?.running ? t.dashboard.nowLesson : t.dashboard.nextLesson}
+          {focus?.lunch ? t.schedule.lunchNow : focus?.running ? t.dashboard.nowLesson : t.dashboard.nextLesson}
         </p>
         {focus && (
           <span className="tabular rounded-full bg-white/18 px-2.5 py-1 text-[12px] font-semibold ring-1 ring-white/25">
@@ -64,6 +64,11 @@ export function NextLessonCard({ lessons, loading, showGroup }: { lessons?: Less
                 transition={{ duration: 1, ease: 'easeOut' }}
               />
             </div>
+          ) : focus.lunch && focus.lesson.lunch ? (
+            <p className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[12.5px] font-medium">
+              <Coffee className="size-3.5" />
+              {fmt(t.schedule.resumesAt, { time: focus.lesson.halves?.[1]?.start ?? focus.lesson.lunch.end })}
+            </p>
           ) : (
             <p className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[12.5px] font-medium">
               <Clock3 className="size-3.5" />
@@ -150,6 +155,7 @@ export function TodaySchedule({
                       <div className="flex items-start justify-between gap-2">
                         <p className={cn('text-[14px] leading-snug font-semibold', st === 'done' ? 'text-muted' : 'text-ink')}>{l.subject}</p>
                         {st === 'now' && <Badge tone="primary" dot>{t.dashboard.nowLesson}</Badge>}
+                        {st === 'lunch' && <Badge tone="warning">{t.schedule.lunchNow}</Badge>}
                         {st === 'next' && <Badge tone="neutral">{t.dashboard.nextLesson}</Badge>}
                       </div>
                       <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted">

@@ -139,7 +139,7 @@ export interface Announcement {
   pinned: boolean
   author: { name: string; position: string }
   publishedAt: string
-  audience: string // "Все", "П-22-1" ...
+  audience: string // "Все", "3F-1" ...
   imageUrl?: string
 }
 

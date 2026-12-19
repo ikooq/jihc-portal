@@ -2,7 +2,14 @@ import { clockNow } from '@/utils/clock'
 import type { Lesson } from '@/types'
 import { minutesOf, nowMinutes, toISODate } from '@/utils'
 
-export type LessonStatus = 'done' | 'now' | 'next' | 'upcoming'
+export type LessonStatus = 'done' | 'now' | 'lunch' | 'next' | 'upcoming'
+
+/** true while the lunch inside this pair is going on (1st year, 3rd pair) */
+export function inLunch(l: Lesson, now = clockNow()) {
+  if (!l.lunch || l.date !== toISODate(now)) return false
+  const m = nowMinutes(now)
+  return m >= minutesOf(l.lunch.start) && m < minutesOf(l.lunch.end)
+}
 
 export function lessonStatus(l: Lesson, lessons: Lesson[], now = clockNow()): LessonStatus {
   const today = toISODate(now)
@@ -12,6 +19,7 @@ export function lessonStatus(l: Lesson, lessons: Lesson[], now = clockNow()): Le
   }
   const m = nowMinutes(now)
   if (m >= minutesOf(l.end)) return 'done'
+  if (inLunch(l, now)) return 'lunch'
   if (m >= minutesOf(l.start)) return 'now'
   const firstUpcoming = lessons
     .filter((x) => x.date === today && minutesOf(x.start) > m)
@@ -20,7 +28,7 @@ export function lessonStatus(l: Lesson, lessons: Lesson[], now = clockNow()): Le
 }
 
 /** Current lesson if one is running, otherwise the closest upcoming one */
-export function focusLesson(lessons: Lesson[], now = clockNow()): { lesson: Lesson; running: boolean } | null {
+export function focusLesson(lessons: Lesson[], now = clockNow()): { lesson: Lesson; running: boolean; lunch: boolean } | null {
   const sorted = [...lessons].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))
   const today = toISODate(now)
   const m = nowMinutes(now)
@@ -28,8 +36,9 @@ export function focusLesson(lessons: Lesson[], now = clockNow()): { lesson: Less
     if (l.cancelled) continue
     if (l.date < today) continue
     if (l.date === today && m >= minutesOf(l.end)) continue
-    const running = l.date === today && m >= minutesOf(l.start)
-    return { lesson: l, running }
+    const lunch = inLunch(l, now)
+    const running = l.date === today && m >= minutesOf(l.start) && !lunch
+    return { lesson: l, running, lunch }
   }
   return null
 }
