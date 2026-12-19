@@ -3,6 +3,8 @@ import { Logo } from '@/components/shared/Logo'
 import { LanguageSwitcher } from '@/components/shared/LanguageSwitcher'
 import { useI18n } from '@/locales'
 
+const YEAR = new Date().getFullYear()
+
 export function Footer() {
   const { t } = useI18n()
   const links = [
@@ -44,7 +46,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 flex flex-col justify-between gap-3 border-t border-line-soft pt-6 text-[13px] text-muted sm:flex-row">
-          <p>© {new Date().getFullYear()} Jambyl Innovation High College · JIHC Portal</p>
+          <p>© {YEAR} Jambyl Innovation High College · JIHC Portal</p>
           <p>{t.landing.footerProject}</p>
         </div>
       </div>

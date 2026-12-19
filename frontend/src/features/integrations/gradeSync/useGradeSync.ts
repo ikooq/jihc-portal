@@ -43,14 +43,15 @@ export function rowIssue(r: GradeSyncRow, max: number): RowIssue {
 }
 
 export function useGradeSync() {
-  const initialDraft = useRef(loadDraft())
+  // read the saved draft once, as state, so render never touches a ref
+  const [initialDraft] = useState(loadDraft)
   const [step, setStep] = useState<Step>('params')
-  const [params, setParams] = useState<GradeSyncParams>(initialDraft.current?.params ?? emptyParams())
-  const [rows, setRows] = useState<GradeSyncRow[]>(initialDraft.current?.rows ?? [])
-  const [platforms, setPlatforms] = useState<Platform[]>(initialDraft.current?.platforms ?? ['edupage', 'smartnation'])
+  const [params, setParams] = useState<GradeSyncParams>(initialDraft?.params ?? emptyParams())
+  const [rows, setRows] = useState<GradeSyncRow[]>(initialDraft?.rows ?? [])
+  const [platforms, setPlatforms] = useState<Platform[]>(initialDraft?.platforms ?? ['edupage', 'smartnation'])
   const [failPlatform, setFailPlatform] = useState<Platform | null>(null)
-  const [savedAt, setSavedAt] = useState<string | null>(initialDraft.current?.savedAt ?? null)
-  const [restored] = useState(() => !!initialDraft.current?.rows.length)
+  const [savedAt, setSavedAt] = useState<string | null>(initialDraft?.savedAt ?? null)
+  const [restored] = useState(() => !!initialDraft?.rows.length)
 
   const [groups, setGroups] = useState<Group[]>([])
   const [subjects, setSubjects] = useState<Subject[]>([])
@@ -67,7 +68,7 @@ export function useGradeSync() {
   }, [])
 
   /* load roster when group changes (keep restored draft if same group) */
-  const lastGroup = useRef(initialDraft.current?.params.groupId ?? '')
+  const lastGroup = useRef(initialDraft?.params.groupId ?? '')
   useEffect(() => {
     if (!params.groupId || params.groupId === lastGroup.current) return
     lastGroup.current = params.groupId

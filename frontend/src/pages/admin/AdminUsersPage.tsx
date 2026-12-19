@@ -27,10 +27,12 @@ export default function AdminUsersPage() {
   const [page, setPage] = useState(0)
 
   useEffect(() => {
-    const id = setTimeout(() => setSearch(q), 250)
+    const id = setTimeout(() => {
+      setSearch(q)
+      setPage(0)
+    }, 250)
     return () => clearTimeout(id)
   }, [q])
-  useEffect(() => setPage(0), [role, search])
 
   const { data = [], loading } = useAsync(() => adminService.getUsers({ role, search }), [role, search])
   const pages = Math.max(1, Math.ceil(data.length / PAGE))
@@ -41,7 +43,10 @@ export default function AdminUsersPage() {
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Tabs<RoleFilter>
           value={role}
-          onChange={setRole}
+          onChange={(r) => {
+            setRole(r)
+            setPage(0)
+          }}
           items={[
             { value: 'all', label: t.common.all },
             { value: 'student', label: t.ui.students },

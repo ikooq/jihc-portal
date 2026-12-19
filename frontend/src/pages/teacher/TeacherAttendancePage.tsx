@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { CheckCheck, Save } from 'lucide-react'
 import type { AttendanceStatus } from '@/types'
 import { useAsync } from '@/hooks/useAsync'
@@ -33,12 +33,13 @@ export default function TeacherAttendancePage() {
   const [date, setDate] = useState(toISODate(clockNow()))
   const [pair, setPair] = useState(2)
   const students = useAsync(() => teacherService.getGroupStudents(groupId), [groupId])
-  const [marks, setMarks] = useState<Record<string, AttendanceStatus>>({})
+  const [overrides, setOverrides] = useState<Record<string, AttendanceStatus>>({})
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => {
-    setMarks(Object.fromEntries((students.data ?? []).map((s) => [s.id, 'present' as AttendanceStatus])))
-  }, [students.data])
+  // everyone is present unless the teacher marks otherwise
+  const marks: Record<string, AttendanceStatus> = Object.fromEntries(
+    (students.data ?? []).map((s) => [s.id, overrides[s.id] ?? ('present' as AttendanceStatus)]),
+  )
 
   const counts = statuses.map((s) => [s, Object.values(marks).filter((m) => m === s).length] as const)
   const available = subjects.data?.filter((s) => s.groupIds.includes(groupId)) ?? []
@@ -61,7 +62,10 @@ export default function TeacherAttendancePage() {
     <div className="space-y-5">
       <Card className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t.common.group} htmlFor="ta-group">
-          <Select id="ta-group" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+          <Select id="ta-group" value={groupId} onChange={(e) => {
+              setGroupId(e.target.value)
+              setOverrides({})
+            }}>
             {groups.data?.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
@@ -107,7 +111,7 @@ export default function TeacherAttendancePage() {
               variant="outline"
               size="sm"
               icon={<CheckCheck className="size-4" />}
-              onClick={() => setMarks((m) => Object.fromEntries(Object.keys(m).map((k) => [k, 'present'])))}
+              onClick={() => setOverrides({})}
             >
               {t.markAttendance.allPresent}
             </Button>
@@ -135,7 +139,7 @@ export default function TeacherAttendancePage() {
                         key={st}
                         role="radio"
                         aria-checked={on}
-                        onClick={() => setMarks((m) => ({ ...m, [s.id]: st }))}
+                        onClick={() => setOverrides((m) => ({ ...m, [s.id]: st }))}
                         className={cn(
                           'h-9 rounded-[9px] px-1 text-[12px] font-medium transition-all duration-150',
                           on ? active[st] + ' shadow-xs' : 'text-muted hover:bg-white hover:text-ink',

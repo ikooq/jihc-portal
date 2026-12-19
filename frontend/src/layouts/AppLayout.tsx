@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { SidebarContent } from '@/components/navigation/Sidebar'
@@ -21,8 +21,13 @@ export default function AppLayout() {
     localStorage.setItem(STORAGE_KEYS.sidebar, collapsed ? '1' : '0')
   }, [collapsed])
 
-  useEffect(() => {
+  // a new page closes the mobile menu (adjusting state during render, no extra effect pass)
+  const [shownPath, setShownPath] = useState(pathname)
+  if (shownPath !== pathname) {
+    setShownPath(pathname)
     setMobileOpen(false)
+  }
+  useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])
 
@@ -88,7 +93,16 @@ export default function AppLayout() {
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto w-full max-w-[1440px] px-4 pt-6 pb-16 md:px-8 md:pt-8"
           >
-            {outlet}
+            {/* pages load lazily: keep the shell (sidebar, menu, top bar) on screen while one loads */}
+            <Suspense
+              fallback={
+                <div className="flex min-h-[50vh] items-center justify-center">
+                  <span className="size-6 animate-spin rounded-full border-2 border-light border-t-primary" />
+                </div>
+              }
+            >
+              {outlet}
+            </Suspense>
           </motion.main>
         </AnimatePresence>
       </div>

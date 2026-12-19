@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type DependencyList } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DependencyList } from 'react'
 
 export interface AsyncState<T> {
   data: T | undefined
@@ -18,10 +18,14 @@ export function useAsync<T>(fn: () => Promise<T>, deps: DependencyList): AsyncSt
   const [error, setError] = useState<Error | null>(null)
   const [tick, setTick] = useState(0)
   const fnRef = useRef(fn)
-  fnRef.current = fn
+  useLayoutEffect(() => {
+    fnRef.current = fn
+  })
 
   useEffect(() => {
     let alive = true
+    // a new request has to show loading at once: this effect is the fetch itself
+    // oxlint-disable-next-line react/set-state-in-effect
     setLoading(true)
     setError(null)
     fnRef
