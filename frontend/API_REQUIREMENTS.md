@@ -181,6 +181,7 @@ Dormitory rooms and college grounds that curators and tutors (тәрбиешіл
 | GET | `/bookings` | `from`, `to` (YYYY-MM-DD) | `Booking[]` for the visible spaces |
 | POST | `/bookings` | `BookingInput { spaceId, date, start, end, groupIds, activity, note? }` | `Booking` |
 | DELETE | `/bookings/{id}` | – | 204 |
+| GET | `/groups/busy` | `groupIds` (comma-separated), `from`, `to` | `GroupBusy[]`: lessons, electives, etudes and bookings of those groups |
 
 Rules the backend must enforce (the frontend only mirrors them):
 
@@ -192,6 +193,9 @@ Rules the backend must enforce (the frontend only mirrors them):
 - **Time window** 08:00–22:30 (lights-out), end after start, not in the past (422).
 - **No double booking** of a space: overlapping time answers 409 `BOOKING_CONFLICT` with a message
   that names the taken time.
+- **A group is in one place at a time.** A booking whose group already has another booking at that time
+  answers 409 `GROUP_BUSY`. Lessons, electives and etudes (18:40–19:40, 20:00–20:40 on school days) are
+  only warnings: the curator may book anyway when a lesson was moved or cancelled.
 - **Cancel** only your own booking; administration can cancel any (403 otherwise).
 - `Space.photoUrl` — the real photo of the room. Until it is set the frontend shows a placeholder.
 - Boys' room names in the demo are placeholders (`placeholderName: true`); the college will provide real ones.

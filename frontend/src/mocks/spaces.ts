@@ -53,7 +53,15 @@ export function seedBookings(): Booking[] {
     bookedById,
     createdAt: at,
   })
+  // the next school day, for a demo booking that runs into the evening etude
+  let next = addDays(clockNow(), 1)
+  while ((next.getDay() + 6) % 7 > 4) next = addDays(next, 1)
+  const clash: Booking = {
+    ...b('bk-13', 'sp-b-study', 0, '18:00', '19:30', [['g-is231', '2D-1']], 'study', 'Жумабеков Е.', 'u-tc-001'),
+    date: toISODate(next),
+  }
   return [
+    clash,
     b('bk-1', 'sp-kazakh', 4, '21:00', '22:15', [['g-p221', '3F-1']], 'cinema', 'Ахметова А.'),
     b('bk-2', 'sp-activity', 2, '21:00', '22:00', [['g-is231', '2D-1']], 'crafts', 'Нурланова Г.'),
     b('bk-3', 'sp-reading', 1, '21:00', '22:00', [['g-p221', '3F-1']], 'study', 'Ахметова А.'),
@@ -89,7 +97,7 @@ export function seedBookings(): Booking[] {
     b('bk-8', 'sp-tapchan-back', 3, '16:30', '17:30', [['g-vt241', '1F-2']], 'free', 'Сатыбалдиев К.'),
     b('bk-9', 'sp-coffee', 0, '16:15', '17:00', [['g-is231', '2D-1']], 'other', 'Ли Е.'),
     b('bk-10', 'sp-kazakh', 6, '21:00', '22:30', [['g-is231', '2D-1']], 'drawing', 'Нурланова Г.'),
-    b('bk-11', 'sp-b-game', 5, '21:00', '22:00', [['g-p222', '3F-2']], 'free', 'Беков Р.'),
+    b('bk-11', 'sp-b-game', 4, '21:00', '22:00', [['g-p222', '3F-2']], 'free', 'Беков Р.'),
     b('bk-12', 'sp-tapchan-front', 6, '16:30', '18:00', [['g-p221', '3F-1']], 'tea', 'Ахметова А.'),
   ]
 }

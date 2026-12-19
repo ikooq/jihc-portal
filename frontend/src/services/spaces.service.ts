@@ -3,11 +3,15 @@
  * Who sees which dormitory is decided by the backend from the signed-in user;
  * the mock only imitates that rule with the demo session.
  */
-import type { Booking, BookingInput, Gender, Role, Space } from '@/types'
+import type { Booking, BookingInput, Gender, GroupBusy, Role, Space } from '@/types'
 import { api, ApiError } from './api/client'
 import { STORAGE_KEYS, USE_MOCKS, currentLocale } from './config'
 import { groups } from '@/mocks/data'
 import { seedBookings, spaces } from '@/mocks/spaces'
+import { buildGroupBusy } from '@/mocks/groupBusy'
+import { findConflicts, overlaps } from '@/utils/conflicts'
+
+export { overlaps }
 import { minutesOf, sleep, toISODate } from '@/utils'
 import { clockNow } from '@/utils/clock'
 
@@ -23,6 +27,8 @@ export interface SpacesService {
   /** 409 BOOKING_CONFLICT when the space is taken at that time */
   createBooking(input: BookingInput): Promise<Booking>
   cancelBooking(id: string): Promise<void>
+  /** lessons, etudes and bookings of these groups, for the clash check */
+  getGroupBusy(q: { groupIds: string[]; from: string; to: string }): Promise<GroupBusy[]>
 }
 
 const httpSpaces: SpacesService = {
@@ -30,6 +36,7 @@ const httpSpaces: SpacesService = {
   getBookings: (q) => api.get('/bookings', q),
   createBooking: (input) => api.post('/bookings', input),
   cancelBooking: (id) => api.delete(`/bookings/${id}`),
+  getGroupBusy: ({ groupIds, from, to }) => api.get('/groups/busy', { groupIds: groupIds.join(','), from, to }),
 }
 
 /* ---------------- Mock ---------------- */
@@ -55,10 +62,6 @@ function me(): Me | null {
 export function visibleSpaces(all: Space[], user: Pick<Me, 'role' | 'gender'> | null): Space[] {
   if (user?.role === 'admin') return all
   return all.filter((s) => s.zone === 'outdoor' || (!!user?.gender && s.gender === user.gender))
-}
-
-export function overlaps(a: { start: string; end: string }, b: { start: string; end: string }) {
-  return minutesOf(a.start) < minutesOf(b.end) && minutesOf(b.start) < minutesOf(a.end)
 }
 
 const msg = (ru: string, kz: string, en: string) => ({ ru, kz, en })[currentLocale()]
@@ -113,6 +116,19 @@ const mockSpaces: SpacesService = {
         ),
       )
     }
+    const busy = buildGroupBusy(input.groupIds, input.date, input.date, bookings(), currentLocale())
+    const [taken] = findConflicts(input, busy).blocking
+    if (taken) {
+      throw new ApiError(
+        409,
+        'GROUP_BUSY',
+        msg(
+          `У группы ${taken.groupName} уже есть бронь ${taken.start}–${taken.end}`,
+          `${taken.groupName} тобының ${taken.start}–${taken.end} брондауы бар`,
+          `${taken.groupName} already has a booking ${taken.start}–${taken.end}`,
+        ),
+      )
+    }
     const created: Booking = {
       ...input,
       id: `bk-${Date.now()}`,
@@ -137,6 +153,10 @@ const mockSpaces: SpacesService = {
       )
     }
     bookings().splice(i, 1)
+  },
+  async getGroupBusy({ groupIds, from, to }) {
+    await sleep(200)
+    return buildGroupBusy(groupIds, from, to, bookings(), currentLocale())
   },
 }
 

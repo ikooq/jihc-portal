@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { CalendarPlus, ChevronLeft, ChevronRight, Info, Trash2, Users } from 'lucide-react'
-import type { ActivityKind, Booking, Group, Space } from '@/types'
+import { AlertTriangle, CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight, Info, Trash2, Users } from 'lucide-react'
+import type { ActivityKind, Booking, Group, GroupBusy, Space } from '@/types'
 import { useAsync } from '@/hooks/useAsync'
 import { useNow } from '@/hooks/useNow'
 import { spacesService, validateBooking, MAX_GROUPS } from '@/services/spaces.service'
@@ -8,7 +8,8 @@ import { teacherService } from '@/services/teacher.service'
 import { adminService } from '@/services/admin.service'
 import { ApiError } from '@/services/api/client'
 import { useAuth } from '@/features/auth/AuthProvider'
-import { DayBar, SpacePhoto, bookingTimes, toHHMM } from '@/features/spaces/SpaceParts'
+import { DayBar, GroupBar, SpacePhoto, bookingTimes, toHHMM } from '@/features/spaces/SpaceParts'
+import { findConflicts } from '@/utils/conflicts'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button, IconButton } from '@/components/ui/Button'
@@ -50,10 +51,32 @@ export default function SpacesPage() {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  /** bumped after every create or cancel so the lists below refetch */
+  const [rev, setRev] = useState(0)
 
   const days = Array.from({ length: 7 }, (_, i) => toISODate(addDays(weekStart, i)))
   const spaces = useAsync(() => spacesService.getSpaces(), [])
-  const bookings = useAsync(() => spacesService.getBookings({ from: days[0], to: days[6] }), [days[0]])
+  const bookings = useAsync(() => spacesService.getBookings({ from: days[0], to: days[6] }), [days[0], rev])
+  const today = toISODate(now)
+  const horizon = toISODate(addDays(now, 13))
+  const upcoming = useAsync(() => spacesService.getBookings({ from: today, to: horizon }), [today, rev])
+  const mine = (upcoming.data ?? []).filter((b) => b.bookedById === user?.id)
+  const mineGroups = [...new Set(mine.flatMap((b) => b.groupIds))].sort().join(',')
+  const mineBusy = useAsync<GroupBusy[]>(
+    () => (mineGroups ? spacesService.getGroupBusy({ groupIds: mineGroups.split(','), from: today, to: horizon }) : Promise.resolve([])),
+    [mineGroups, today, rev],
+  )
+  const draftGroups = draft?.groupIds.join(',') ?? ''
+  const draftBusy = useAsync<GroupBusy[]>(
+    () =>
+      draft && draftGroups
+        ? spacesService.getGroupBusy({ groupIds: draftGroups.split(','), from: draft.date, to: draft.date })
+        : Promise.resolve([]),
+    [draft?.date, draftGroups, rev],
+  )
+  const clashes = draft ? findConflicts(draft, draftBusy.data ?? []) : { blocking: [], warnings: [] }
+  const busyText = (b: GroupBusy) =>
+    `${b.groupName} · ${b.kind === 'booking' ? t.spaces.activities[b.title as ActivityKind] : b.kind === 'etude' ? t.spaces.busyKinds.etude : `${t.spaces.busyKinds[b.kind]}: ${b.title}`}, ${b.start}–${b.end}`
   const groups = useAsync<Group[]>(
     () =>
       user?.role === 'admin' ? adminService.getGroups() : user?.role === 'teacher' ? teacherService.getMyGroups() : Promise.resolve([]),
@@ -70,8 +93,6 @@ export default function SpacesPage() {
     return m
   }, [bookings.data])
   const on = (spaceId: string, date: string) => byKey.get(`${spaceId}|${date}`) ?? []
-  const today = toISODate(now)
-  const mine = (bookings.data ?? []).filter((b) => b.bookedById === user?.id)
   const spaceName = (id: string) => spaces.data?.find((s) => s.id === id)?.name ?? id
 
   const moveWeek = (n: number) => {
@@ -103,6 +124,8 @@ export default function SpacesPage() {
     if (!open || !draft) return
     const problem = validateBooking(draft, clockNow())
     if (problem) return setError(problem)
+    const [taken] = clashes.blocking
+    if (taken) return setError(fmt(t.spaces.groupTaken, { group: taken.groupName, from: taken.start, to: taken.end }))
     setSaving(true)
     try {
       const b = await spacesService.createBooking({ ...draft, spaceId: open.id, note: draft.note.trim() || undefined })
@@ -117,7 +140,7 @@ export default function SpacesPage() {
         }),
       })
       setDraft(null)
-      bookings.reload()
+      setRev((r) => r + 1)
     } catch (e) {
       setError(e instanceof ApiError || e instanceof Error ? e.message : String(e))
     } finally {
@@ -129,7 +152,7 @@ export default function SpacesPage() {
     try {
       await spacesService.cancelBooking(b.id)
       toast({ kind: 'info', title: t.spaces.cancelled, text: `${spaceName(b.spaceId)} · ${b.start}–${b.end}` })
-      bookings.reload()
+      setRev((r) => r + 1)
     } catch (e) {
       toast({ kind: 'error', title: e instanceof Error ? e.message : String(e) })
     }
@@ -256,24 +279,32 @@ export default function SpacesPage() {
             <p className="text-[13.5px] text-muted">{t.spaces.noMine}</p>
           ) : (
             <ul className="divide-y divide-line-soft">
-              {mine.map((b) => (
-                <li key={b.id} className="flex items-center gap-3 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">
-                      {spaceName(b.spaceId)} · {t.spaces.activities[b.activity]}
-                    </p>
-                    <p className="text-[12.5px] text-muted">
-                      {formatDate(b.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}, {b.start}–{b.end} ·{' '}
-                      {b.groupNames.join(', ')}
-                    </p>
-                  </div>
-                  {b.date >= today && (
-                    <Button size="sm" variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => cancel(b)}>
-                      <span className="hidden sm:inline">{t.spaces.cancel}</span>
-                    </Button>
-                  )}
-                </li>
-              ))}
+              {mine.map((b) => {
+                const warn = findConflicts(b, mineBusy.data ?? [], b.id).warnings
+                return (
+                  <li key={b.id} className="flex items-center gap-3 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">
+                        {spaceName(b.spaceId)} · {t.spaces.activities[b.activity]}
+                      </p>
+                      <p className="text-[12.5px] text-muted">
+                        {formatDate(b.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}, {b.start}–{b.end} ·{' '}
+                        {b.groupNames.join(', ')}
+                      </p>
+                      {warn.map((w, i) => (
+                        <p key={i} className="mt-1 flex items-start gap-1.5 text-[12.5px] font-medium text-warning">
+                          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> {busyText(w)}
+                        </p>
+                      ))}
+                    </div>
+                    {b.date >= today && (
+                      <Button size="sm" variant="ghost" icon={<Trash2 className="size-4" />} onClick={() => cancel(b)}>
+                        <span className="hidden sm:inline">{t.spaces.cancel}</span>
+                      </Button>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           )}
         </Card>
@@ -293,8 +324,8 @@ export default function SpacesPage() {
               <Button variant="ghost" onClick={() => setDraft(null)}>
                 {t.spaces.back}
               </Button>
-              <Button loading={saving} onClick={submit} icon={<CalendarPlus className="size-4" />}>
-                {t.spaces.book}
+              <Button loading={saving} disabled={clashes.blocking.length > 0} onClick={submit} icon={<CalendarPlus className="size-4" />}>
+                {clashes.warnings.length ? t.spaces.bookAnyway : t.spaces.book}
               </Button>
             </div>
           ) : canBook ? (
@@ -400,6 +431,49 @@ export default function SpacesPage() {
                 })}
               </div>
             </Field>
+
+            {draft.groupIds.length > 0 && (
+              <div className="space-y-2.5 rounded-[14px] border border-line-soft p-3.5">
+                <p className="text-[13px] font-semibold">{t.spaces.groupDay}</p>
+                {draft.groupIds.map((gid) => {
+                  const items = (draftBusy.data ?? []).filter((b) => b.groupId === gid)
+                  const name = groups.data?.find((g) => g.id === gid)?.name ?? gid
+                  const hit = [...clashes.blocking, ...clashes.warnings].some((b) => b.groupId === gid)
+                  return (
+                    <div key={gid} className="flex items-center gap-3">
+                      <span className="w-12 shrink-0 text-[12.5px] font-medium">{name}</span>
+                      <div className="flex-1">
+                        <GroupBar items={items} preview={draft} clash={hit} />
+                      </div>
+                    </div>
+                  )
+                })}
+                <div className="flex gap-3">
+                  <span className="w-12 shrink-0" />
+                  <DayBar className="flex-1 [&>div:first-child]:hidden" bookings={[]} labels />
+                </div>
+                {draftBusy.loading ? null : clashes.blocking.length + clashes.warnings.length === 0 ? (
+                  <p className="flex items-center gap-1.5 text-[13px] font-medium text-success">
+                    <CheckCircle2 className="size-4" /> {t.spaces.noClash}
+                  </p>
+                ) : (
+                  <div
+                    className={cn(
+                      'space-y-1 rounded-[10px] px-3 py-2',
+                      clashes.blocking.length ? 'bg-error-soft text-error' : 'bg-warning-soft text-warning',
+                    )}
+                  >
+                    <p className="text-[13px] font-semibold">{t.spaces.clashes}</p>
+                    {[...clashes.blocking, ...clashes.warnings].map((b, i) => (
+                      <p key={i} className="flex items-start gap-1.5 text-[12.5px]">
+                        <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> {busyText(b)}
+                      </p>
+                    ))}
+                    {clashes.blocking.length === 0 && <p className="text-[12px] opacity-80">{t.spaces.clashHint}</p>}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label={t.spaces.activity} htmlFor="bk-act">

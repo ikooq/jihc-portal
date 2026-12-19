@@ -135,7 +135,20 @@ const teacherGroupFor: Record<string, string[]> = {
   's-net': ['g-is231'],
 }
 
-function subjectName(id: string) {
+/** Extra lessons and electives some groups have on top of the usual pairs */
+const groupExtras: Record<string, Tpl[][]> = {
+  'g-p222': [[], [[5, 's-algo', 'practice', '210']], [], [], [], []],
+  'g-is231': [[], [], [[5, 's-net', 'practice', '305']], [], [], []],
+  'g-vt241': [[], [], [], [[6, 's-eng', 'practice', '118']], [], []],
+}
+
+/** Weekly template (Mon..Sat) of any demo group: 3F-1 has its own, the others are shifted copies */
+export function groupWeek(groupId: string): Tpl[][] {
+  const k = Math.max(0, groups.findIndex((g) => g.id === groupId))
+  return studentWeek.map((_, wd) => [...studentWeek[(wd + k) % 6], ...(groupExtras[groupId]?.[wd] ?? [])])
+}
+
+export function subjectName(id: string) {
   return studentSubjects.find((s) => s.id === id)?.name ?? subjects.find((s) => s.id === id)?.name ?? id
 }
 function subjectTeacher(id: string) {

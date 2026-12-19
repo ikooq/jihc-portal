@@ -342,3 +342,19 @@ export interface Booking {
 }
 
 export type BookingInput = Pick<Booking, 'spaceId' | 'date' | 'start' | 'end' | 'groupIds' | 'activity' | 'note'>
+
+/** What keeps a group busy at a given time, for the clash check */
+export type BusyKind = 'lesson' | 'extra' | 'elective' | 'etude' | 'booking'
+
+export interface GroupBusy {
+  groupId: string
+  groupName: string
+  date: string
+  start: string
+  end: string
+  kind: BusyKind
+  /** subject name, or the activity of another booking */
+  title: string
+  /** set for kind 'booking' */
+  bookingId?: string
+}

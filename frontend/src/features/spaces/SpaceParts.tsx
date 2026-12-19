@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 import { Coffee, Flame, Goal, Sofa, Tent, type LucideIcon } from 'lucide-react'
-import type { Booking, Space, SpaceKind } from '@/types'
+import type { Booking, BusyKind, GroupBusy, Space, SpaceKind } from '@/types'
 import { BOOKING_CLOSE, BOOKING_OPEN } from '@/services/spaces.service'
 import { useI18n } from '@/locales'
 import { cn, minutesOf } from '@/utils'
@@ -120,3 +120,39 @@ export const bookingTimes = (() => {
 })()
 
 export const toHHMM = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+
+const busyTone: Record<BusyKind, string> = {
+  lesson: 'bg-[#c9d3e3] text-ink',
+  extra: 'bg-[#c9d3e3] text-ink',
+  elective: 'bg-[#dbe2ee] text-ink',
+  etude: 'bg-[#f6d9a8] text-[#7a4b00]',
+  booking: 'bg-primary text-white',
+}
+
+/** One group's day: lessons grey, etudes amber, other bookings blue, the new booking outlined */
+export function GroupBar({ items, preview, clash }: { items: GroupBusy[]; preview: { start: string; end: string }; clash: boolean }) {
+  const { t } = useI18n()
+  const ok = minutesOf(preview.end) > minutesOf(preview.start)
+  return (
+    <div className="relative h-6 overflow-hidden rounded-[7px] bg-[#eef3fb]">
+      {items.map((b, i) => (
+        <span
+          key={i}
+          title={`${t.spaces.busyKinds[b.kind]} · ${b.start}–${b.end}`}
+          className={cn('absolute inset-y-0.5 rounded-[5px]', busyTone[b.kind])}
+          style={{ left: pct(minutesOf(b.start)), width: `calc(${pct(minutesOf(b.end))} - ${pct(minutesOf(b.start))})` }}
+        />
+      ))}
+      {ok && (
+        <span
+          className={cn(
+            'absolute inset-y-0 rounded-[7px] border-2 border-dashed',
+            clash ? 'border-error bg-error/10' : 'border-success bg-success/10',
+          )}
+          style={{ left: pct(minutesOf(preview.start)), width: `calc(${pct(minutesOf(preview.end))} - ${pct(minutesOf(preview.start))})` }}
+          aria-hidden
+        />
+      )}
+    </div>
+  )
+}
