@@ -274,6 +274,8 @@ Types `YearPreview`, `YearGroup`, `YearResult` are in `src/types/index.ts`. Admi
   course (1F-2 → 2F-2). The group keeps its id, so students, grades and attendance stay with it.
 - 3rd-course groups graduate: they leave the active list and go to the archive with the year. There is no 4th course.
   `YearGroup.graduates` is true for them.
+- `User.groupName` in a session is read at sign-in: return the new name in the next `Session` after the move.
+  A student of a graduated group signs in as a graduate (no schedule); this is up to the backend.
 - Once per academic year (409 `ALREADY_DONE`). Bookings and the activity plan show the new names.
 - First-year groups are created separately after enrolment.
 

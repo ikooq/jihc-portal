@@ -1,7 +1,7 @@
 import type { LoginRequest, Role, Session } from '@/types'
 import { api, ApiError } from './api/client'
 import { USE_MOCKS, currentLocale } from './config'
-import { demoUsers } from '@/mocks/data'
+import { demoUsers, groups } from '@/mocks/data'
 import { sleep } from '@/utils'
 
 export interface AuthService {
@@ -20,10 +20,13 @@ const httpAuth: AuthService = {
 }
 
 function demoSession(role: Role): Session {
+  const user = demoUsers[role]
+  // the group name is read at sign-in, so it follows a move to the next course (an archived group keeps its last name)
+  const group = user.groupId ? groups.find((g) => g.id === user.groupId) : undefined
   return {
     accessToken: `demo-${role}-${Date.now()}`,
     expiresAt: new Date(Date.now() + 8 * 3600000).toISOString(),
-    user: demoUsers[role],
+    user: group ? { ...user, groupName: group.name } : user,
     isDemo: true,
   }
 }
@@ -33,7 +36,11 @@ const mockAuth: AuthService = {
     await sleep(700)
     const match = Object.values(demoUsers).find((u) => u.email.toLowerCase() === email.toLowerCase())
     if (!match || password !== 'demo1234') {
-      throw new ApiError(401, 'INVALID_CREDENTIALS', { ru: 'Неверный email или пароль', kz: 'Email немесе құпиясөз қате', en: 'Wrong email or password' }[currentLocale()])
+      throw new ApiError(
+        401,
+        'INVALID_CREDENTIALS',
+        { ru: 'Неверный email или пароль', kz: 'Email немесе құпиясөз қате', en: 'Wrong email or password' }[currentLocale()],
+      )
     }
     return demoSession(match.role)
   },

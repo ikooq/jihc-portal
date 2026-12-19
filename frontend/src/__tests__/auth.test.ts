@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { authService } from '@/services/auth.service'
 import { USE_MOCKS } from '@/services/config'
+import { groups } from '@/mocks/data'
 
 describe('demo auth (mock service)', () => {
   beforeEach(() => {
@@ -25,5 +26,18 @@ describe('demo auth (mock service)', () => {
     const check = expect(p).rejects.toMatchObject({ status: 401 })
     await vi.runAllTimersAsync()
     await check
+  })
+
+  it('the student’s group name is the current one, e.g. after a move to the next course', async () => {
+    const g = groups.find((x) => x.id === 'g-p221')!
+    const before = g.name
+    g.name = '4F-1'
+    try {
+      const p = authService.demoLogin('student')
+      await vi.runAllTimersAsync()
+      expect((await p).user.groupName).toBe('4F-1')
+    } finally {
+      g.name = before
+    }
   })
 })
