@@ -323,6 +323,11 @@ const appEn: AppDictionary = {
     },
   },
   plan: {
+    tonight: 'Tonight',
+    tomorrow: 'Tomorrow',
+    lightsOut: 'Lights-out at 22:30',
+    openWeek: 'Whole week',
+    noneTonight: 'Free evening tonight',
     intro: 'The group’s evenings after the second etude, until lights-out at 22:30. Hold an activity in the etude classroom or book a space.',
     introStudent: 'What your group does in the evenings this week. The tutor makes the plan.',
     planned: 'Evenings planned: {n} of 7',

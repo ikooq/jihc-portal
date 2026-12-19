@@ -7,6 +7,7 @@ import { contentService } from '@/services/content.service'
 import { Chip, WelcomeBanner } from '@/features/dashboard/WelcomeBanner'
 import { NextLessonCard, TodaySchedule } from '@/features/dashboard/LessonWidgets'
 import { AnnouncementsWidget, AttendanceCard, AverageCard, EventsWidget, RecentGrades } from '@/features/dashboard/StudentWidgets'
+import { TonightWidget } from '@/features/dashboard/TonightWidget'
 import { Stagger, StaggerItem } from '@/components/shared/Reveal'
 import { useI18n } from '@/locales'
 import { addDays, fmt, toISODate } from '@/utils'
@@ -69,15 +70,19 @@ export default function StudentDashboard() {
       </StaggerItem>
 
       <StaggerItem className="md:col-span-2 lg:col-span-7">
-        <RecentGrades grades={grades.data} loading={grades.loading} />
+        <TonightWidget groupId={user?.groupId} today={today} tomorrow={toISODate(addDays(clockNow(), 1))} />
       </StaggerItem>
 
       <StaggerItem className="md:col-span-2 lg:col-span-7">
-        <AnnouncementsWidget items={news.data} loading={news.loading} />
+        <RecentGrades grades={grades.data} loading={grades.loading} />
       </StaggerItem>
 
       <StaggerItem className="md:col-span-2 lg:col-span-5">
         <EventsWidget items={events.data} loading={events.loading} />
+      </StaggerItem>
+
+      <StaggerItem className="md:col-span-2 lg:col-span-12">
+        <AnnouncementsWidget items={news.data} loading={news.loading} />
       </StaggerItem>
     </Stagger>
   )
