@@ -52,6 +52,7 @@ const fromBooking = (b: Booking, groupId: string): PlannedActivity => ({
   plannedById: b.bookedById,
   plannedBy: b.bookedBy,
   sharedWith: b.groupNames.filter((_, i) => b.groupIds[i] !== groupId),
+  pending: b.guest?.status === 'pending' && b.guest.groupId === groupId,
 })
 
 const hidden = { place: 'space' as const, plannedById: '', plannedBy: '' }

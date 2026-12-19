@@ -8,7 +8,7 @@ import { teacherService } from '@/services/teacher.service'
 import { adminService } from '@/services/admin.service'
 import { ApiError } from '@/services/api/client'
 import { useAuth } from '@/features/auth/AuthProvider'
-import { DayBar, GroupBar, SpacePhoto } from '@/features/spaces/SpaceParts'
+import { DayBar, GroupBar, GuestBadge, SpacePhoto } from '@/features/spaces/SpaceParts'
 import { bookingTimes, toHHMM } from '@/features/spaces/bookingTime'
 import { findConflicts } from '@/utils/conflicts'
 import { ACTIVITY_KINDS, useBusyLabel } from '@/features/activities/activityLook'
@@ -136,13 +136,13 @@ export default function SpacesPage() {
       const b = await spacesService.createBooking({ ...draft, spaceId: open.id, note: draft.note.trim() || undefined })
       toast({
         kind: 'success',
-        title: t.spaces.booked,
+        title: b.guest ? t.spaces.invitedTitle : t.spaces.booked,
         text: fmt(t.spaces.bookedText, {
           space: open.name,
           date: formatDate(b.date, locale, { weekday: 'short', day: 'numeric', month: 'short' }),
           from: b.start,
           to: b.end,
-        }),
+        }).concat(b.guest ? ` · ${fmt(t.spaces.invitedText, { group: b.guest.groupName, tutor: b.guest.tutor })}` : ''),
       })
       setDraft(null)
       setRev((r) => r + 1)
@@ -162,6 +162,13 @@ export default function SpacesPage() {
       toast({ kind: 'error', title: e instanceof Error ? e.message : String(e) })
     }
   }
+
+  // the second group of a joint event gets an invitation when its tutor is someone else
+  const guestGroup = draft && draft.groupIds.length > 1 ? groups.data?.find((g) => g.id === draft.groupIds[1]) : undefined
+  const inviteHint =
+    guestGroup && guestGroup.tutorId !== user?.id
+      ? fmt(t.spaces.inviteHint, { group: guestGroup.name, tutor: guestGroup.tutor ?? '' })
+      : undefined
 
   const placeLabel = (s: Space) =>
     s.zone === 'outdoor' ? t.spaces.shared : s.gender === 'female' ? t.spaces.dormFemale : t.spaces.dormMale
@@ -296,6 +303,11 @@ export default function SpacesPage() {
                         {formatDate(b.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}, {b.start}–{b.end} ·{' '}
                         {b.groupNames.join(', ')}
                       </p>
+                      {b.guest && (
+                        <div className="mt-1">
+                          <GuestBadge guest={b.guest} />
+                        </div>
+                      )}
                       {warn.map((w, i) => (
                         <p key={i} className="mt-1 flex items-start gap-1.5 text-[12.5px] font-medium text-warning">
                           <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> {busyText(w)}
@@ -410,7 +422,7 @@ export default function SpacesPage() {
 
             <DayBar bookings={(draftDay.data ?? []).filter((b) => b.spaceId === open.id)} preview={draft} labels />
 
-            <Field label={t.spaces.groups} hint={t.spaces.groupsHint}>
+            <Field label={t.spaces.groups} hint={inviteHint ?? t.spaces.groupsHint}>
               <div className="flex flex-wrap gap-2">
                 {(groups.data ?? []).map((g) => {
                   const picked = draft.groupIds.includes(g.id)
@@ -534,6 +546,7 @@ function BookingList({
               {t.spaces.activities[b.activity]}
             </p>
             <p className="truncate text-[12px] text-muted">
+              {b.guest?.status === 'pending' ? `${fmt(t.spaces.guestPending, { group: b.guest.groupName })} · ` : ''}
               {b.groupNames.join(', ')} · {fmt(t.spaces.by, { name: b.bookedBy })}
               {b.note ? ` · ${b.note}` : ''}
             </p>

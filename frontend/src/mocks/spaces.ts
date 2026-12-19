@@ -60,7 +60,48 @@ export function seedBookings(): Booking[] {
     ...b('bk-13', 'sp-b-study', 0, '18:00', '19:30', [['g-is231', '2D-1']], 'study', 'Жумабеков Е.', 'u-tc-001'),
     date: toISODate(next),
   }
+  // a joint event 2D-1 invites 1F-2 to (the demo teacher answers), and one he sent to 3F-1
+  const soon = (n: number) => toISODate(addDays(clockNow(), n))
+  const invite: Booking = {
+    ...b(
+      'bk-14',
+      'sp-tapchan-front',
+      0,
+      '17:30',
+      '18:30',
+      [
+        ['g-is231', '2D-1'],
+        ['g-vt241', '1F-2'],
+      ],
+      'tea',
+      'Нурланова Г.',
+      'u-tu-nur',
+    ),
+    date: soon(1),
+    note: 'Знакомство первокурсников со вторым курсом',
+    guest: { groupId: 'g-vt241', groupName: '1F-2', tutor: 'Жумабеков Е.', status: 'pending' },
+  }
+  const sent: Booking = {
+    ...b(
+      'bk-15',
+      'sp-coffee',
+      0,
+      '17:30',
+      '18:30',
+      [
+        ['g-p222', '3F-2'],
+        ['g-p221', '3F-1'],
+      ],
+      'tea',
+      'Жумабеков Е.',
+      'u-tc-001',
+    ),
+    date: soon(2),
+    guest: { groupId: 'g-p221', groupName: '3F-1', tutor: 'Ахметова А.', status: 'pending' },
+  }
   return [
+    invite,
+    sent,
     clash,
     b('bk-1', 'sp-kazakh', 4, '21:00', '22:15', [['g-p221', '3F-1']], 'cinema', 'Ахметова А.'),
     b('bk-2', 'sp-activity', 2, '21:00', '22:00', [['g-is231', '2D-1']], 'crafts', 'Нурланова Г.'),

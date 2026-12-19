@@ -182,6 +182,9 @@ Dormitory rooms and college grounds that curators and tutors (тәрбиешіл
 | POST | `/bookings` | `BookingInput { spaceId, date, start, end, groupIds, activity, note? }` | `Booking` |
 | DELETE | `/bookings/{id}` | – | 204 |
 | GET | `/groups/busy` | `groupIds` (comma-separated), `from`, `to` | `GroupBusy[]`: lessons, electives, etudes, bookings and classroom activities (`kind: "activity"`) of those groups |
+| GET | `/bookings/invitations` | — | `Booking[]`: joint events the user's groups are invited to, `guest.status = "pending"`, from today |
+| POST | `/bookings/:id/accept` | — | `Booking` with `guest.status = "accepted"` |
+| POST | `/bookings/:id/decline` | — | `Booking` without the guest group, `guest.status = "declined"` |
 
 Rules the backend must enforce (the frontend only mirrors them):
 
@@ -194,7 +197,12 @@ Rules the backend must enforce (the frontend only mirrors them):
 - **No double booking** of a space: overlapping time answers 409 `BOOKING_CONFLICT` with a message
   that names the taken time.
 - **A group is in one place at a time.** A booking whose group already has another booking at that time
-  or a planned activity at that time answers 409 `GROUP_BUSY`. Lessons, electives and etudes (18:40–19:40, 20:00–20:40 on school days) are
+  or a planned activity at that time answers 409 `GROUP_BUSY`.
+- Joint events: when the second group's tutor (`Group.tutorId`) is not the booker, the booking is created with
+  `guest: { groupId, groupName, tutor, status: "pending" }`; the space and both groups' time are held at once.
+  Only that tutor or the administration answers (403 otherwise). Declining removes the guest group from
+  `groupIds` and frees its time; the host group keeps the booking. Notify the tutor about a new invitation.
+- `Group.tutorId` / `Group.tutor`: the tutor who plans the group's evenings. Lessons, electives and etudes (18:40–19:40, 20:00–20:40 on school days) are
   only warnings: the curator may book anyway when a lesson was moved or cancelled.
 - **Cancel** only your own booking; administration can cancel any (403 otherwise).
 - `Space.photoUrl` — the real photo of the room. Until it is set the frontend shows a placeholder.

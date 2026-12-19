@@ -240,6 +240,11 @@ export default function ActivitiesPage() {
                               {p.place === 'classroom' ? t.plan.classroom : (spaceName(p.spaceId) ?? t.plan.hiddenSpace)}
                             </span>
                           </p>
+                          {p.pending && (
+                            <p className="mt-0.5 inline-flex rounded-full bg-warning-soft px-2 py-0.5 text-[11.5px] font-semibold text-warning">
+                              {t.plan.pending}
+                            </p>
+                          )}
                           {!!p.sharedWith?.length && (
                             <p className="text-[12.5px] text-muted">{fmt(t.plan.together, { groups: p.sharedWith.join(', ') })}</p>
                           )}

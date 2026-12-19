@@ -31,6 +31,10 @@ export interface SpacesService {
   cancelBooking(id: string): Promise<void>
   /** lessons, etudes and bookings of these groups, for the clash check */
   getGroupBusy(q: { groupIds: string[]; from: string; to: string }): Promise<GroupBusy[]>
+  /** joint events the user's groups are invited to and have not answered */
+  getInvitations(): Promise<Booking[]>
+  /** the guest group's tutor accepts, or declines (the group leaves the booking) */
+  respondInvitation(id: string, accept: boolean): Promise<Booking>
 }
 
 const httpSpaces: SpacesService = {
@@ -39,6 +43,8 @@ const httpSpaces: SpacesService = {
   createBooking: (input) => api.post('/bookings', input),
   cancelBooking: (id) => api.delete(`/bookings/${id}`),
   getGroupBusy: ({ groupIds, from, to }) => api.get('/groups/busy', { groupIds: groupIds.join(','), from, to }),
+  getInvitations: () => api.get('/bookings/invitations'),
+  respondInvitation: (id, accept) => api.post(`/bookings/${id}/${accept ? 'accept' : 'decline'}`),
 }
 
 /* ---------------- Mock ---------------- */
@@ -112,7 +118,14 @@ const mockSpaces: SpacesService = {
         ),
       )
     }
+    // the second group of a joint event confirms it, unless the booker is its tutor too
+    const guestGroup = input.groupIds.length > 1 ? groups.find((g) => g.id === input.groupIds[1]) : undefined
+    const guest =
+      guestGroup && guestGroup.tutorId !== user.id
+        ? { groupId: guestGroup.id, groupName: guestGroup.name, tutor: guestGroup.tutor ?? '', status: 'pending' as const }
+        : undefined
     const created: Booking = {
+      guest,
       ...input,
       id: `bk-${Date.now()}`,
       groupNames: input.groupIds.map((id) => groups.find((g) => g.id === id)?.name ?? id),
@@ -137,6 +150,46 @@ const mockSpaces: SpacesService = {
     }
     bookings().splice(i, 1)
     dropPlanFor(id)
+  },
+  async getInvitations() {
+    await sleep(200)
+    const user = me()
+    const today = toISODate(clockNow())
+    const mine = new Set(groups.filter((g) => g.tutorId === user?.id).map((g) => g.id))
+    return bookings().filter(
+      (b) => b.guest?.status === 'pending' && b.date >= today && (user?.role === 'admin' || mine.has(b.guest.groupId)),
+    )
+  },
+  async respondInvitation(id, accept) {
+    await sleep(250)
+    const user = me()
+    const b = bookings().find((x) => x.id === id)
+    if (!b?.guest || b.guest.status !== 'pending') {
+      throw new ApiError(404, 'NOT_FOUND', msg('Приглашение не найдено', 'Шақыру табылмады', 'Invitation not found'))
+    }
+    const tutorId = groups.find((g) => g.id === b.guest!.groupId)?.tutorId
+    if (user?.role !== 'admin' && tutorId !== user?.id) {
+      throw new ApiError(
+        403,
+        'FORBIDDEN',
+        msg(
+          'Ответить может тьютор приглашённой группы',
+          'Шақырылған топтың тьюторы жауап бере алады',
+          'Only the invited group’s tutor can answer',
+        ),
+      )
+    }
+    if (accept) {
+      b.guest.status = 'accepted'
+    } else {
+      b.guest.status = 'declined'
+      const i = b.groupIds.indexOf(b.guest.groupId)
+      if (i >= 0) {
+        b.groupIds.splice(i, 1)
+        b.groupNames.splice(i, 1)
+      }
+    }
+    return { ...b }
   },
   async getGroupBusy({ groupIds, from, to }) {
     await sleep(200)

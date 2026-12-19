@@ -49,10 +49,10 @@ export const demoUsers: Record<'student' | 'teacher' | 'admin', User> = {
 }
 
 export const groups: Group[] = [
-  { id: 'g-p221', name: '3F-1', course: 3, specialty: 'Программное обеспечение', studentsCount: 24, curator: 'Жумабеков Е.С.' },
-  { id: 'g-p222', name: '3F-2', course: 3, specialty: 'Программное обеспечение', studentsCount: 22 },
-  { id: 'g-is231', name: '2D-1', course: 2, specialty: 'Информационные системы', studentsCount: 25 },
-  { id: 'g-vt241', name: '1F-2', course: 1, specialty: 'Вычислительная техника', studentsCount: 26 },
+  { id: 'g-p221', name: '3F-1', course: 3, specialty: 'Программное обеспечение', studentsCount: 24, curator: 'Жумабеков Е.С.', tutorId: 'u-tu-ahm', tutor: 'Ахметова А.' },
+  { id: 'g-p222', name: '3F-2', course: 3, specialty: 'Программное обеспечение', studentsCount: 22, tutorId: 'u-tc-001', tutor: 'Жумабеков Е.' },
+  { id: 'g-is231', name: '2D-1', course: 2, specialty: 'Информационные системы', studentsCount: 25, tutorId: 'u-tu-nur', tutor: 'Нурланова Г.' },
+  { id: 'g-vt241', name: '1F-2', course: 1, specialty: 'Вычислительная техника', studentsCount: 26, tutorId: 'u-tc-001', tutor: 'Жумабеков Е.' },
 ]
 
 export const subjects: Subject[] = [

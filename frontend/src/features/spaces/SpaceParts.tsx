@@ -1,9 +1,10 @@
 import type { MouseEvent } from 'react'
 import { Coffee, Flame, Goal, Sofa, Tent, type LucideIcon } from 'lucide-react'
-import type { Booking, BusyKind, GroupBusy, Space, SpaceKind } from '@/types'
+import type { Booking, BusyKind, GroupBusy, Invitation, Space, SpaceKind } from '@/types'
+import { Badge } from '@/components/ui/Badge'
 import { BOOKING_CLOSE, BOOKING_OPEN } from '@/services/spaces.service'
 import { useI18n } from '@/locales'
-import { cn, minutesOf } from '@/utils'
+import { cn, fmt, minutesOf } from '@/utils'
 
 const OPEN = minutesOf(BOOKING_OPEN)
 const SPAN = minutesOf(BOOKING_CLOSE) - OPEN
@@ -72,7 +73,11 @@ export function DayBar({
           <span
             key={b.id}
             title={`${b.start}–${b.end} · ${t.spaces.activities[b.activity]} · ${b.groupNames.join(', ')}`}
-            className="absolute inset-y-1 flex items-center overflow-hidden rounded-[6px] bg-primary px-1.5 text-[10.5px] font-semibold whitespace-nowrap text-white"
+            className={cn(
+              'absolute inset-y-1 flex items-center overflow-hidden rounded-[6px] px-1.5 text-[10.5px] font-semibold whitespace-nowrap text-white',
+              // a joint event still waiting for the second group is drawn lighter
+              b.guest?.status === 'pending' ? 'bg-primary/55' : 'bg-primary',
+            )}
             style={{ left: pct(minutesOf(b.start)), width: `calc(${pct(minutesOf(b.end))} - ${pct(minutesOf(b.start))})` }}
           >
             {b.start}
@@ -111,7 +116,6 @@ export function DayBar({
   )
 }
 
-
 const busyTone: Record<BusyKind, string> = {
   lesson: 'bg-[#c9d3e3] text-ink',
   extra: 'bg-[#c9d3e3] text-ink',
@@ -147,4 +151,17 @@ export function GroupBar({ items, preview, clash }: { items: GroupBusy[]; previe
       )}
     </div>
   )
+}
+
+/** Where the invited group of a joint event stands */
+export function GuestBadge({ guest }: { guest?: Invitation }) {
+  const { t } = useI18n()
+  if (!guest) return null
+  const [tone, text] =
+    guest.status === 'pending'
+      ? (['warning', t.spaces.guestPending] as const)
+      : guest.status === 'accepted'
+        ? (['success', t.spaces.guestAccepted] as const)
+        : (['error', t.spaces.guestDeclined] as const)
+  return <Badge tone={tone}>{fmt(text, { group: guest.groupName })}</Badge>
 }

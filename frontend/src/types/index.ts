@@ -174,6 +174,9 @@ export interface Group {
   specialty: string
   studentsCount: number
   curator?: string
+  /** the tutor (тәрбиеші) who plans the group's evenings and answers invitations */
+  tutorId?: string
+  tutor?: string
 }
 
 export interface Subject {
@@ -339,6 +342,18 @@ export interface Booking {
   bookedById: string
   bookedBy: string
   createdAt: string
+  /** the second group of a joint event, when its tutor has to confirm it */
+  guest?: Invitation
+}
+
+export type InvitationStatus = 'pending' | 'accepted' | 'declined'
+
+export interface Invitation {
+  groupId: string
+  groupName: string
+  /** the tutor who answers */
+  tutor: string
+  status: InvitationStatus
 }
 
 export type BookingInput = Pick<Booking, 'spaceId' | 'date' | 'start' | 'end' | 'groupIds' | 'activity' | 'note'>
@@ -377,6 +392,8 @@ export interface PlannedActivity {
   bookingId?: string
   /** other groups of a joint booking; such an activity is cancelled on the Spaces page */
   sharedWith?: string[]
+  /** a joint event this group is invited to, not answered yet */
+  pending?: boolean
   note?: string
   /** empty for a booking the user may not see in full (the other dormitory) */
   plannedById: string

@@ -7,6 +7,8 @@ import { activitiesService } from '@/services/activities.service'
 import { spacesService } from '@/services/spaces.service'
 import { teacherService } from '@/services/teacher.service'
 import { activityLook } from '@/features/activities/activityLook'
+import { GuestBadge } from '@/features/spaces/SpaceParts'
+import { InvitationsCard } from '@/features/spaces/InvitationsCard'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { SkeletonRows } from '@/components/ui/Feedback'
 import { useI18n } from '@/locales'
@@ -87,6 +89,8 @@ export default function TutorPage() {
   return (
     <div className="space-y-5">
       <p className="max-w-2xl text-[14px] text-muted">{t.tutor.intro}</p>
+
+      <InvitationsCard spaces={d?.spaces} onAnswered={desk.reload} />
 
       <div className="grid gap-5 lg:grid-cols-12">
         {/* tonight */}
@@ -241,6 +245,11 @@ export default function TutorPage() {
                 <p className="text-[12.5px] text-muted">
                   {short(b.date)}, {b.start}–{b.end} · {b.groupNames.join(', ')}
                 </p>
+                {b.guest && (
+                  <div className="mt-1">
+                    <GuestBadge guest={b.guest} />
+                  </div>
+                )}
               </div>
             </li>
           ))}
