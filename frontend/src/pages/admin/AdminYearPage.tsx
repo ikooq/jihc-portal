@@ -10,10 +10,10 @@ import { Modal } from '@/components/ui/Modal'
 import { SkeletonRows } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/Toast'
 import { useI18n } from '@/locales'
-import { fmt } from '@/utils'
+import { fmt, formatDate } from '@/utils'
 
 export default function AdminYearPage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const toast = useToast()
   const preview = useAsync(() => yearService.getPreview(), [])
   const [asking, setAsking] = useState(false)
@@ -114,8 +114,13 @@ export default function AdminYearPage() {
                 })}
               </tbody>
             </table>
-            <div className="mt-4 flex justify-end">
-              <Button icon={<GraduationCap className="size-4" />} onClick={() => setAsking(true)}>
+            <div className="mt-4 flex flex-wrap justify-end gap-3">
+              {!p.open && (
+                <p className="mr-auto self-center text-[13px] text-muted">
+                  {fmt(t.year.closed, { date: formatDate(p.opensOn, locale, { day: 'numeric', month: 'long', year: 'numeric' }) })}
+                </p>
+              )}
+              <Button icon={<GraduationCap className="size-4" />} onClick={() => setAsking(true)} disabled={!p.open}>
                 {t.year.apply}
               </Button>
             </div>

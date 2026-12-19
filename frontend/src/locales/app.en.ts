@@ -403,6 +403,7 @@ const appEn: AppDictionary = {
     graduated: 'Graduated',
     archived: 'Graduates archive',
     firstYears: 'First-year groups are added separately, after enrolment.',
+    closed: 'Groups are moved after graduation, from 1 June to 30 September. The move opens on {date}.',
     none: 'none',
   },
   tutor: {

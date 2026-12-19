@@ -446,6 +446,10 @@ export interface YearPreview {
   /** 2026–2027 */
   fromYear: string
   toYear: string
+  /** the move is made from 1 June to 30 September, after graduation */
+  open: boolean
+  /** ISO date the window opens: 2027-06-01 */
+  opensOn: string
   groups: YearGroup[]
   /** the transition to toYear was already made */
   done: boolean

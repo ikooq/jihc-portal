@@ -24,10 +24,15 @@ const httpYear: YearService = {
   applyTransition: () => api.post('/academic-year/transition', {}),
 }
 
-/** The academic year starts on 1 September: December 2026 is in 2026–2027 */
+/**
+ * Groups are moved between the graduation and the start of studies: 1 June – 30 September.
+ * The year moved to starts in the September of that summer (summer 2027: 2026–2027 → 2027–2028).
+ * Outside the window it names the next one: in December 2026 the move to 2027–2028 opens on 1 June 2027.
+ */
 export function academicYear(d: Date) {
-  const start = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1
-  return { from: `${start}–${start + 1}`, to: `${start + 1}–${start + 2}` }
+  const m = d.getMonth()
+  const y = m >= 9 ? d.getFullYear() + 1 : d.getFullYear()
+  return { from: `${y - 1}–${y}`, to: `${y}–${y + 1}`, open: m >= 5 && m <= 8, opensOn: `${y}-06-01` }
 }
 
 /** Studies last three courses: there is no fourth */
@@ -64,7 +69,15 @@ const mockYear: YearService = {
   async getPreview() {
     await sleep(300)
     const y = academicYear(clockNow())
-    return { fromYear: y.from, toYear: y.to, groups: groups.map(row), done: doneFor === y.to, archived: [...archived] }
+    return {
+      fromYear: y.from,
+      toYear: y.to,
+      open: y.open,
+      opensOn: y.opensOn,
+      groups: groups.map(row),
+      done: doneFor === y.to,
+      archived: [...archived],
+    }
   },
   async applyTransition() {
     await sleep(600)
@@ -76,6 +89,17 @@ const mockYear: YearService = {
       )
     }
     const y = academicYear(clockNow())
+    if (!y.open) {
+      throw new ApiError(
+        409,
+        'OUT_OF_SEASON',
+        msg(
+          'Группы переводят с 1 июня по 30 сентября',
+          'Топтар 1 маусымнан 30 қыркүйекке дейін ауыстырылады',
+          'Groups are moved from 1 June to 30 September',
+        ),
+      )
+    }
     if (doneFor === y.to) {
       throw new ApiError(
         409,

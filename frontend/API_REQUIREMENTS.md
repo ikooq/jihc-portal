@@ -276,6 +276,8 @@ Types `YearPreview`, `YearGroup`, `YearResult` are in `src/types/index.ts`. Admi
   `YearGroup.graduates` is true for them.
 - `User.groupName` in a session is read at sign-in: return the new name in the next `Session` after the move.
   A student of a graduated group signs in as a graduate (no schedule); this is up to the backend.
+- Only from 1 June to 30 September, after graduation (409 `OUT_OF_SEASON` otherwise). `YearPreview.open` says
+  whether the window is open and `opensOn` when it opens; the move goes to the year starting that September.
 - Once per academic year (409 `ALREADY_DONE`). Bookings and the activity plan show the new names.
 - First-year groups are created separately after enrolment.
 

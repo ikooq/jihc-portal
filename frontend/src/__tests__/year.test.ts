@@ -23,7 +23,8 @@ async function run<T>(p: Promise<T>) {
 describe('new academic year', () => {
   beforeEach(() => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date(2026, 11, 16, 12, 0))
+    // the summer after graduation: the move is open
+    vi.setSystemTime(new Date(2027, 6, 1, 12, 0))
     sessionStorage.clear()
     localStorage.clear()
     resetMockYear()
@@ -33,9 +34,11 @@ describe('new academic year', () => {
   afterEach(() => vi.useRealTimers())
 
   it('the year starts on 1 September and the name follows the course', () => {
-    expect(academicYear(new Date(2026, 11, 16))).toEqual({ from: '2026–2027', to: '2027–2028' })
-    expect(academicYear(new Date(2027, 7, 31))).toEqual({ from: '2026–2027', to: '2027–2028' })
-    expect(academicYear(new Date(2027, 8, 1))).toEqual({ from: '2027–2028', to: '2028–2029' })
+    expect(academicYear(new Date(2026, 11, 16))).toEqual({ from: '2026–2027', to: '2027–2028', open: false, opensOn: '2027-06-01' })
+    expect(academicYear(new Date(2027, 4, 31))).toMatchObject({ to: '2027–2028', open: false })
+    expect(academicYear(new Date(2027, 5, 1))).toMatchObject({ from: '2026–2027', to: '2027–2028', open: true })
+    expect(academicYear(new Date(2027, 8, 30))).toMatchObject({ to: '2027–2028', open: true })
+    expect(academicYear(new Date(2027, 9, 1))).toMatchObject({ to: '2028–2029', open: false, opensOn: '2028-06-01' })
     expect(nextGroupName('1F-2', 1)).toBe('2F-2')
   })
 
@@ -62,7 +65,7 @@ describe('new academic year', () => {
   it('bookings and the plan show the new names', async () => {
     signIn('admin')
     await run(yearService.applyTransition())
-    const week = { from: '2026-12-14', to: '2026-12-20' }
+    const week = { from: '2027-06-28', to: '2027-07-04' }
     const names = (await run(spacesService.getBookings(week))).flatMap((b) => b.groupNames)
     expect(names).toContain('2F-2')
     expect(names).not.toContain('1F-2')
@@ -76,5 +79,12 @@ describe('new academic year', () => {
     signIn('admin')
     await run(yearService.applyTransition())
     await expect(run(yearService.applyTransition())).rejects.toMatchObject({ status: 409 })
+  })
+
+  it('in the middle of the year the move is closed', async () => {
+    vi.setSystemTime(new Date(2026, 11, 16, 12, 0))
+    signIn('admin')
+    expect(await run(yearService.getPreview())).toMatchObject({ open: false, opensOn: '2027-06-01', toYear: '2027–2028' })
+    await expect(run(yearService.applyTransition())).rejects.toMatchObject({ status: 409, code: 'OUT_OF_SEASON' })
   })
 })
