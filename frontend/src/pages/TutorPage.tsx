@@ -29,7 +29,7 @@ interface Desk {
 
 /** Everything the tutor desk needs, in one load: the groups, their plan and timetable for two weeks */
 async function loadDesk(from: string, to: string, today: string, horizon: string): Promise<Desk> {
-  const groups = await teacherService.getMyGroups()
+  const groups = await teacherService.getTutorGroups()
   const ids = groups.map((g) => g.id)
   const [plans, busy, bookings, spaces] = await Promise.all([
     Promise.all(ids.map((groupId) => activitiesService.getPlan({ groupId, from, to }))),

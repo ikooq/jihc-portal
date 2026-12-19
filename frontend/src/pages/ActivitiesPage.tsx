@@ -20,7 +20,7 @@ import { EmptyState, SkeletonRows } from '@/components/ui/Feedback'
 import { useToast } from '@/components/ui/Toast'
 import { useI18n } from '@/locales'
 import { addDays, cn, fmt, formatDate, startOfWeek, toISODate } from '@/utils'
-import { findConflicts, overlaps } from '@/utils/conflicts'
+import { findConflicts, overlaps, sameAudience } from '@/utils/conflicts'
 import { clockNow } from '@/utils/clock'
 
 /** a sensible space for the activity, if the tutor can book it */
@@ -59,7 +59,7 @@ export default function ActivitiesPage() {
       user?.role === 'admin'
         ? adminService.getGroups()
         : user?.role === 'teacher'
-          ? teacherService.getMyGroups()
+          ? teacherService.getTutorGroups()
           : Promise.resolve(user?.groupId ? [{ id: user.groupId, name: user.groupName ?? user.groupId } as Group] : []),
     [user?.role, user?.groupId],
   )
@@ -109,7 +109,8 @@ export default function ActivitiesPage() {
 
   // what blocks or warns about the draft, before it is sent
   const draftWarnings = draft ? warningsOf(draft) : []
-  const draftTaken = draft ? on(draft.date).find((p) => overlaps(p, draft)) : undefined
+  const draftGender = draft?.place === 'space' ? spaces.data?.find((s) => s.id === draft.spaceId)?.gender : undefined
+  const draftTaken = draft ? on(draft.date).find((p) => overlaps(p, draft) && sameAudience(p.gender, draftGender)) : undefined
   const spaceTaken =
     draft?.place === 'space'
       ? (dayBookings.data ?? []).find((b) => b.spaceId === draft.spaceId && b.date === draft.date && overlaps(b, draft))

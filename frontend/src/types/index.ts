@@ -372,6 +372,8 @@ export interface GroupBusy {
   title: string
   /** set for kind 'booking' */
   bookingId?: string
+  /** a booking in a dormitory: whose dorm it is */
+  gender?: Gender
 }
 
 /** Where an evening activity happens: in the etude classroom, or in a booked space */
@@ -390,6 +392,8 @@ export interface PlannedActivity {
   spaceId?: string
   /** the booking made for this activity when place is 'space' */
   bookingId?: string
+  /** dormitory spaces only: whose dorm, so the girls and boys of one group can each have their evening */
+  gender?: Gender
   /** other groups of a joint booking; such an activity is cancelled on the Spaces page */
   sharedWith?: string[]
   /** a joint event this group is invited to, not answered yet */

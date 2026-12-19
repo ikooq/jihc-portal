@@ -1,10 +1,11 @@
 import type { Booking, GroupBusy, PlannedActivity } from '@/types'
 import { groups, groupWeek, subjectName } from './data'
+import { spaces } from './spaces'
 import { bellsFor, type Course } from '@/utils/bells'
 import { addDays, fromISODate, toISODate } from '@/utils'
 
 /**
- * Evening study hours (этюд) on school days, after dinner.
+ * Evening study hours (этюд) after dinner: Monday to Friday and on Sunday, none on Saturday.
  * The routine was described by the college; the backend will own it.
  */
 export const ETUDES = [
@@ -38,7 +39,7 @@ export function buildGroupBusy(
           out.push({ groupId: gid, groupName: g.name, date, start: bell.start, end: bell.end, kind: bell.kind, title: subjectName(sid) })
         }
       }
-      if (wd < 5) {
+      if (wd !== 5) {
         for (const e of ETUDES) out.push({ groupId: gid, groupName: g.name, date, ...e, kind: 'etude', title: ETUDE_TITLE[locale] })
       }
     }
@@ -53,6 +54,7 @@ export function buildGroupBusy(
           kind: 'booking',
           title: b.activity,
           bookingId: b.id,
+          gender: spaces.find((s) => s.id === b.spaceId)?.gender,
         })
       }
     }

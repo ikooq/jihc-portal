@@ -33,7 +33,7 @@ export function seedPlan(): PlannedActivity[] {
     p('pa-3', 'g-p221', '3F-1', 3, 'drawing', 'Ахметова А.', 'u-other'),
     p('pa-4', 'g-p222', '3F-2', 0, 'study', 'Жумабеков Е.', 'u-tc-001', 'Подготовка к контрольной по алгоритмам'),
     p('pa-5', 'g-p222', '3F-2', 3, 'cinema', 'Жумабеков Е.', 'u-tc-001'),
-    p('pa-6', 'g-vt241', '1F-2', 1, 'tea', 'Сатыбалдиев К.', 'u-other'),
+    p('pa-6', 'g-vt241', '1F-2', 1, 'tea', 'Жумабеков Е.', 'u-tc-001'),
     p('pa-7', 'g-is231', '2D-1', 3, 'free', 'Нурланова Г.', 'u-other'),
   ]
   // so the student's home always shows an evening: movie time tonight for 3F-1,

@@ -83,9 +83,9 @@ const mockSpaces: SpacesService = {
         403,
         'FORBIDDEN',
         msg(
-          'Бронировать могут кураторы и администрация',
-          'Брондауды кураторлар мен әкімшілік жасай алады',
-          'Only curators and administration can book',
+          'Бронировать могут преподаватели, тьюторы и администрация',
+          'Брондауды оқытушылар, тьюторлар және әкімшілік жасай алады',
+          'Only teachers, tutors and administration can book',
         ),
       )
     }
@@ -106,7 +106,7 @@ const mockSpaces: SpacesService = {
       )
     }
     const busy = buildGroupBusy(input.groupIds, input.date, input.date, bookings(), currentLocale(), planStore())
-    const [taken] = findConflicts(input, busy).blocking
+    const [taken] = findConflicts({ ...input, gender: space.gender }, busy).blocking
     if (taken) {
       throw new ApiError(
         409,

@@ -57,7 +57,7 @@ export function seedBookings(): Booking[] {
   let next = addDays(clockNow(), 1)
   while ((next.getDay() + 6) % 7 > 4) next = addDays(next, 1)
   const clash: Booking = {
-    ...b('bk-13', 'sp-b-study', 0, '18:00', '19:30', [['g-is231', '2D-1']], 'study', 'Жумабеков Е.', 'u-tc-001'),
+    ...b('bk-13', 'sp-b-study', 0, '18:00', '19:30', [['g-vt241', '1F-2']], 'study', 'Жумабеков Е.', 'u-tc-001'),
     date: toISODate(next),
   }
   // a joint event 2D-1 invites 1F-2 to (the demo teacher answers), and one he sent to 3F-1

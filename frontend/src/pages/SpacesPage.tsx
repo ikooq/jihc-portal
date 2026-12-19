@@ -75,7 +75,7 @@ export default function SpacesPage() {
         : Promise.resolve([]),
     [draft?.date, draftGroups, rev],
   )
-  const clashes = draft ? findConflicts(draft, draftBusy.data ?? []) : { blocking: [], warnings: [] }
+  const clashes = draft ? findConflicts({ ...draft, gender: open?.gender }, draftBusy.data ?? []) : { blocking: [], warnings: [] }
   const busyText = useBusyLabel()
   // the form's day may be outside the week shown, so it loads its own bookings
   const draftDay = useAsync<Booking[]>(

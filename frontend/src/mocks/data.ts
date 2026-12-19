@@ -49,17 +49,17 @@ export const demoUsers: Record<'student' | 'teacher' | 'admin', User> = {
 }
 
 export const groups: Group[] = [
-  { id: 'g-p221', name: '3F-1', course: 3, specialty: 'Программное обеспечение', studentsCount: 24, curator: 'Жумабеков Е.С.', tutorId: 'u-tu-ahm', tutor: 'Ахметова А.' },
-  { id: 'g-p222', name: '3F-2', course: 3, specialty: 'Программное обеспечение', studentsCount: 22, tutorId: 'u-tc-001', tutor: 'Жумабеков Е.' },
-  { id: 'g-is231', name: '2D-1', course: 2, specialty: 'Информационные системы', studentsCount: 25, tutorId: 'u-tu-nur', tutor: 'Нурланова Г.' },
-  { id: 'g-vt241', name: '1F-2', course: 1, specialty: 'Вычислительная техника', studentsCount: 26, tutorId: 'u-tc-001', tutor: 'Жумабеков Е.' },
+  { id: 'g-p221', name: '3F-1', course: 3, specialty: 'Информационные технологии', studentsCount: 24, curator: 'Жумабеков Е.С.', tutorId: 'u-tu-ahm', tutor: 'Ахметова А.' },
+  { id: 'g-p222', name: '3F-2', course: 3, specialty: 'Информационные технологии', studentsCount: 22, tutorId: 'u-tc-001', tutor: 'Жумабеков Е.' },
+  { id: 'g-is231', name: '2D-1', course: 2, specialty: 'Учёт и аудит', studentsCount: 25, tutorId: 'u-tu-nur', tutor: 'Нурланова Г.' },
+  { id: 'g-vt241', name: '1F-2', course: 1, specialty: 'Информационные технологии', studentsCount: 26, tutorId: 'u-tc-001', tutor: 'Жумабеков Е.' },
 ]
 
 export const subjects: Subject[] = [
   { id: 's-web', name: 'Веб-программирование', hoursPerWeek: 6, groupIds: ['g-p221', 'g-p222'] },
-  { id: 's-db', name: 'Базы данных', hoursPerWeek: 4, groupIds: ['g-p221', 'g-is231'] },
+  { id: 's-db', name: 'Базы данных', hoursPerWeek: 4, groupIds: ['g-p221'] },
   { id: 's-algo', name: 'Алгоритмы и структуры данных', hoursPerWeek: 4, groupIds: ['g-p222', 'g-vt241'] },
-  { id: 's-net', name: 'Компьютерные сети', hoursPerWeek: 2, groupIds: ['g-is231'] },
+  { id: 's-1c', name: '1С: Бухгалтерия', hoursPerWeek: 2, groupIds: ['g-is231'] },
 ]
 
 /** All subjects a demo student has (for the student view) */
@@ -119,37 +119,62 @@ const studentWeek: Tpl[][] = [
   [[1, 's-os', 'practice', 'Лаб. 4'], [2, 's-math', 'practice', '214']],
 ]
 
+/** Subjects of the accounting groups (D = «Учёт и аудит») */
+const accountingSubjects = [
+  { id: 's-acc', name: 'Бухгалтерский учёт', teacher: 'Касымова А.Б.' },
+  { id: 's-audit', name: 'Аудит', teacher: 'Омаров Н.Т.' },
+  { id: 's-tax', name: 'Налоги и налогообложение', teacher: 'Касымова А.Б.' },
+  { id: 's-econ', name: 'Экономика организации', teacher: 'Омаров Н.Т.' },
+]
+
+/** Weekly template for group 2D-1 (Mon..Sat) */
+const accountingWeek: Tpl[][] = [
+  [[1, 's-acc', 'lecture', '210'], [2, 's-acc', 'practice', '210'], [3, 's-kaz', 'practice', '121']],
+  [[1, 's-econ', 'lecture', '214'], [2, 's-tax', 'lecture', '210'], [3, 's-pe', 'practice', 'Спортзал']],
+  [[1, 's-audit', 'lecture', '214'], [2, 's-1c', 'lab', 'Лаб. 5'], [3, 's-eng', 'practice', '118']],
+  [[1, 's-acc', 'practice', '210'], [2, 's-tax', 'practice', '210'], [3, 's-math', 'lecture', '214']],
+  [[1, 's-audit', 'practice', '214'], [2, 's-econ', 'practice', '214'], [3, 's-pe', 'practice', 'Спортзал']],
+  [[1, 's-1c', 'lab', 'Лаб. 5'], [2, 's-kaz', 'practice', '121']],
+]
+
 /** Weekly template for the demo teacher */
 const teacherWeek: Tpl[][] = [
   [[1, 's-web', 'lecture', '305'], [2, 's-web', 'lab', 'Лаб. 2'], [4, 's-algo', 'practice', '210']],
-  [[1, 's-db', 'lecture', '307'], [3, 's-web', 'lab', 'Лаб. 2'], [4, 's-net', 'lecture', '305']],
+  [[1, 's-db', 'lecture', '307'], [3, 's-web', 'lab', 'Лаб. 2'], [4, 's-1c', 'lecture', '305']],
   [[3, 's-web', 'practice', 'Лаб. 2'], [4, 's-db', 'lab', 'Лаб. 3'], [5, 's-algo', 'lecture', '210']],
   [[2, 's-web', 'lecture', '305'], [3, 's-algo', 'lab', 'Лаб. 1']],
-  [[1, 's-db', 'practice', 'Лаб. 3'], [2, 's-web', 'lab', 'Лаб. 2'], [3, 's-algo', 'practice', '210'], [4, 's-net', 'lab', 'Лаб. 5']],
+  [[1, 's-db', 'practice', 'Лаб. 3'], [2, 's-web', 'lab', 'Лаб. 2'], [3, 's-algo', 'practice', '210'], [4, 's-1c', 'lab', 'Лаб. 5']],
   [[2, 's-db', 'lecture', '307']],
 ]
 const teacherGroupFor: Record<string, string[]> = {
   's-web': ['g-p221', 'g-p222'],
-  's-db': ['g-p221', 'g-is231'],
+  's-db': ['g-p221'],
   's-algo': ['g-vt241', 'g-p222'],
-  's-net': ['g-is231'],
+  's-1c': ['g-is231'],
 }
 
 /** Extra lessons and electives some groups have on top of the usual pairs */
 const groupExtras: Record<string, Tpl[][]> = {
   'g-p222': [[], [[5, 's-algo', 'practice', '210']], [], [], [], []],
-  'g-is231': [[], [], [[5, 's-net', 'practice', '305']], [], [], []],
+  'g-is231': [[], [], [[5, 's-1c', 'practice', '305']], [], [], []],
   'g-vt241': [[], [], [], [[6, 's-eng', 'practice', '118']], [], []],
 }
 
 /** Weekly template (Mon..Sat) of any demo group: 3F-1 has its own, the others are shifted copies */
 export function groupWeek(groupId: string): Tpl[][] {
   const k = Math.max(0, groups.findIndex((g) => g.id === groupId))
+  // the accounting group has its own subjects; IT groups are shifted copies of 3F-1
+  if (groupId === 'g-is231') return accountingWeek.map((day, wd) => [...day, ...(groupExtras[groupId]?.[wd] ?? [])])
   return studentWeek.map((_, wd) => [...studentWeek[(wd + k) % 6], ...(groupExtras[groupId]?.[wd] ?? [])])
 }
 
 export function subjectName(id: string) {
-  return studentSubjects.find((s) => s.id === id)?.name ?? subjects.find((s) => s.id === id)?.name ?? id
+  return (
+    studentSubjects.find((s) => s.id === id)?.name ??
+    accountingSubjects.find((s) => s.id === id)?.name ??
+    subjects.find((s) => s.id === id)?.name ??
+    id
+  )
 }
 function subjectTeacher(id: string) {
   return studentSubjects.find((s) => s.id === id)?.teacher ?? 'Жумабеков Е.С.'

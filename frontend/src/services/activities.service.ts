@@ -8,9 +8,10 @@ import { api, ApiError } from './api/client'
 import { USE_MOCKS } from './config'
 import { findMockBooking, spacesService, validateBooking } from './spaces.service'
 import { groups } from '@/mocks/data'
+import { spaces } from '@/mocks/spaces'
 import { planStore as plan, resetPlanStore } from '@/mocks/planStore'
 import { localized as msg, sessionUser as me } from '@/mocks/mockSession'
-import { overlaps } from '@/utils/conflicts'
+import { overlaps, sameAudience } from '@/utils/conflicts'
 import { sleep } from '@/utils'
 
 /** activities start after the second etude ends */
@@ -51,6 +52,7 @@ const fromBooking = (b: Booking, groupId: string): PlannedActivity => ({
   note: b.note,
   plannedById: b.bookedById,
   plannedBy: b.bookedBy,
+  gender: spaces.find((s) => s.id === b.spaceId)?.gender,
   sharedWith: b.groupNames.filter((_, i) => b.groupIds[i] !== groupId),
   pending: b.guest?.status === 'pending' && b.guest.groupId === groupId,
 })
@@ -86,6 +88,7 @@ const mockActivities: ActivitiesService = {
               end: b.end,
               activity: b.title,
               bookingId: b.bookingId,
+              gender: b.gender,
             } as PlannedActivity)
       })
     return [...own, ...extra].sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))
@@ -95,16 +98,20 @@ const mockActivities: ActivitiesService = {
     await sleep(250)
     const user = me()
     if (!user || user.role === 'student') {
+      throw new ApiError(403, 'FORBIDDEN', msg('Вечера планируют тьюторы', 'Кештерді тьюторлар жоспарлайды', 'Tutors plan the evenings'))
+    }
+    if (user.role !== 'admin' && groups.find((g) => g.id === input.groupId)?.tutorId !== user.id) {
       throw new ApiError(
         403,
         'FORBIDDEN',
-        msg('Планируют тьюторы и кураторы', 'Тьюторлар мен кураторлар жоспарлайды', 'Tutors and curators plan'),
+        msg('Вечер группы планирует её тьютор', 'Топтың кешін оның тьюторы жоспарлайды', 'The group’s tutor plans its evenings'),
       )
     }
     const problem = validateBooking({ ...input, groupIds: [input.groupId] })
     if (problem) throw new ApiError(422, 'VALIDATION_ERROR', problem)
     const current = await mockActivities.getPlan({ groupId: input.groupId, from: input.date, to: input.date })
-    const clash = current.find((p) => overlaps(p, input))
+    const gender = input.place === 'space' ? spaces.find((s) => s.id === input.spaceId)?.gender : undefined
+    const clash = current.find((p) => overlaps(p, input) && sameAudience(p.gender, gender))
     if (clash) {
       throw new ApiError(
         409,

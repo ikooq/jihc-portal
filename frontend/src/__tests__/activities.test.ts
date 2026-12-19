@@ -3,6 +3,7 @@ import type { Role, User } from '@/types'
 import { demoUsers } from '@/mocks/data'
 import { STORAGE_KEYS } from '@/services/config'
 import { activitiesService, resetMockPlan } from '@/services/activities.service'
+import { teacherService } from '@/services/teacher.service'
 import { resetMockBookings, spacesService } from '@/services/spaces.service'
 
 const signIn = (role: Role, gender: 'female' | 'male') =>
@@ -52,6 +53,17 @@ describe('activity plan (mock)', () => {
         activitiesService.planActivity({ groupId: 'g-p221', date: WED, start: '21:00', end: '22:00', activity: 'tea', place: 'classroom' }),
       ),
     ).rejects.toMatchObject({ status: 403 })
+  })
+
+  it('only the group’s tutor plans its evenings, not its curator', async () => {
+    // the demo teacher is the curator of 3F-1; its tutor is Ахметова А.
+    signIn('teacher', 'male')
+    await expect(
+      run(
+        activitiesService.planActivity({ groupId: 'g-p221', date: WED, start: '21:00', end: '22:00', activity: 'tea', place: 'classroom' }),
+      ),
+    ).rejects.toMatchObject({ status: 403 })
+    expect((await run(teacherService.getTutorGroups())).map((g) => g.name)).toEqual(['3F-2', '1F-2'])
   })
 
   it('planning in a space books it, removing the plan frees it', async () => {

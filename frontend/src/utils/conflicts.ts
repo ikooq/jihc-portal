@@ -1,4 +1,4 @@
-import type { GroupBusy } from '@/types'
+import type { Gender, GroupBusy } from '@/types'
 import { minutesOf } from './index'
 
 export interface Slot {
@@ -6,7 +6,15 @@ export interface Slot {
   start: string
   end: string
   groupIds: string[]
+  /** set when the slot is in a dormitory */
+  gender?: Gender
 }
+
+/**
+ * Every group has girls and boys, and they live in different dormitories:
+ * an evening in the girls' dorm and one in the boys' dorm do not take the same people.
+ */
+export const sameAudience = (a?: Gender, b?: Gender) => !a || !b || a === b
 
 export function overlaps(a: { start: string; end: string }, b: { start: string; end: string }) {
   return minutesOf(a.start) < minutesOf(b.end) && minutesOf(b.start) < minutesOf(a.end)
@@ -23,6 +31,7 @@ export function findConflicts(slot: Slot, busy: GroupBusy[], ignoreBookingId?: s
       b.date === slot.date &&
       slot.groupIds.includes(b.groupId) &&
       (!ignoreBookingId || b.bookingId !== ignoreBookingId) &&
+      sameAudience(slot.gender, b.gender) &&
       overlaps(b, slot),
   )
   return {

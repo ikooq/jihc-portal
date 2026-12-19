@@ -299,7 +299,7 @@ const appEn: AppDictionary = {
     readOnly: 'Curators and tutors book spaces. Here you can see when a space is free.',
     noPhoto: 'Photo coming later',
     placeholderName: 'Demo name',
-    adminNote: 'Administration sees both dormitories. Students and curators see only their own dormitory and the shared grounds.',
+    adminNote: 'Administration sees both dormitories. Students and teachers see only their own dormitory and the shared grounds.',
     back: 'Back to calendar',
     window: 'Bookings run {from}–{to}',
     empty: 'No spaces',

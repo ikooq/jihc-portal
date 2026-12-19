@@ -97,6 +97,7 @@ Without `from`/`to`, return the whole current academic year.
 | Method | Path | Body / query | Response |
 | --- | --- | --- | --- |
 | GET | `/teacher/groups` | – | `Group[]` the teacher works with |
+| GET | `/teacher/tutor-groups` | – | `Group[]` whose evenings the teacher looks after as tutor |
 | GET | `/teacher/subjects` | – | `Subject[]` (`groupIds` = groups where the teacher teaches it) |
 | GET | `/groups/:id/students` | – | `Student[]` sorted by last name |
 | GET | `/teacher/journal` | `groupId`, `subjectId` | `JournalData` (`grades[i]` matches `dates[i]`, `null` = no grade) |
@@ -202,15 +203,22 @@ Rules the backend must enforce (the frontend only mirrors them):
   `guest: { groupId, groupName, tutor, status: "pending" }`; the space and both groups' time are held at once.
   Only that tutor or the administration answers (403 otherwise). Declining removes the guest group from
   `groupIds` and frees its time; the host group keeps the booking. Notify the tutor about a new invitation.
-- `Group.tutorId` / `Group.tutor`: the tutor who plans the group's evenings. Lessons, electives and etudes (18:40–19:40, 20:00–20:40 on school days) are
-  only warnings: the curator may book anyway when a lesson was moved or cancelled.
+- `Group.tutorId` / `Group.tutor`: the tutor who plans the group's evenings. The tutor and the curator are
+  different people (confirmed by the college). Lessons, electives and etudes (18:40–19:40, 20:00–20:40,
+  Monday to Friday and Sunday, none on Saturday) are only warnings: staff may book anyway when a lesson was
+  moved or cancelled.
+- Every group has girls and boys. `GroupBusy.gender` is set for bookings in a dormitory: a booking in the
+  girls' dorm and one in the boys' dorm at the same time do not clash for the same group. A space outside
+  the dorms (and the etude classroom) takes the whole group.
+- Group names: the first digit is the course, F is «Информационные технологии», D is «Учёт и аудит»,
+  the last digit is the group number (3F-1, 2D-1). Group.course and the name change together each year.
 - **Cancel** only your own booking; administration can cancel any (403 otherwise).
 - `Space.photoUrl` — the real photo of the room. Until it is set the frontend shows a placeholder.
 - Boys' room names in the demo are placeholders (`placeholderName: true`); the college will provide real ones.
 
 ## 10. Evening activity plan
 
-Tutors and curators plan each evening of a group (after the second etude, until lights-out at 22:30):
+The group's tutor (not the curator) plans each evening of the group (after the second etude, until lights-out at 22:30):
 in the etude classroom, or in a space. Types `PlannedActivity`, `PlanInput` are in `src/types/index.ts`.
 
 | Method | Path | Body / query | Response |
@@ -224,7 +232,9 @@ in the etude classroom, or in a space. Types `PlannedActivity`, `PlanInput` are 
 - Cancelling a booking also removes the plan item made with it.
 - A joint booking of several groups is not removed from one group's plan (409 `SHARED_BOOKING`); it is
   cancelled on the Spaces page. `PlannedActivity.sharedWith` lists the other groups.
-- One activity per group at a time (409 `GROUP_BUSY`). Lessons and etudes are warnings only, as for bookings.
+- Only the group's tutor or the administration plans it (403 otherwise).
+- One activity per group at a time (409 `GROUP_BUSY`), except that the girls and the boys of a group can each
+  have one in their own dormitory (`PlannedActivity.gender`). Lessons and etudes are warnings only, as for bookings.
 - A booking of the group in the other dormitory is returned without `spaceId` and without the author:
   the user sees that the evening is busy, not the room.
 

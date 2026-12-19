@@ -52,7 +52,15 @@ describe('joint events', () => {
     signIn('teacher', 'male')
     const invited = await run(spacesService.createBooking(joint(['g-p222', 'g-is231'])))
     expect(invited.guest).toMatchObject({ groupName: '2D-1', tutor: 'Нурланова Г.', status: 'pending' })
-    const own = await run(spacesService.createBooking({ ...joint(['g-p222', 'g-vt241']), spaceId: 'sp-tapchan-back', date: '2026-12-20', start: '15:00', end: '16:00' }))
+    const own = await run(
+      spacesService.createBooking({
+        ...joint(['g-p222', 'g-vt241']),
+        spaceId: 'sp-tapchan-back',
+        date: '2026-12-20',
+        start: '15:00',
+        end: '16:00',
+      }),
+    )
     expect(own.guest).toBeUndefined()
   })
 
