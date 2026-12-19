@@ -47,6 +47,7 @@ const ru = {
     integrations: 'Интеграции',
     groups: 'Группы',
     subjects: 'Дисциплины',
+    spaces: 'Помещения',
     users: 'Пользователи',
     analytics: 'Аналитика',
     overview: 'Обзор системы',

@@ -54,6 +54,7 @@ only cosmetic: the backend must enforce access on every endpoint.**
 | POST | `/auth/password/forgot` | `{ email }` | 204 (always, do not reveal whether the email exists) |
 
 `Session = { accessToken, refreshToken?, expiresAt, user: User, isDemo }`.
+`User.gender` (`female` | `male`) is needed for the dormitory rule in section 9.
 
 `/auth/demo` must log into **fixed demo accounts on test data only**.
 It must never grant access to real records and can be disabled in production.
@@ -169,6 +170,32 @@ SyncJob = {
 All admin endpoints are `admin` only. When lists grow, `/admin/users` can switch to
 `Paginated<AdminUserRow>` with `page`, `pageSize`. Tell the frontend and it will adapt.
 
-## 9. Out of scope (do not build for this frontend)
+## 9. Spaces and bookings
+
+Dormitory rooms and college grounds that curators and tutors (тәрбиешілер) book for group activities
+(movie time, tea time, football, barbecue and so on). Types are in `src/types/index.ts`.
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| GET | `/spaces` | – | `Space[]` the caller may see |
+| GET | `/bookings` | `from`, `to` (YYYY-MM-DD) | `Booking[]` for the visible spaces |
+| POST | `/bookings` | `BookingInput { spaceId, date, start, end, groupIds, activity, note? }` | `Booking` |
+| DELETE | `/bookings/{id}` | – | 204 |
+
+Rules the backend must enforce (the frontend only mirrors them):
+
+- **Separate dormitories.** `Space.gender` marks a dorm room as girls' or boys'. Students and staff get
+  only outdoor spaces plus rooms of their own `User.gender`; the other dormitory must not appear in
+  `/spaces`, `/bookings` or by id (answer 404). Administration sees both.
+- **Who books.** Curators, tutors and administration. Students only view (403 on POST).
+- **One or two groups** per booking (two for a joint game or event).
+- **Time window** 08:00–22:30 (lights-out), end after start, not in the past (422).
+- **No double booking** of a space: overlapping time answers 409 `BOOKING_CONFLICT` with a message
+  that names the taken time.
+- **Cancel** only your own booking; administration can cancel any (403 otherwise).
+- `Space.photoUrl` — the real photo of the room. Until it is set the frontend shows a placeholder.
+- Boys' room names in the demo are placeholders (`placeholderName: true`); the college will provide real ones.
+
+## 10. Out of scope (do not build for this frontend)
 
 Meal coupons, QR coupons, electronic queue, calling groups to lunch, clubs.

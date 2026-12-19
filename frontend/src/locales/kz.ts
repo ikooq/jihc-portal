@@ -47,6 +47,7 @@ const kz: Dictionary = {
     integrations: 'Интеграциялар',
     groups: 'Топтар',
     subjects: 'Пәндер',
+    spaces: 'Орындар',
     users: 'Пайдаланушылар',
     analytics: 'Аналитика',
     overview: 'Жүйеге шолу',

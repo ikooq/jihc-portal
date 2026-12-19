@@ -47,6 +47,7 @@ const en: Dictionary = {
     integrations: 'Integrations',
     groups: 'Groups',
     subjects: 'Subjects',
+    spaces: 'Spaces',
     users: 'Users',
     analytics: 'Analytics',
     overview: 'System overview',

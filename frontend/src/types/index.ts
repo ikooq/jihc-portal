@@ -20,7 +20,11 @@ export interface User {
   /** teacher only */
   department?: string
   position?: string
+  /** decides which dormitory rooms the user may see; the backend enforces it */
+  gender?: Gender
 }
+
+export type Gender = 'female' | 'male'
 
 export interface Session {
   accessToken: string
@@ -300,3 +304,41 @@ export interface AttendanceMarkRequest {
   pair: number
   marks: { studentId: string; status: AttendanceStatus; note?: string }[]
 }
+
+/* ---------------- Spaces & bookings ---------------- */
+
+/** dorm rooms belong to one dormitory (girls or boys); outdoor spaces are shared */
+export type SpaceZone = 'dorm' | 'outdoor'
+export type SpaceKind = 'room' | 'tapchan' | 'mangal' | 'coffee' | 'field'
+export type ActivityKind = 'cinema' | 'tea' | 'drawing' | 'study' | 'free' | 'crafts' | 'football' | 'bbq' | 'other'
+
+export interface Space {
+  id: string
+  name: string
+  zone: SpaceZone
+  kind: SpaceKind
+  /** dorm only: whose dormitory it is */
+  gender?: Gender
+  capacity: number
+  photoUrl?: string
+  /** demo placeholder name, the college has not given the real one yet */
+  placeholderName?: boolean
+}
+
+export interface Booking {
+  id: string
+  spaceId: string
+  date: string // YYYY-MM-DD
+  start: string // HH:mm
+  end: string // HH:mm
+  /** one group, or two for a joint game or event */
+  groupIds: string[]
+  groupNames: string[]
+  activity: ActivityKind
+  note?: string
+  bookedById: string
+  bookedBy: string
+  createdAt: string
+}
+
+export type BookingInput = Pick<Booking, 'spaceId' | 'date' | 'start' | 'end' | 'groupIds' | 'activity' | 'note'>

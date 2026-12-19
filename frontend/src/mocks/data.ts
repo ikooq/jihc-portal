@@ -24,6 +24,7 @@ export const demoUsers: Record<'student' | 'teacher' | 'admin', User> = {
     email: 'azkhar.saparova@demo.jihc.kz',
     groupId: 'g-p221',
     groupName: '3F-1',
+    gender: 'female',
   },
   teacher: {
     id: 'u-tc-001',
@@ -34,6 +35,7 @@ export const demoUsers: Record<'student' | 'teacher' | 'admin', User> = {
     email: 'erlan.zhumabekov@demo.jihc.kz',
     department: 'Информационные технологии',
     position: 'Преподаватель',
+    gender: 'male',
   },
   admin: {
     id: 'u-ad-001',
@@ -42,6 +44,7 @@ export const demoUsers: Record<'student' | 'teacher' | 'admin', User> = {
     lastName: 'Абдиева',
     email: 'dinara.abdieva@demo.jihc.kz',
     position: 'Заместитель директора по учебной работе',
+    gender: 'female',
   },
 }
 
