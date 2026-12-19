@@ -5,10 +5,12 @@
  */
 import type { Booking, BookingInput, Gender, GroupBusy, Role, Space } from '@/types'
 import { api, ApiError } from './api/client'
-import { STORAGE_KEYS, USE_MOCKS, currentLocale } from './config'
+import { USE_MOCKS, currentLocale } from './config'
 import { groups } from '@/mocks/data'
 import { seedBookings, spaces } from '@/mocks/spaces'
 import { buildGroupBusy } from '@/mocks/groupBusy'
+import { dropPlanFor, planStore } from '@/mocks/planStore'
+import { localized as msg, sessionUser as me } from '@/mocks/mockSession'
 import { findConflicts, overlaps } from '@/utils/conflicts'
 
 export { overlaps }
@@ -41,30 +43,11 @@ const httpSpaces: SpacesService = {
 
 /* ---------------- Mock ---------------- */
 
-interface Me {
-  id: string
-  role: Role
-  gender?: Gender
-  name: string
-}
-
-function me(): Me | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.session) ?? sessionStorage.getItem(STORAGE_KEYS.session)
-    const u = raw ? JSON.parse(raw).user : null
-    return u ? { id: u.id, role: u.role, gender: u.gender, name: `${u.lastName} ${u.firstName[0]}.` } : null
-  } catch {
-    return null
-  }
-}
-
 /** admin sees every space; everyone else sees outdoor spaces and their own dormitory */
-export function visibleSpaces(all: Space[], user: Pick<Me, 'role' | 'gender'> | null): Space[] {
+export function visibleSpaces(all: Space[], user: { role: Role; gender?: Gender } | null): Space[] {
   if (user?.role === 'admin') return all
   return all.filter((s) => s.zone === 'outdoor' || (!!user?.gender && s.gender === user.gender))
 }
-
-const msg = (ru: string, kz: string, en: string) => ({ ru, kz, en })[currentLocale()]
 
 let store: Booking[] | null = null
 const bookings = () => (store ??= seedBookings())
@@ -116,16 +99,16 @@ const mockSpaces: SpacesService = {
         ),
       )
     }
-    const busy = buildGroupBusy(input.groupIds, input.date, input.date, bookings(), currentLocale())
+    const busy = buildGroupBusy(input.groupIds, input.date, input.date, bookings(), currentLocale(), planStore())
     const [taken] = findConflicts(input, busy).blocking
     if (taken) {
       throw new ApiError(
         409,
         'GROUP_BUSY',
         msg(
-          `У группы ${taken.groupName} уже есть бронь ${taken.start}–${taken.end}`,
-          `${taken.groupName} тобының ${taken.start}–${taken.end} брондауы бар`,
-          `${taken.groupName} already has a booking ${taken.start}–${taken.end}`,
+          `У группы ${taken.groupName} уже есть активити ${taken.start}–${taken.end}`,
+          `${taken.groupName} тобының ${taken.start}–${taken.end} белсенділігі бар`,
+          `${taken.groupName} already has an activity ${taken.start}–${taken.end}`,
         ),
       )
     }
@@ -153,15 +136,20 @@ const mockSpaces: SpacesService = {
       )
     }
     bookings().splice(i, 1)
+    dropPlanFor(id)
   },
   async getGroupBusy({ groupIds, from, to }) {
     await sleep(200)
-    return buildGroupBusy(groupIds, from, to, bookings(), currentLocale())
+    return buildGroupBusy(groupIds, from, to, bookings(), currentLocale(), planStore())
   },
 }
 
+/** mock only: the booking behind a plan item, to tell a joint booking */
+export const findMockBooking = (id: string) => bookings().find((b) => b.id === id)
+
 /** Checks the form before sending; the backend repeats them. Returns a message or null. */
 export function validateBooking(b: Pick<BookingInput, 'date' | 'start' | 'end' | 'groupIds'>, now = clockNow()): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date)) return msg('Выберите дату', 'Күнді таңдаңыз', 'Choose a date')
   if (!b.groupIds.length) return msg('Выберите группу', 'Топты таңдаңыз', 'Choose a group')
   if (b.groupIds.length > MAX_GROUPS) return msg('Не больше двух групп', 'Екі топтан артық емес', 'Two groups at most')
   if (minutesOf(b.end) <= minutesOf(b.start))

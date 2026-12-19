@@ -317,7 +317,7 @@ const appRu = {
     clashHint: 'Забронировать всё равно можно, если урок перенесли или отменили',
     bookAnyway: 'Забронировать всё равно',
     groupTaken: 'У {group} уже есть бронь {from}–{to}',
-    busyKinds: { lesson: 'Урок', extra: 'Доп. урок', elective: 'Элективный курс', etude: 'Этюд', booking: 'Другая бронь' },
+    busyKinds: { lesson: 'Урок', extra: 'Доп. урок', elective: 'Элективный курс', etude: 'Этюд', booking: 'Другая бронь', activity: 'Активити группы' },
     activities: {
       cinema: 'Кинотайм',
       tea: 'Чаепитие',
@@ -345,6 +345,7 @@ const appRu = {
     place: 'Где',
     classroom: 'В кабинете этюда',
     inSpace: 'Забронировать помещение',
+    together: 'Вместе с {groups}',
     hiddenSpace: 'Помещение забронировано',
     space: 'Помещение',
     taken: 'занято {from}–{to}',

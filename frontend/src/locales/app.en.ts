@@ -309,7 +309,7 @@ const appEn: AppDictionary = {
     clashHint: 'You can still book if the lesson was moved or cancelled',
     bookAnyway: 'Book anyway',
     groupTaken: '{group} already has a booking {from}–{to}',
-    busyKinds: { lesson: 'Lesson', extra: 'Extra lesson', elective: 'Elective', etude: 'Study hour', booking: 'Another booking' },
+    busyKinds: { lesson: 'Lesson', extra: 'Extra lesson', elective: 'Elective', etude: 'Study hour', booking: 'Another booking', activity: 'Group activity' },
     activities: {
       cinema: 'Movie time',
       tea: 'Tea time',
@@ -337,6 +337,7 @@ const appEn: AppDictionary = {
     place: 'Where',
     classroom: 'In the etude classroom',
     inSpace: 'Book a space',
+    together: 'Together with {groups}',
     hiddenSpace: 'A space is booked',
     space: 'Space',
     taken: 'taken {from}–{to}',

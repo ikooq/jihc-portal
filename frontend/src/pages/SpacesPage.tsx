@@ -8,8 +8,10 @@ import { teacherService } from '@/services/teacher.service'
 import { adminService } from '@/services/admin.service'
 import { ApiError } from '@/services/api/client'
 import { useAuth } from '@/features/auth/AuthProvider'
-import { DayBar, GroupBar, SpacePhoto, bookingTimes, toHHMM } from '@/features/spaces/SpaceParts'
+import { DayBar, GroupBar, SpacePhoto } from '@/features/spaces/SpaceParts'
+import { bookingTimes, toHHMM } from '@/features/spaces/bookingTime'
 import { findConflicts } from '@/utils/conflicts'
+import { ACTIVITY_KINDS, useBusyLabel } from '@/features/activities/activityLook'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button, IconButton } from '@/components/ui/Button'
@@ -23,7 +25,6 @@ import { addDays, cn, fmt, formatDate, minutesOf, nowMinutes, startOfWeek, toISO
 import { clockNow } from '@/utils/clock'
 
 type Zone = 'all' | 'dorm' | 'outdoor'
-const ACTIVITIES: ActivityKind[] = ['cinema', 'tea', 'drawing', 'study', 'free', 'crafts', 'football', 'bbq', 'other']
 
 const defaultActivity = (s: Space): ActivityKind =>
   s.kind === 'field' ? 'football' : s.kind === 'mangal' ? 'bbq' : s.kind === 'room' ? 'cinema' : 'free'
@@ -75,8 +76,12 @@ export default function SpacesPage() {
     [draft?.date, draftGroups, rev],
   )
   const clashes = draft ? findConflicts(draft, draftBusy.data ?? []) : { blocking: [], warnings: [] }
-  const busyText = (b: GroupBusy) =>
-    `${b.groupName} · ${b.kind === 'booking' ? t.spaces.activities[b.title as ActivityKind] : b.kind === 'etude' ? t.spaces.busyKinds.etude : `${t.spaces.busyKinds[b.kind]}: ${b.title}`}, ${b.start}–${b.end}`
+  const busyText = useBusyLabel()
+  // the form's day may be outside the week shown, so it loads its own bookings
+  const draftDay = useAsync<Booking[]>(
+    () => (draft ? spacesService.getBookings({ from: draft.date, to: draft.date }) : Promise.resolve([])),
+    [draft?.date, rev],
+  )
   const groups = useAsync<Group[]>(
     () =>
       user?.role === 'admin' ? adminService.getGroups() : user?.role === 'teacher' ? teacherService.getMyGroups() : Promise.resolve([]),
@@ -403,7 +408,7 @@ export default function SpacesPage() {
               </Field>
             </div>
 
-            <DayBar bookings={on(open.id, draft.date)} preview={draft} labels />
+            <DayBar bookings={(draftDay.data ?? []).filter((b) => b.spaceId === open.id)} preview={draft} labels />
 
             <Field label={t.spaces.groups} hint={t.spaces.groupsHint}>
               <div className="flex flex-wrap gap-2">
@@ -482,7 +487,7 @@ export default function SpacesPage() {
                   value={draft.activity}
                   onChange={(e) => setDraft({ ...draft, activity: e.target.value as ActivityKind })}
                 >
-                  {ACTIVITIES.map((a) => (
+                  {ACTIVITY_KINDS.map((a) => (
                     <option key={a} value={a}>
                       {t.spaces.activities[a]}
                     </option>

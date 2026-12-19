@@ -181,7 +181,7 @@ Dormitory rooms and college grounds that curators and tutors (тәрбиешіл
 | GET | `/bookings` | `from`, `to` (YYYY-MM-DD) | `Booking[]` for the visible spaces |
 | POST | `/bookings` | `BookingInput { spaceId, date, start, end, groupIds, activity, note? }` | `Booking` |
 | DELETE | `/bookings/{id}` | – | 204 |
-| GET | `/groups/busy` | `groupIds` (comma-separated), `from`, `to` | `GroupBusy[]`: lessons, electives, etudes and bookings of those groups |
+| GET | `/groups/busy` | `groupIds` (comma-separated), `from`, `to` | `GroupBusy[]`: lessons, electives, etudes, bookings and classroom activities (`kind: "activity"`) of those groups |
 
 Rules the backend must enforce (the frontend only mirrors them):
 
@@ -194,7 +194,7 @@ Rules the backend must enforce (the frontend only mirrors them):
 - **No double booking** of a space: overlapping time answers 409 `BOOKING_CONFLICT` with a message
   that names the taken time.
 - **A group is in one place at a time.** A booking whose group already has another booking at that time
-  answers 409 `GROUP_BUSY`. Lessons, electives and etudes (18:40–19:40, 20:00–20:40 on school days) are
+  or a planned activity at that time answers 409 `GROUP_BUSY`. Lessons, electives and etudes (18:40–19:40, 20:00–20:40 on school days) are
   only warnings: the curator may book anyway when a lesson was moved or cancelled.
 - **Cancel** only your own booking; administration can cancel any (403 otherwise).
 - `Space.photoUrl` — the real photo of the room. Until it is set the frontend shows a placeholder.
@@ -213,6 +213,9 @@ in the etude classroom, or in a space. Types `PlannedActivity`, `PlanInput` are 
 
 - Students read the plan of their own group; tutors, curators and administration plan (403 otherwise).
 - `place: "space"` books the space in the same transaction: if the space is taken (409), nothing is planned.
+- Cancelling a booking also removes the plan item made with it.
+- A joint booking of several groups is not removed from one group's plan (409 `SHARED_BOOKING`); it is
+  cancelled on the Spaces page. `PlannedActivity.sharedWith` lists the other groups.
 - One activity per group at a time (409 `GROUP_BUSY`). Lessons and etudes are warnings only, as for bookings.
 - A booking of the group in the other dormitory is returned without `spaceId` and without the author:
   the user sees that the evening is busy, not the room.

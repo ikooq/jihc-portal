@@ -14,7 +14,7 @@ export function overlaps(a: { start: string; end: string }, b: { start: string; 
 
 /**
  * What the chosen groups already have during the slot.
- * `blocking` are other bookings of the same group (a group cannot be in two places);
+ * `blocking` are other bookings and planned activities of the same group (a group cannot be in two places);
  * `warnings` are lessons, electives and etudes the curator may still decide to override.
  */
 export function findConflicts(slot: Slot, busy: GroupBusy[], ignoreBookingId?: string) {
@@ -26,7 +26,7 @@ export function findConflicts(slot: Slot, busy: GroupBusy[], ignoreBookingId?: s
       overlaps(b, slot),
   )
   return {
-    blocking: hits.filter((b) => b.kind === 'booking'),
-    warnings: hits.filter((b) => b.kind !== 'booking'),
+    blocking: hits.filter((b) => b.kind === 'booking' || b.kind === 'activity'),
+    warnings: hits.filter((b) => b.kind !== 'booking' && b.kind !== 'activity'),
   }
 }

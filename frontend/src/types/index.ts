@@ -344,7 +344,7 @@ export interface Booking {
 export type BookingInput = Pick<Booking, 'spaceId' | 'date' | 'start' | 'end' | 'groupIds' | 'activity' | 'note'>
 
 /** What keeps a group busy at a given time, for the clash check */
-export type BusyKind = 'lesson' | 'extra' | 'elective' | 'etude' | 'booking'
+export type BusyKind = 'lesson' | 'extra' | 'elective' | 'etude' | 'booking' | 'activity'
 
 export interface GroupBusy {
   groupId: string
@@ -353,7 +353,7 @@ export interface GroupBusy {
   start: string
   end: string
   kind: BusyKind
-  /** subject name, or the activity of another booking */
+  /** subject name, or the ActivityKind of a booking or a planned activity */
   title: string
   /** set for kind 'booking' */
   bookingId?: string
@@ -375,6 +375,8 @@ export interface PlannedActivity {
   spaceId?: string
   /** the booking made for this activity when place is 'space' */
   bookingId?: string
+  /** other groups of a joint booking; such an activity is cancelled on the Spaces page */
+  sharedWith?: string[]
   note?: string
   /** empty for a booking the user may not see in full (the other dormitory) */
   plannedById: string

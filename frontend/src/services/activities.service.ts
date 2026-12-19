@@ -5,10 +5,11 @@
  */
 import type { Booking, PlanInput, PlannedActivity } from '@/types'
 import { api, ApiError } from './api/client'
-import { STORAGE_KEYS, USE_MOCKS, currentLocale } from './config'
-import { spacesService, validateBooking } from './spaces.service'
+import { USE_MOCKS } from './config'
+import { findMockBooking, spacesService, validateBooking } from './spaces.service'
 import { groups } from '@/mocks/data'
-import { seedPlan } from '@/mocks/activities'
+import { planStore as plan, resetPlanStore } from '@/mocks/planStore'
+import { localized as msg, sessionUser as me } from '@/mocks/mockSession'
 import { overlaps } from '@/utils/conflicts'
 import { sleep } from '@/utils'
 
@@ -32,25 +33,8 @@ const httpActivities: ActivitiesService = {
 
 /* ---------------- Mock ---------------- */
 
-const msg = (ru: string, kz: string, en: string) => ({ ru, kz, en })[currentLocale()]
-
-function me() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.session) ?? sessionStorage.getItem(STORAGE_KEYS.session)
-    const u = raw ? JSON.parse(raw).user : null
-    return u ? { id: u.id as string, role: u.role as string, name: `${u.lastName} ${u.firstName[0]}.` } : null
-  } catch {
-    return null
-  }
-}
-
-let store: PlannedActivity[] | null = null
-const plan = () => (store ??= seedPlan())
-
 /** for tests */
-export function resetMockPlan() {
-  store = null
-}
+export const resetMockPlan = resetPlanStore
 
 /** a booking of the group that nobody planned, shown in the plan as it is */
 const fromBooking = (b: Booking, groupId: string): PlannedActivity => ({
@@ -67,6 +51,7 @@ const fromBooking = (b: Booking, groupId: string): PlannedActivity => ({
   note: b.note,
   plannedById: b.bookedById,
   plannedBy: b.bookedBy,
+  sharedWith: b.groupNames.filter((_, i) => b.groupIds[i] !== groupId),
 })
 
 const hidden = { place: 'space' as const, plannedById: '', plannedBy: '' }
@@ -162,7 +147,21 @@ const mockActivities: ActivitiesService = {
   async removeActivity(id) {
     await sleep(200)
     const user = me()
-    if (id.startsWith('bk:')) return spacesService.cancelBooking(id.slice(3))
+    if (id.startsWith('bk:')) {
+      // a joint booking belongs to several groups: removing it from one plan must not cancel it for the others
+      if ((findMockBooking(id.slice(3))?.groupIds.length ?? 0) > 1) {
+        throw new ApiError(
+          409,
+          'SHARED_BOOKING',
+          msg(
+            'Это общая бронь нескольких групп, отменить её можно в «Помещениях»',
+            'Бұл бірнеше топтың ортақ брондауы, оны «Орындар» бетінде болдырмауға болады',
+            'This booking is shared by several groups; cancel it on the Spaces page',
+          ),
+        )
+      }
+      return spacesService.cancelBooking(id.slice(3))
+    }
     const i = plan().findIndex((p) => p.id === id)
     if (i < 0) return
     const item = plan()[i]
@@ -173,8 +172,10 @@ const mockActivities: ActivitiesService = {
         msg('Удалить можно только свой план', 'Тек өз жоспарыңызды өшіруге болады', 'You can remove only your own plan'),
       )
     }
+    // cancelling the booking also drops the plan item made with it
     if (item.bookingId) await spacesService.cancelBooking(item.bookingId)
-    plan().splice(i, 1)
+    const j = plan().findIndex((p) => p.id === id)
+    if (j >= 0) plan().splice(j, 1)
   },
 }
 

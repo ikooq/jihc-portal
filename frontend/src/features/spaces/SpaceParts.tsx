@@ -111,15 +111,6 @@ export function DayBar({
   )
 }
 
-/** Times on a 15-minute step inside the booking window */
-export const bookingTimes = (() => {
-  const out: string[] = []
-  for (let m = OPEN; m <= OPEN + SPAN; m += 15)
-    out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`)
-  return out
-})()
-
-export const toHHMM = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
 const busyTone: Record<BusyKind, string> = {
   lesson: 'bg-[#c9d3e3] text-ink',
@@ -127,6 +118,7 @@ const busyTone: Record<BusyKind, string> = {
   elective: 'bg-[#dbe2ee] text-ink',
   etude: 'bg-[#f6d9a8] text-[#7a4b00]',
   booking: 'bg-primary text-white',
+  activity: 'bg-primary text-white',
 }
 
 /** One group's day: lessons grey, etudes amber, other bookings blue, the new booking outlined */

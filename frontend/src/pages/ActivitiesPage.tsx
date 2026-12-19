@@ -9,8 +9,8 @@ import { spacesService, validateBooking } from '@/services/spaces.service'
 import { teacherService } from '@/services/teacher.service'
 import { adminService } from '@/services/admin.service'
 import { useAuth } from '@/features/auth/AuthProvider'
-import { bookingTimes } from '@/features/spaces/SpaceParts'
-import { activityLook as look } from '@/features/activities/activityLook'
+import { bookingTimes } from '@/features/spaces/bookingTime'
+import { ACTIVITY_KINDS, activityLook as look, useBusyLabel } from '@/features/activities/activityLook'
 import { Card } from '@/components/ui/Card'
 import { Button, IconButton } from '@/components/ui/Button'
 import { Field, Input, Select } from '@/components/ui/Input'
@@ -22,8 +22,6 @@ import { useI18n } from '@/locales'
 import { addDays, cn, fmt, formatDate, startOfWeek, toISODate } from '@/utils'
 import { findConflicts, overlaps } from '@/utils/conflicts'
 import { clockNow } from '@/utils/clock'
-
-const ACTIVITIES: ActivityKind[] = ['cinema', 'tea', 'drawing', 'study', 'free', 'crafts', 'football', 'bbq', 'other']
 
 /** a sensible space for the activity, if the tutor can book it */
 const spaceFor = (a: ActivityKind, list: Space[]) =>
@@ -65,7 +63,8 @@ export default function ActivitiesPage() {
           : Promise.resolve(user?.groupId ? [{ id: user.groupId, name: user.groupName ?? user.groupId } as Group] : []),
     [user?.role, user?.groupId],
   )
-  const groupId = picked ?? groups.data?.[0]?.id ?? null
+  // ?group= from a link counts only for one of the user's own groups
+  const groupId = (picked && groups.data?.find((g) => g.id === picked)?.id) || groups.data?.[0]?.id || null
   const groupName = groups.data?.find((g) => g.id === groupId)?.name ?? ''
 
   const plan = useAsync(
@@ -88,10 +87,9 @@ export default function ActivitiesPage() {
   const spaceName = (id?: string) => spaces.data?.find((s) => s.id === id)?.name
   const warningsOf = (p: Pick<PlannedActivity, 'date' | 'start' | 'end'>) =>
     groupId ? findConflicts({ ...p, groupIds: [groupId] }, busy.data ?? []).warnings : []
+  const label = useBusyLabel()
   const busyText = (b: GroupBusy) =>
-    b.kind === 'etude'
-      ? `${t.spaces.busyKinds.etude}, ${b.start}–${b.end}`
-      : `${t.spaces.busyKinds[b.kind]}: ${b.title}, ${b.start}–${b.end}`
+    label(b, false) ? `${t.spaces.busyKinds.etude}, ${b.start}–${b.end}` : `${t.spaces.busyKinds[b.kind]}: ${b.title}, ${b.start}–${b.end}`
 
   const moveWeek = (n: number) => setWeekStart(addDays(weekStart, n * 7))
 
@@ -242,6 +240,9 @@ export default function ActivitiesPage() {
                               {p.place === 'classroom' ? t.plan.classroom : (spaceName(p.spaceId) ?? t.plan.hiddenSpace)}
                             </span>
                           </p>
+                          {!!p.sharedWith?.length && (
+                            <p className="text-[12.5px] text-muted">{fmt(t.plan.together, { groups: p.sharedWith.join(', ') })}</p>
+                          )}
                           {p.note && <p className="mt-0.5 text-[12.5px] text-ink/80">{p.note}</p>}
                           {p.plannedBy && <p className="text-[11.5px] text-faint">{fmt(t.plan.by, { name: p.plannedBy })}</p>}
                           {warn.map((w, i) => (
@@ -250,7 +251,7 @@ export default function ActivitiesPage() {
                             </p>
                           ))}
                         </div>
-                        {canPlan && mine && !past && (
+                        {canPlan && mine && !past && !p.sharedWith?.length && (
                           <IconButton label={t.plan.remove} onClick={() => remove(p)}>
                             <Trash2 className="size-4" />
                           </IconButton>
@@ -286,7 +287,7 @@ export default function ActivitiesPage() {
           <Button
             className="w-full sm:w-auto"
             loading={saving}
-            disabled={!!draftTaken || !!spaceTaken}
+            disabled={!!draftTaken || !!spaceTaken || (draft?.place === 'space' && !draft.spaceId)}
             onClick={submit}
             icon={<Plus className="size-4" />}
           >
@@ -305,7 +306,7 @@ export default function ActivitiesPage() {
                   setDraft({ ...draft, activity, spaceId: spaceFor(activity, spaces.data ?? [])?.id ?? draft.spaceId })
                 }}
               >
-                {ACTIVITIES.map((a) => (
+                {ACTIVITY_KINDS.map((a) => (
                   <option key={a} value={a}>
                     {t.spaces.activities[a]}
                   </option>
@@ -337,7 +338,9 @@ export default function ActivitiesPage() {
                     key={pl}
                     type="button"
                     aria-pressed={draft.place === pl}
-                    onClick={() => setDraft({ ...draft, place: pl })}
+                    onClick={() =>
+                      setDraft({ ...draft, place: pl, spaceId: draft.spaceId || (spaceFor(draft.activity, spaces.data ?? [])?.id ?? '') })
+                    }
                     className={cn(
                       'h-11 rounded-[12px] border px-3 text-[13.5px] font-medium transition-colors',
                       draft.place === pl ? 'border-primary bg-primary/8 text-primary' : 'border-line hover:border-[#c9d6ea]',

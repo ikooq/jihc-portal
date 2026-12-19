@@ -309,7 +309,7 @@ const appKz: AppDictionary = {
     clashHint: 'Сабақ ауыстырылса немесе болмаса, бәрібір брондауға болады',
     bookAnyway: 'Бәрібір брондау',
     groupTaken: '{group} тобының {from}–{to} брондауы бар',
-    busyKinds: { lesson: 'Сабақ', extra: 'Қосымша сабақ', elective: 'Элективті курс', etude: 'Этюд', booking: 'Басқа брондау' },
+    busyKinds: { lesson: 'Сабақ', extra: 'Қосымша сабақ', elective: 'Элективті курс', etude: 'Этюд', booking: 'Басқа брондау', activity: 'Топ белсенділігі' },
     activities: {
       cinema: 'Кинотайм',
       tea: 'Шай ішу',
@@ -337,6 +337,7 @@ const appKz: AppDictionary = {
     place: 'Қай жерде',
     classroom: 'Этюд кабинетінде',
     inSpace: 'Орын брондау',
+    together: '{groups} тобымен бірге',
     hiddenSpace: 'Орын брондалған',
     space: 'Орын',
     taken: '{from}–{to} бос емес',

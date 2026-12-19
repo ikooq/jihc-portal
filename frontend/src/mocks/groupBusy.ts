@@ -1,4 +1,4 @@
-import type { Booking, GroupBusy } from '@/types'
+import type { Booking, GroupBusy, PlannedActivity } from '@/types'
 import { groups, groupWeek, subjectName } from './data'
 import { bellsFor, type Course } from '@/utils/bells'
 import { addDays, fromISODate, toISODate } from '@/utils'
@@ -14,8 +14,15 @@ export const ETUDES = [
 
 const ETUDE_TITLE = { ru: 'Этюд', kz: 'Этюд', en: 'Study hour' }
 
-/** Lessons, etudes and other bookings of the groups between two dates */
-export function buildGroupBusy(groupIds: string[], from: string, to: string, bookings: Booking[], locale: 'ru' | 'kz' | 'en'): GroupBusy[] {
+/** Lessons, etudes, bookings and classroom activities of the groups between two dates */
+export function buildGroupBusy(
+  groupIds: string[],
+  from: string,
+  to: string,
+  bookings: Booking[],
+  locale: 'ru' | 'kz' | 'en',
+  plan: PlannedActivity[] = [],
+): GroupBusy[] {
   const out: GroupBusy[] = []
   for (const gid of groupIds) {
     const g = groups.find((x) => x.id === gid)
@@ -48,6 +55,20 @@ export function buildGroupBusy(groupIds: string[], from: string, to: string, boo
           bookingId: b.id,
         })
       }
+    }
+  }
+  // activities in the etude classroom have no booking, so they come from the plan
+  for (const p of plan) {
+    if (p.place === 'classroom' && p.date >= from && p.date <= to && groupIds.includes(p.groupId)) {
+      out.push({
+        groupId: p.groupId,
+        groupName: p.groupName,
+        date: p.date,
+        start: p.start,
+        end: p.end,
+        kind: 'activity',
+        title: p.activity,
+      })
     }
   }
   return out.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start))

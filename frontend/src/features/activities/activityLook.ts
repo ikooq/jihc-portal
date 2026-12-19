@@ -1,5 +1,22 @@
 import { BookOpen, Clapperboard, CupSoda, Flame, Goal, Palette, Shapes, Sofa, Star, type LucideIcon } from 'lucide-react'
-import type { ActivityKind } from '@/types'
+import type { ActivityKind, GroupBusy } from '@/types'
+import { useI18n } from '@/locales'
+
+export const ACTIVITY_KINDS: ActivityKind[] = ['cinema', 'tea', 'drawing', 'study', 'free', 'crafts', 'football', 'bbq', 'other']
+
+/** «3F-1 · Доп. урок: Компьютерные сети, 16:15–17:00», for clash lists */
+export function useBusyLabel() {
+  const { t } = useI18n()
+  return (b: GroupBusy, withGroup = true) => {
+    const what =
+      b.kind === 'booking' || b.kind === 'activity'
+        ? t.spaces.activities[b.title as ActivityKind]
+        : b.kind === 'etude'
+          ? t.spaces.busyKinds.etude
+          : `${t.spaces.busyKinds[b.kind]}: ${b.title}`
+    return `${withGroup ? `${b.groupName} · ` : ''}${what}, ${b.start}–${b.end}`
+  }
+}
 
 /** Icon and colour of each evening activity, shared by the plan and the tutor desk */
 export const activityLook: Record<ActivityKind, { icon: LucideIcon; tone: string }> = {

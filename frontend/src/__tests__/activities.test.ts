@@ -88,4 +88,48 @@ describe('activity plan (mock)', () => {
     ).rejects.toMatchObject({ status: 409 })
     expect(await run(activitiesService.getPlan({ groupId: 'g-vt241', ...WEEK }))).toHaveLength(before.length)
   })
+
+  it('a planned classroom activity blocks booking a space for the same group', async () => {
+    signIn('teacher', 'male')
+    // 3F-2 has movie time in the classroom on Thursday 21:00 (seed pa-5)
+    await expect(
+      run(
+        spacesService.createBooking({
+          spaceId: 'sp-b-game',
+          date: '2026-12-17',
+          start: '21:30',
+          end: '22:00',
+          groupIds: ['g-p222'],
+          activity: 'free',
+        }),
+      ),
+    ).rejects.toMatchObject({ status: 409, code: 'GROUP_BUSY' })
+  })
+
+  it('cancelling a booking on the Spaces page removes it from the plan', async () => {
+    signIn('teacher', 'male')
+    const p = await run(
+      activitiesService.planActivity({
+        groupId: 'g-vt241',
+        date: WED,
+        start: '21:00',
+        end: '22:00',
+        activity: 'study',
+        place: 'space',
+        spaceId: 'sp-b-study',
+      }),
+    )
+    await run(spacesService.cancelBooking(p.bookingId!))
+    const plan = await run(activitiesService.getPlan({ groupId: 'g-vt241', ...WEEK }))
+    expect(plan.some((x) => x.id === p.id)).toBe(false)
+  })
+
+  it('a joint booking is not cancelled from one group’s plan', async () => {
+    signIn('teacher', 'male')
+    // Saturday football is booked for 3F-2 and 1F-2 by the demo teacher (seed bk-5)
+    const plan = await run(activitiesService.getPlan({ groupId: 'g-vt241', ...WEEK }))
+    const joint = plan.find((x) => x.sharedWith?.includes('3F-2'))!
+    expect(joint).toBeTruthy()
+    await expect(run(activitiesService.removeActivity(joint.id))).rejects.toMatchObject({ status: 409 })
+  })
 })
