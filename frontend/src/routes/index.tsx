@@ -21,6 +21,7 @@ const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage'))
 const AdminGroupsPage = lazy(() => import('@/pages/admin/AdminGroupsPage'))
 const AdminSubjectsPage = lazy(() => import('@/pages/admin/AdminSubjectsPage'))
 const SpacesPage = lazy(() => import('@/pages/SpacesPage'))
+const ActivitiesPage = lazy(() => import('@/pages/ActivitiesPage'))
 const AdminAnalyticsPage = lazy(() => import('@/pages/admin/AdminAnalyticsPage'))
 const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
@@ -71,6 +72,7 @@ export function AppRouter() {
             <Route path="schedule" element={<RequireAuth roles={['student', 'teacher']}><SchedulePage /></RequireAuth>} />
             <Route path="announcements" element={<AnnouncementsPage />} />
             <Route path="spaces" element={<SpacesPage />} />
+            <Route path="activities" element={<ActivitiesPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="settings" element={<SettingsPage />} />
             {/* teacher */}

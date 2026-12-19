@@ -200,6 +200,23 @@ Rules the backend must enforce (the frontend only mirrors them):
 - `Space.photoUrl` — the real photo of the room. Until it is set the frontend shows a placeholder.
 - Boys' room names in the demo are placeholders (`placeholderName: true`); the college will provide real ones.
 
-## 10. Out of scope (do not build for this frontend)
+## 10. Evening activity plan
+
+Tutors and curators plan each evening of a group (after the second etude, until lights-out at 22:30):
+in the etude classroom, or in a space. Types `PlannedActivity`, `PlanInput` are in `src/types/index.ts`.
+
+| Method | Path | Body / query | Response |
+| --- | --- | --- | --- |
+| GET | `/activities` | `groupId`, `from`, `to` | `PlannedActivity[]` of that group, including its bookings made on the Spaces page |
+| POST | `/activities` | `PlanInput { groupId, date, start, end, activity, place, spaceId?, note? }` | `PlannedActivity` |
+| DELETE | `/activities/{id}` | – | 204, also cancels the booking made for it |
+
+- Students read the plan of their own group; tutors, curators and administration plan (403 otherwise).
+- `place: "space"` books the space in the same transaction: if the space is taken (409), nothing is planned.
+- One activity per group at a time (409 `GROUP_BUSY`). Lessons and etudes are warnings only, as for bookings.
+- A booking of the group in the other dormitory is returned without `spaceId` and without the author:
+  the user sees that the evening is busy, not the room.
+
+## 11. Out of scope (do not build for this frontend)
 
 Meal coupons, QR coupons, electronic queue, calling groups to lunch, clubs.

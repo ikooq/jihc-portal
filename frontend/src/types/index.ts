@@ -358,3 +358,27 @@ export interface GroupBusy {
   /** set for kind 'booking' */
   bookingId?: string
 }
+
+/** Where an evening activity happens: in the etude classroom, or in a booked space */
+export type ActivityPlace = 'classroom' | 'space'
+
+/** One evening activity in a group's weekly plan */
+export interface PlannedActivity {
+  id: string
+  groupId: string
+  groupName: string
+  date: string
+  start: string
+  end: string
+  activity: ActivityKind
+  place: ActivityPlace
+  spaceId?: string
+  /** the booking made for this activity when place is 'space' */
+  bookingId?: string
+  note?: string
+  /** empty for a booking the user may not see in full (the other dormitory) */
+  plannedById: string
+  plannedBy: string
+}
+
+export type PlanInput = Pick<PlannedActivity, 'groupId' | 'date' | 'start' | 'end' | 'activity' | 'place' | 'spaceId' | 'note'>
