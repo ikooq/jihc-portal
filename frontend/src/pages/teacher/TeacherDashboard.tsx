@@ -58,19 +58,20 @@ export default function TeacherDashboard() {
         <NextLessonCard lessons={schedule.data} loading={schedule.loading} showGroup />
       </StaggerItem>
 
-      <StaggerItem className="md:col-span-2 lg:col-span-5 lg:row-span-2">
+      {/* lg (1024–1279): two columns, schedule beside quick actions and integrations; xl: three columns */}
+      <StaggerItem className="md:col-span-2 lg:col-span-6 lg:row-span-2 xl:col-span-5">
         <TodaySchedule lessons={todayLessons} loading={schedule.loading} to="/app/schedule" showGroup />
       </StaggerItem>
 
-      <StaggerItem className="lg:col-span-3">
+      <StaggerItem className="lg:col-span-6 xl:col-span-3">
         <QuickActions />
       </StaggerItem>
 
-      <StaggerItem className="lg:col-span-4">
+      <StaggerItem className="lg:col-span-6 xl:col-span-4">
         <IntegrationCenter status={status.data} history={history.data} />
       </StaggerItem>
 
-      <StaggerItem className="md:col-span-2 lg:col-span-7">
+      <StaggerItem className="md:col-span-2 lg:col-span-12 xl:col-span-7">
         <MyGroups groups={groups.data} loading={groups.loading} />
       </StaggerItem>
 

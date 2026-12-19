@@ -27,7 +27,7 @@ function LessonCard({ l, all, compact, showGroup }: { l: Lesson; all: Lesson[]; 
   return (
     <div
       className={cn(
-        'relative rounded-[14px] border p-3.5 transition-all duration-200',
+        '@container relative rounded-[14px] border p-3.5 transition-all duration-200',
         st === 'now'
           ? 'border-[#b9d0f6] bg-ice shadow-[inset_3px_0_0_#2563EB,0_10px_24px_-16px_rgba(23,71,209,0.5)]'
           : st === 'done'
@@ -35,7 +35,8 @@ function LessonCard({ l, all, compact, showGroup }: { l: Lesson; all: Lesson[]; 
             : 'border-line-soft bg-surface hover:border-[#cfdcf1] hover:shadow-card',
       )}
     >
-      <div className="flex items-start justify-between gap-2">
+      {/* in a narrow card the status badge goes above the title instead of squeezing it */}
+      <div className="flex flex-col-reverse items-start gap-1.5 @[17rem]:flex-row @[17rem]:justify-between @[17rem]:gap-2">
         <div className="min-w-0">
           <p className="tabular text-[12px] font-medium text-muted">
             {l.pair} {t.common.pair} · {pairTime(l)}

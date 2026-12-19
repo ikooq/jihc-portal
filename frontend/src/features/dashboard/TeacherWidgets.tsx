@@ -49,7 +49,7 @@ export function IntegrationCenter({ status, history }: { status?: IntegrationSta
   const { t, locale } = useI18n()
   const last = history?.[0]
   return (
-    <Card className="h-full">
+    <Card className="@container h-full">
       <CardHeader icon={<RefreshCcw />} title={t.dashboard.integrationCenter} action={<DemoBadge />} />
       <div className="space-y-2.5 px-5">
         {(status ?? []).map((s) => (
@@ -61,8 +61,10 @@ export function IntegrationCenter({ status, history }: { status?: IntegrationSta
                 {t.dashboard.lastSync}: {s.lastSyncAt ? relativeTime(s.lastSyncAt, locale) : t.dashboard.never}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-success">
-              <span className="size-1.5 rounded-full bg-success" /> Demo
+            {/* the card header already says Demo; in a narrow card keep only the status dot */}
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[12px] font-medium text-success" title="Demo">
+              <span className="size-1.5 rounded-full bg-success" />
+              <span className="hidden @[20rem]:inline">Demo</span>
             </span>
           </div>
         ))}
