@@ -220,10 +220,13 @@ export function mockBookingNotices(): AppNotification[] {
   const locale = currentLocale()
   const what = (b: Booking) =>
     `${ACTIVITY_NAMES[locale][b.activity]}, ${formatDate(b.date, locale, { weekday: 'short', day: 'numeric', month: 'short' })}, ${b.start}–${b.end}`
-  const mine = (groupId: string) => user.role === 'admin' || groups.find((g) => g.id === groupId)?.tutorId === user.id
+  // the invited group's tutor answers on the tutor page; the administration has no such page, so it is not notified
+  const mine = (groupId: string) => groups.find((g) => g.id === groupId)?.tutorId === user.id
+  const today = toISODate(clockNow())
   const out: AppNotification[] = []
   for (const b of bookings()) {
-    if (b.guest?.status === 'pending' && mine(b.guest.groupId)) {
+    // the same invitations the tutor page lists: still waiting and not in the past
+    if (b.guest?.status === 'pending' && b.date >= today && mine(b.guest.groupId)) {
       out.push({
         id: `inv-${b.id}`,
         kind: 'invitation',

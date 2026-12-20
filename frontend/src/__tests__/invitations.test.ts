@@ -126,6 +126,14 @@ describe('joint events', () => {
     expect((await run(contentService.getNotifications())).find((n) => n.id === `ans-${b.id}`)?.read).toBe(true)
   })
 
+  it('the administration gets no invitation notices, and past invitations leave the bell', async () => {
+    signIn('admin', 'female')
+    expect((await run(contentService.getNotifications())).some((n) => n.kind === 'invitation')).toBe(false)
+    signIn('teacher', 'male')
+    vi.setSystemTime(new Date(2027, 0, 20, 12, 0))
+    expect((await run(contentService.getNotifications())).some((n) => n.id === 'inv-bk-14')).toBe(false)
+  })
+
   it('students get no invitation notices; staff do not get a student’s grade notices', async () => {
     signIn('teacher', 'male')
     const teacher = await run(contentService.getNotifications())
