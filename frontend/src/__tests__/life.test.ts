@@ -45,6 +45,12 @@ describe('JIHC Life', () => {
     expect(isInstagramLink('https://www.instagram.com/reel/')).toBe(false)
     expect(isInstagramLink('https://www.instagram.com/p/abc/extra/')).toBe(false)
     expect(isInstagramLink('https://www.instagram.com/p/C1a2B3c4D5e/?igsh=xyz')).toBe(true)
+    // the address of a post opened from the profile, and a reels share link
+    expect(isInstagramLink('https://www.instagram.com/jihc.life/p/C1a2B3c4D5e/')).toBe(true)
+    expect(isInstagramLink('https://www.instagram.com/jihc.life/reel/abc_123/')).toBe(true)
+    expect(isInstagramLink('https://www.instagram.com/reels/abc_123/')).toBe(true)
+    expect(isInstagramLink('https://www.instagram.com/jihc.life/p/')).toBe(false)
+    expect(isInstagramLink('https://www.instagram.com/someone/p/abc/')).toBe(false)
   })
 
   it('the administration publishes, newest first, and can delete', async () => {

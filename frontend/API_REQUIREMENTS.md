@@ -208,7 +208,7 @@ Rules the backend must enforce (the frontend only mirrors them):
   Only that tutor or the administration answers (403 otherwise). Declining removes the guest group from
   `groupIds` and frees its time; the host group keeps the booking.
 - Joint-event notifications (`kind: "invitation"`): the invited group's tutor gets one when the invitation is
-  made (`link: "/app/tutor"`), and the booker gets one when it is accepted or declined (`link: "/app/spaces"`).
+  made (`link: "/app/tutor"`) until it is answered or its date has passed; the administration is not notified, and the booker gets one when it is accepted or declined (`link: "/app/spaces"`).
 - `Group.tutorId` / `Group.tutor`: the tutor who plans the group's evenings. The tutor and the curator are
   different people (confirmed by the college). Lessons, electives and etudes (18:40–19:40, 20:00–20:40,
   Monday to Friday and Sunday, none on Saturday) are only warnings: staff may book anyway when a lesson was
@@ -256,7 +256,7 @@ Types `LifePost`, `LifePostInput` are in `src/types/index.ts`.
 | DELETE | `/life/posts/:id` | – | 204 |
 
 - Everyone signed in reads; only the administration publishes and deletes (403 otherwise).
-- `instagramUrl` is optional and must be an `https://instagram.com/p/…`, `/reel/…` or `/jihc.life/` link (422 otherwise).
+- `instagramUrl` is optional and must be an `https://instagram.com/p/<id>`, `/reel/<id>`, `/reels/<id>`, `/jihc.life/p/<id>` or `/jihc.life/` link (422 otherwise).
   The portal does not pull posts from Instagram: there is no official integration, so a story only links to its post.
 - Title at least 5 characters, text at least 20 (422).
 
